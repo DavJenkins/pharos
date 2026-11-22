@@ -87,6 +87,27 @@ def install(repo=ROOT, system=Path('/'), user='admin', runner=subprocess.run, ow
             if system==Path('/') and not any((system/'usr/lib').glob('*/girepository-1.0/GtkLayerShell-0.1.typelib')) and not (system/'usr/lib/girepository-1.0/GtkLayerShell-0.1.typelib').exists():
                 runner(['apt-get','install','-y','gir1.2-gtklayershell-0.1'],check=True)
         write('home/'+user+'/.config/autostart/dataark-desktop-layout.desktop','[Desktop Entry]\nType=Application\nName=Data Ark desktop layout\nExec=/usr/bin/python3 /usr/local/libexec/dataark-desktop-layout\nTryExec=pcmanfm\nTerminal=false\nNoDisplay=true\n',owned=True)
+    if (system / 'usr/bin/labwc').is_file():
+        if system == Path('/'):
+            packages = []
+            for program in ('swayidle', 'wlopm'):
+                if not (system / 'usr/bin' / program).is_file():
+                    packages.append(program)
+            gtk_check = runner(
+                ['/usr/bin/python3', '-c',
+                 'import gi; gi.require_version("GtkLayerShell", "0.1")'],
+                check=False, capture_output=True,
+            )
+            if gtk_check.returncode:
+                packages.extend(['python3-gi', 'gir1.2-gtklayershell-0.1'])
+            if packages:
+                runner(['apt-get', 'install', '-y', *packages], check=True)
+        write('usr/local/libexec/pharos-desktop-idle',
+              (repo / 'deploy/desktop_idle.py').read_bytes(), 0o755)
+        write('etc/xdg/autostart/pharos-desktop-idle.desktop',
+              '[Desktop Entry]\nType=Application\nName=Pharos display idle\n'
+              'Exec=/usr/local/libexec/pharos-desktop-idle\n'
+              'TryExec=/usr/bin/swayidle\nTerminal=false\nNoDisplay=true\n')
     names={'desktop-items-0.conf','desktop-items-1.conf'}
     names.update(p.name for p in desktop.glob('desktop-items-*.conf'))
     user_desktop=system/'home'/user/'.config/pcmanfm/default'
