@@ -167,3 +167,5 @@
 - [Remaining punch list](30-Developer/RemainingPunchList.md)
 
 - [Portable content drive: desktop to waiting Pi](20-Administration/PortableContentDrive.md)
+
+- [Family backup encryption and retrieval — approved design](30-Developer/FamilyBackupEncryption.md)

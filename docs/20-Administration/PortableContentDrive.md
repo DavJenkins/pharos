@@ -22,3 +22,7 @@ This is an architectural target and acceptance scenario, not a claim that arbitr
 Use expendable media and a prepared Pi. Record source host/container build, Pi build, volume identity/filesystem, power/bridge, file hashes, selected collections and network state. With both hosts' upstream disconnected, transfer the safely ejected drive and verify actual articles/images, PDFs, maps, radio data and local software from a fresh client. Confirm no replacement downloads, no imported host credentials and correct Pi hotspot behavior. Reboot and repeat in reverse. Include a busy-write refusal and interrupted/unclean-removal case without risking the live library. Separately verify the explicitly authorized private-backup transfer.
 
 See [paired-media recovery](PairedRecovery.md), [external library transition](SystemCardLibrary.md), [container deployment](Container.md) and the [remaining acceptance work](../30-Developer/RemainingPunchList.md).
+
+## Approved privacy refinement
+
+Public appliance manuals belong to ordinary reference content and should travel with that library. Label photos and ownership records remain private. The current private-manual store needs a deliberate migration/transfer workflow; see the [family encryption and retrieval design](../30-Developer/FamilyBackupEncryption.md). Mirrored settings do not authorize propagating personal backup files, and ciphertext can travel without a decryption key.

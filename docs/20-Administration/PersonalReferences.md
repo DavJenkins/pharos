@@ -2,6 +2,10 @@
 
 Open **Manage Library → Personal References**. Unlock with the caretaker password to view equipment, download saved manuals, supply PDFs or change sources. All reference metadata and PDFs are private; they are not added to public file shares, public configuration mirrors or factory Ark defaults.
 
+## Approved public-reference separation
+
+Published appliance manuals should be ordinary Ark reference documents; owning an appliance does not make its manual private. Equipment ownership, label photos and family documents remain private. The current interface keeps all added records private. A separate public-reference workflow and migration are pending; existing private material is not automatically published. See the [approved family/privacy design](../30-Developer/FamilyBackupEncryption.md).
+
 ## Add equipment and documents
 
 Use **Add equipment** to enter a name, category, manufacturer and model. Save, then choose **Add manual** on its card. Upload a PDF, or select a publisher download and provide the PDF address, a model/publication number printed inside it, and the reason it applies. Confirm the match; the Ark acquires, verifies and maintains publisher documents automatically. **Edit equipment** corrects labels without losing existing manuals or parent relationships. **Change source** repairs a moved publisher address. **Find manufacturer manuals** opens an explicit Internet search; search results are not verified matches. No JSON is needed for these ordinary tasks.

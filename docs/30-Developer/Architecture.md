@@ -10,6 +10,8 @@ For the design choices and internal mechanisms behind these components, see [Eng
 
 **Content storage is portable across prepared hosts.** A software-hosted Data Ark with a physical external library must support safe evacuation to a waiting Raspberry Pi, reusing verified content without redownloading it. Portable selections travel; host identities, networking and credentials remain host-specific. Private references need an explicit protected transfer rather than public mirroring. Treat [desktop-to-Pi evacuation](../20-Administration/PortableContentDrive.md) as an acceptance scenario, with filesystem, architecture, quiescence and return-trip checks.
 
+**Reference content and family privacy are separate.** Public appliance manuals are ordinary reference documents; ownership labels and family backups are private. The approved family-backup design uses one optional encryption/decryption plug-in, session-only private keys/passphrases, intelligent retrieval with an independent **Download as stored** override, and separate caretaker authorization for personal-backup propagation. See the [approved design and pending acceptance matrix](FamilyBackupEncryption.md); these mechanisms are not all implemented by the existing OpenPGP encryption worker.
+
 ## Request paths
 
 Browsers reach Apache on port 80. Apache serves generated/static files from /var/www/html and proxies /api/ to FastAPI on loopback port 8000. FastAPI routers validate requests and delegate to services. Collectors obtain network, platform, resource, and service information from Linux. The dashboard consumes the API; its ordinary status requests do not execute arbitrary commands. The separately authenticated browser terminal follows a different path, described below.

@@ -1,5 +1,7 @@
 # Household Bugout Backups
 
+**Approved design update (implementation pending):** [Family backup encryption and retrieval](../30-Developer/FamilyBackupEncryption.md) specifies private family access, session-only decryption, intelligent retrieval, **Download as stored**, three encryption-failure policies and separate propagation choices. The legacy mechanisms below do not establish those features. In particular, existing public snapshot access must be reconciled before the new private-family workflow is enabled.
+
 Bugout collects configured household SMB directories onto the Ark SSD. It does not require internet or Home Assistant. Local library access stays open; starting a backup or changing share credentials requires the existing administration password. Home Assistant can trigger the same operation with a separate bearer token.
 
 ## Configure sources
