@@ -51,6 +51,15 @@ class BugoutTests(unittest.TestCase):
             with self.subTest(update=update), self.assertRaises(ValueError):
                 b.validate({'tasks':[task]})
 
+    def test_confidential_sources_require_encryption_before_copy(self):
+        for visibility in ['confidential','private','secret']:
+            config=deepcopy(self.cfg);config['tasks'][0]['visibility']=visibility
+            with self.assertRaises(ValueError):b.validate(config)
+        config=deepcopy(self.cfg);config['tasks'][0].update(visibility='confidential',encryption={'method':'openpgp','public_key':'family.asc'})
+        self.assertEqual(b.validate(config),config)
+        config['tasks'][0].update(visibility='public',encryption={'method':'none'})
+        self.assertEqual(b.validate(config),config)
+
     def test_empty_config_never_probes_or_exposes_button(self):
         with patch.object(b,'configuration',return_value=({'tasks':[]},self.root)), patch.object(b,'source_ready') as probe:
             self.assertFalse(b.readiness()['configured'])

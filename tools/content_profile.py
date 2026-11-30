@@ -114,8 +114,11 @@ def _export(folder):
    plan=pending.get(a['id'],{})
    size=lock['bytes'] or (plan.get('bytes') if plan.get('filename')==a['relative_path'] and plan.get('sha256')==a.get('expected_hash') else None)
    archives.append({'id':a['id'],'title':lock['title'],'enabled':not a.get('removed',False) and repositories[a['repository_id']].get('enabled',True),'path':a['relative_path'],'url':a.get('download_url'),'bytes':size,'sha256':lock['sha256']})
-  elif a.get('repository_id') in ('preparedness','vehicle-manuals','curriculum') and present and a.get('download_url'):
-   files.append({'id':a['id'],'path':a['relative_path'],'url':a['download_url'],'bytes':lock['bytes'],'sha256':lock['sha256']})
+  elif present and ((a.get('repository_id') in ('preparedness','vehicle-manuals','curriculum') and a.get('download_url')) or a['relative_path'].startswith('reference-manuals/')):
+   record={'id':a['id'],'title':a.get('title',a['id']),'path':a['relative_path'],'bytes':lock['bytes'],'sha256':lock['sha256']}
+   if a.get('download_url'):record['url']=a['download_url']
+   else:record['local_only']=True
+   files.append(record)
  state_path=root/'maps/status.json';state=json.loads(state_path.read_text()) if state_path.is_file() else {'files':{},'items':[]}
  mapfiles=[]
  for item in state.get('items',[]):
@@ -165,6 +168,23 @@ def portable_files(c,folder):
   path=REPO/'deploy/reference'/name
   if path.is_file():yield path,'deploy/reference/'+name
 
+def sync_reference_recipe(profile,manifest,root):
+ """Keep explicitly registered reference files in the desired recovery recipe."""
+ profile=Path(profile)
+ if not profile.is_file():return
+ recipe=read(profile);files={item['id']:item for item in recipe.get('direct_files',[])};changed=False
+ for asset in manifest.get('assets',[]):
+  if not asset.get('relative_path','').startswith('reference-manuals/') or asset.get('removed'):continue
+  path=inside(root,asset['relative_path'])
+  if not path.is_file():continue
+  record={**files.get(asset['id'],{}),'id':asset['id'],'title':asset['title'],'path':asset['relative_path'],'bytes':path.stat().st_size,'sha256':asset['expected_hash']}
+  if asset.get('download_url'):record.update(url=asset['download_url']);record.pop('local_only',None)
+  else:record.pop('url',None);record['local_only']=True
+  if files.get(asset['id'])!=record:files[asset['id']]=record;changed=True
+ if changed:
+  recipe['direct_files']=list(files.values());validate(recipe);write(profile,yaml.safe_dump(recipe,sort_keys=False,allow_unicode=True))
+
+
 def mirror(c,folder,target):
  for path,name in portable_files(c,folder):
   out=inside(target,name);out.parent.mkdir(parents=True,exist_ok=True);part=out.with_suffix(out.suffix+'.part');shutil.copyfile(path,part);part.replace(out)
@@ -178,7 +198,10 @@ def validate(c):
  for item in c.get('archives',[])+c.get('direct_files',[])+c.get('map_files',[]):
   inside(Path('/tmp/profile-validation'),item['path'])
   u=urlsplit(item.get('url') or '')
-  if u.scheme!='https' or not u.hostname or u.username or u.password:raise ValueError('Expected public HTTPS source for '+item['id'])
+  if type(item.get('local_only',False)) is not bool:raise ValueError('local_only must be true or false')
+  if item.get('local_only'):
+   if item.get('url') or type(item.get('bytes')) is not int or item['bytes']<0 or not item.get('sha256'):raise ValueError('Local-only references require bytes/hash and no download URL')
+  elif u.scheme!='https' or not u.hostname or u.username or u.password:raise ValueError('Expected public HTTPS source for '+item['id'])
   if item['id'] in ids:raise ValueError('Duplicate content id');
   ids.add(item['id'])
   if item.get('sha256') and (len(item['sha256'])!=64 or any(x not in '0123456789abcdef' for x in item['sha256'])):raise ValueError('Bad checksum')
@@ -217,6 +240,7 @@ def download(item,root,c,verify_existing=False,progress=None):
  if progress:progress('checking_existing')
  if target.is_file() and (not item.get('bytes') or target.stat().st_size==item['bytes']):
   if not verify_existing or not item.get('sha256') or digest(target)==item['sha256']:return 'present (size checked'+('; checksum checked' if verify_existing and item.get('sha256') else '')+')'
+ if item.get('local_only'):raise ValueError('This reference was supplied locally. Restore its file from a reference backup or another content-drive copy: '+item['id'])
  size=item.get('bytes') or 2*1024**3
  if shutil.disk_usage(root).free-size<c['reserve_gib']*1024**3:raise RuntimeError('Insufficient free space above reserve')
  part=staging_path(root,item['path'])

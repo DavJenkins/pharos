@@ -68,7 +68,10 @@ if __name__=='__main__':
         if len(value)>2048:
             raise ValueError('Request too large')
         payload=json.loads(value)
-        if isinstance(payload,dict) and payload.get('action') == 'publisher_review':
+        if isinstance(payload,dict) and payload.get('action')=='publish_reference':
+            from tools.publish_reference import publish
+            result=publish(payload)
+        elif isinstance(payload,dict) and payload.get('action') == 'publisher_review':
             from tools.publisher_review import submit
             result=submit(payload)
         elif isinstance(payload,dict) and payload.get('action')=='source_settings':

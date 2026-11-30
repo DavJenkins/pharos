@@ -1,4 +1,4 @@
-"""All household reference data and files require caretaker authorization."""
+"""Appliance references are public; caretaker authorization protects changes."""
 import json
 import tempfile
 import subprocess
@@ -39,7 +39,6 @@ async def body(request,limit,content_type):
 
 @router.get('')
 async def inventory(request:Request):
-    await caretaker(request)
     from fastapi.responses import JSONResponse
     return JSONResponse(await call(library.snapshot),headers={'Cache-Control':'no-store'})
 
@@ -103,7 +102,6 @@ async def upload(document:str,request:Request):
 
 @router.get('/documents/{document}')
 async def document(document:str,request:Request,version:str|None=None):
-    await caretaker(request)
     path=await call(library.document_path,document,version)
     return FileResponse(path,media_type='application/pdf',filename=document+'.pdf',headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
 
@@ -137,6 +135,29 @@ async def inspect_manual(request:Request):
         if not isinstance(value,dict) or set(value)!={'product','url','match_text'}:raise ValueError()
     except (ValueError,TypeError):raise HTTPException(400,'Choose equipment, a publisher PDF address and a model or publication number') from None
     return JSONResponse(await call(library.inspect_manual,value['product'],value['url'],value['match_text']),headers={'Cache-Control':'no-store'})
+
+
+@router.post('/public-preview')
+async def public_preview(request:Request):
+    await caretaker(request)
+    raw=await body(request,2048,'application/json')
+    try:
+        value=json.loads(raw)
+        if not isinstance(value,dict) or set(value)!={'document','title'}:raise ValueError()
+    except (ValueError,TypeError):raise HTTPException(400,'Choose a publisher document and a public reference title') from None
+    return JSONResponse(await call(library.public_preview,value['document'],value['title']),headers={'Cache-Control':'no-store'})
+
+
+@router.post('/publish-reference')
+async def publish_reference(request:Request):
+    await caretaker(request)
+    raw=await body(request,1024,'application/json')
+    try:
+        value=json.loads(raw)
+        if not isinstance(value,dict) or set(value)!={'token','confirm_public'} or value['confirm_public'] is not True or not isinstance(value['token'],str):raise ValueError()
+    except (ValueError,TypeError):raise HTTPException(400,'Explicitly confirm the reviewed public reference') from None
+    from app.services.library import install
+    return JSONResponse(await call(install,{'action':'publish_reference','token':value['token'],'confirm_public':True}),headers={'Cache-Control':'no-store'})
 
 
 @router.post('/backup')

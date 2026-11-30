@@ -61,6 +61,11 @@
       "path": "kiwix-viewer",
       "title": "Portable Kiwix reader",
       "priority": 1
+    },
+    {
+      "path": "reference-manuals",
+      "title": "Equipment manuals and label references",
+      "priority": 1
     }
   ]
 }

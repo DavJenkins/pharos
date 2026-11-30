@@ -21,6 +21,7 @@ def main():
             return
         job=json.loads(pending.read_text());raw,live=c.current();profile=ROOT/'config/content/public-manifest.yaml'
         previous=profile.read_bytes() if profile.exists() else None
+        recipe_path=ROOT/'config/content/content.yaml';previous_recipe=recipe_path.read_bytes() if recipe_path.exists() else None
         applied=False
         project_root=ROOT/'config/library'
         old_project={}
@@ -53,8 +54,9 @@ def main():
             else:c.project.write(project_root,c.public(data),overrides)
             subprocess.run(['bash',str(ROOT/'deploy/deploy-web.sh')],cwd=ROOT,check=True,timeout=180)
             # Mirror the desired recipe without replacing it from the current disk inventory.
-            from tools.content_profile import read,mirror
+            from tools.content_profile import read,mirror,sync_reference_recipe
             if CONTENT_ROOT.is_mount():
+                sync_reference_recipe(recipe_path,data,CONTENT_ROOT)
                 folder=ROOT/'config/content';mirror(read(folder/'content.yaml'),folder,CONTENT_ROOT/'DATA-ARK-CONFIG')
             with (c.STATE/'editor.lock').open('a') as editor_lock:
                 fcntl.flock(editor_lock,fcntl.LOCK_EX)
@@ -67,6 +69,7 @@ def main():
             if applied:
                 try:
                     atomic_write(ROOT/'dataark.yaml',raw);os.chown(ROOT/'dataark.yaml',1000,1000)
+                    if previous_recipe is not None:atomic_write(recipe_path,previous_recipe);os.chown(recipe_path,1000,1000)
                     if previous is not None:atomic_write(profile,previous);os.chown(profile,1000,1000)
                     else:profile.unlink(missing_ok=True)
                     if old_project:

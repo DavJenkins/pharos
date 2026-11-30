@@ -39,7 +39,7 @@ def validate(config):
         raise ValueError('bugout.tasks must be a list of at most 16 tasks.')
     seen = set()
     for task in tasks:
-        if not isinstance(task, dict) or set(task) - {'id','title','host','share','path','credential','priority','timeout_seconds','enabled','encryption','kind','mount','url','filename','prefetch','prefetch_interval','include_in_bugout','normal_sync','optional','estimated_seconds'}:
+        if not isinstance(task, dict) or set(task) - {'id','title','host','share','path','credential','priority','timeout_seconds','enabled','encryption','kind','mount','url','filename','prefetch','prefetch_interval','include_in_bugout','normal_sync','optional','estimated_seconds','visibility'}:
             raise ValueError('Unknown bugout task field.')
         key = task.get('id', '')
         if not isinstance(key, str) or not ID.fullmatch(key) or key in seen:
@@ -98,9 +98,12 @@ def validate(config):
                 raise ValueError('Invalid bugout ' + field)
         if type(task.get('enabled', True)) is not bool:
             raise ValueError('enabled must be true or false.')
+        visibility=task.get('visibility','public')
+        if visibility not in ('public','confidential'):raise ValueError('Backup visibility must be public or confidential.')
         encryption = task.get('encryption', {})
         if not isinstance(encryption, dict) or set(encryption) - {'method','public_key'} or encryption.get('method','none') not in ('none','openpgp'):
             raise ValueError('Encryption supports none or openpgp.')
+        if visibility=='confidential' and encryption.get('method','none')!='openpgp':raise ValueError('Confidential backups require OpenPGP encryption and a recipient public key; a password-protected plaintext folder is not supported.')
         if encryption.get('method') == 'openpgp' and not re.fullmatch(r'[A-Za-z0-9_-]+\.asc', str(encryption.get('public_key',''))):
             raise ValueError('OpenPGP requires a public_key filename ending in .asc.')
     return config

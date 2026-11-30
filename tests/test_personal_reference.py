@@ -139,11 +139,13 @@ class PersonalReferenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):references.restore(bad)
             self.assertEqual(references.document_path('owner-guide').read_bytes(),b'%PDF-valid')
 
-    def test_authentication_protects_metadata_files_backup_and_writes(self):
+    def test_public_reference_reading_and_authenticated_changes(self):
         app=FastAPI();app.include_router(routes.router);client=ASGIClient(app)
         self.approve();references.upload('owner-guide',b'%PDF-private')
         with patch.object(routes,'authorized',return_value=False):
-            for method,url in [('get',''),('get','/documents/owner-guide'),('get','/configuration'),('post','/backup'),('post','/preview'),('post','/restore'),('post','/update')]:
+            self.assertEqual(client.get('/personal-reference').status_code,200)
+            self.assertEqual(client.get('/personal-reference/documents/owner-guide').content,b'%PDF-private')
+            for method,url in [('get','/configuration'),('post','/backup'),('post','/preview'),('post','/restore'),('post','/update')]:
                 self.assertEqual(getattr(client,method)('/personal-reference'+url).status_code,401)
         with patch.object(routes,'authorized',return_value=True):
             response=client.get('/personal-reference');self.assertEqual(response.headers['cache-control'],'no-store')

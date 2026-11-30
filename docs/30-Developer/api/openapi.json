@@ -2470,6 +2470,44 @@
         ]
       }
     },
+    "/personal-reference/public-preview": {
+      "post": {
+        "operationId": "public_preview_personal_reference_public_preview_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Public Preview",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/publish-reference": {
+      "post": {
+        "operationId": "publish_reference_personal_reference_publish_reference_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Publish Reference",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
     "/personal-reference/restore": {
       "post": {
         "operationId": "restore_personal_reference_restore_post",

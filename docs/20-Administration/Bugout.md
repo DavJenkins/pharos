@@ -1,6 +1,6 @@
 # Household Bugout Backups
 
-**Approved design update (implementation pending):** [Family backup encryption and retrieval](../30-Developer/FamilyBackupEncryption.md) specifies private family access, session-only decryption, intelligent retrieval, **Download as stored**, three encryption-failure policies and separate propagation choices. The legacy mechanisms below do not establish those features. In particular, existing public snapshot access must be reconciled before the new private-family workflow is enabled.
+**Approved design update (implementation pending):** [Family backup encryption and retrieval](../30-Developer/FamilyBackupEncryption.md) specifies publicly retrievable ciphertext for confidential content, session-only decryption, intelligent retrieval, **Download as stored**, three encryption-failure policies and separate propagation choices. The legacy mechanisms below do not establish those features. Confidential snapshots require encryption before storage; password-only plaintext storage is not an alternative.
 
 Bugout collects configured household SMB directories onto the Ark SSD. It does not require internet or Home Assistant. Local library access stays open; starting a backup or changing share credentials requires the existing administration password. Home Assistant can trigger the same operation with a separate bearer token.
 
@@ -211,3 +211,7 @@ A reachable source is not proof of a successful backup. The household panel keep
 Repeated normal-refresh failures wait 5, 10, 20, 40, 80, 160 and 320 minutes, then at most six hours between attempts. Success resets the failure count and restores the configured interval. Legacy failure records start with a five-minute delay. Manual Refresh backups now bypasses automatic backoff; saving remembered credentials also makes the source eligible for an immediate retry. Reconnection-triggered sources may retry when availability returns. Background continuation preserves the pre-existing normal schedule and its backoff.
 
 These changes require deploying the web assets and restarting the API and household worker when idle. They do not require restarting the reference-content updater.
+
+## Content visibility and mandatory encryption
+
+Task `visibility` accepts `public` (default) or `confidential`. Public tasks may store plaintext, including ordinary appliance manuals. Confidential tasks must set `encryption.method: openpgp` and an approved recipient `public_key`; validation rejects a plaintext confidential task before staging or copying. Encryption failure preserves the source and previous successful snapshots and does not publish plaintext. No decryption private key/passphrase is stored in this configuration. Recipient setup and the three-policy UI remain pending; an existing backup can be encrypted only after a recipient public key is supplied.

@@ -114,6 +114,7 @@ def producer_command(task, prefetch=False):
 
 
 def copy_task(task, root, cfg, operation, result):
+    b.validate({'tasks':[task]})  # Confidential source jobs must fail before staging plaintext.
     check_control(operation)
     ok, message = b.destination_ready(root, cfg)
     if not ok:

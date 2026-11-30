@@ -1,4 +1,4 @@
-/* Private caretaker references. No household state is written to browser storage. */
+/* Public equipment references; caretaker authorization protects changes. */
 (() => {
   'use strict';
   const $ = id => document.getElementById('reference-'+id);
@@ -10,9 +10,9 @@
   const node=(tag,text) => {const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
   async function request(path='',options={}) {
     const reading=!options.method || options.method==='GET';
-    const auth=window.CaretakerAuth.cachedAuthorization() || (reading && viewAuthorization) || await window.CaretakerAuth.authorization('Manage personal references');
+    const auth=window.CaretakerAuth.cachedAuthorization() || (reading ? viewAuthorization : await window.CaretakerAuth.authorization('Manage equipment references'));
     const epoch=accessEpoch;
-    const response=await fetch('/api/personal-reference'+path,{...options,cache:'no-store',headers:{Authorization:auth,...options.headers}});
+    const response=await fetch('/api/personal-reference'+path,{...options,cache:'no-store',headers:{...(auth?{Authorization:auth}:{}),...options.headers}});
     if(epoch!==accessEpoch)throw new Error('Caretaker access was locked. Unlock to continue.');
     window.CaretakerAuth.rejected(response);
     if(!response.ok){if(response.status===401)clear();let value;try{value=await response.json();}catch(_){value={detail:'The Ark did not return a valid response.'};}throw new Error(value.detail || 'Reference request failed.');}
@@ -23,11 +23,12 @@
   async function readJSON(response){const value=await response.json();if(responseEpoch.get(response)!==accessEpoch)throw new Error('Caretaker access was locked. Unlock to continue.');return value;}
   const json=(path,data) => request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(readJSON);
   function clear() {
-    accessEpoch++;locked=true;snapshot=null;token=null;viewAuthorization=null;rendered='';clearTimeout(timer);$('private').hidden=true;$('job').hidden=true;
+    accessEpoch++;locked=true;snapshot=null;token=null;viewAuthorization=null;rendered='';clearTimeout(timer);$('private').hidden=false;$('editing').hidden=true;$('job').hidden=true;
     $('manual-excerpt').textContent='';$('manual-candidates').replaceChildren();for(const id of ['label-equipment','label-message','manual-equipment','manual-message','manual-match-result','manual-discovery-message'])$(id).textContent='';
+    if($('public').open)$('public').close();$('public-message').textContent='';
     $('products').replaceChildren();$('config').value='';$('config-file').value='';$('restore-file').value='';$('restore-confirm').checked=false;
     if($('label').open)$('label').close();$('label-form').reset();$('label-text').value='';$('label-model').value='';labelProduct=null;$('equipment-form').reset();$('manual-form').reset();selectedProduct=null;selectedDocument=null;editingProduct=null;if($('manual').open)$('manual').close();$('preview-content').textContent='';if($('preview').open)$('preview').close();
-    for(const id of ['lock','check','backup','export-config'])$(id).hidden=true;$('unlock').hidden=false;say('Unlock to view your references.');
+    for(const id of ['lock','check','backup','export-config'])$(id).hidden=true;$('unlock').hidden=false;say('Browse references below. Unlock to make changes.');loadPublic().catch(e=>say(e.message));
   }
   async function download(document,version) {
     const r=await request('/documents/'+encodeURIComponent(document)+(version?'?version='+encodeURIComponent(version):''));
@@ -35,13 +36,13 @@
   }
   function action(label,work) {const b=node('button',label);b.type='button';b.addEventListener('click',()=>work().catch(e=>say(e.message)));return b;}
   function render(data) {
-    const signature=JSON.stringify([data.products,data.documents]);
+    const signature=JSON.stringify([locked,data.products,data.documents]);
     if(signature!==rendered){
     const inputs=new Map([...$('products').querySelectorAll('input[data-document]')].map(e=>[e.dataset.document,e]));
     const list=$('products');list.replaceChildren();
     for(const product of data.products) {
       const card=node('article');card.append(node('h3',product.title),node('p',[product.category,product.manufacturer,product.model].filter(Boolean).join(' · ')));
-      const actions=node('div');actions.className='reference-card-actions';actions.append(action('Edit equipment',async()=>editEquipment(product)),action('Add manual',async()=>openManual(product)),action('Label photo',async()=>openLabel(product)));card.append(actions);
+      const actions=node('div');actions.className='reference-card-actions';actions.append(action('Edit equipment',async()=>editEquipment(product)),action('Add manual',async()=>openManual(product)),action('Label photo',async()=>openLabel(product)));if(!locked)card.append(actions);
       if(product.model){const search=node('a','Find manufacturer manuals ↗');search.href='https://www.google.com/search?q='+encodeURIComponent([product.manufacturer,product.model,'manufacturer manual PDF'].filter(Boolean).join(' '));search.target='_blank';search.rel='noopener noreferrer';card.append(search);}
       if(product.identification)card.append(node('p',product.identification));
       const docs=data.documents.filter(d=>d.products.includes(product.id));
@@ -50,10 +51,11 @@
         const row=node('div');row.className='reference-doc';row.append(node('strong',d.title));
         row.append(node('p',d.mode==='manual'?'Manual PDF — automatic replacement disabled.':(d.detail || 'Not acquired yet.')));
         if(d.applicability)row.append(node('p',d.applicability));
-        if(d.kind!=='Equipment label photo')row.append(action(d.mode==='managed'?'Change source…':'Replace PDF…',async()=>openManual(product,d)));else row.append(action('Replace label photo',async()=>openLabel(product)));
+        if(!locked && d.kind!=='Equipment label photo')row.append(action(d.mode==='managed'?'Change source…':'Replace PDF…',async()=>openManual(product,d)));else if(!locked)row.append(action('Replace label photo',async()=>openLabel(product)));
         if(d.available)row.append(action('Download PDF',()=>download(d.id)));
+        if(d.available && !locked)row.append(action('Add to reference library…',async()=>openPublic(d)));
         if(d.source_page){const source=node('a','Manufacturer page ↗');source.href=d.source_page;source.target='_blank';source.rel='noopener noreferrer';row.append(source);}
-        if(d.mode==='manual' && d.kind!=='Equipment label photo') {
+        if(!locked && d.mode==='manual' && d.kind!=='Equipment label photo') {
           const form=node('div');form.className='reference-upload';const key=product.id+':'+d.id;const file=inputs.get(key)||node('input');file.dataset.document=key;file.type='file';file.accept='application/pdf,.pdf';file.setAttribute('aria-label','Choose PDF for '+d.title);
           form.append(file,action('Save manual PDF',async()=>{if(!file.files[0])throw new Error('Choose a PDF first.');await request('/documents/'+encodeURIComponent(d.id),{method:'POST',headers:{'Content-Type':'application/pdf'},body:file.files[0]});file.value='';say('Manual PDF saved.');await refresh();}));row.append(form);
         }
@@ -80,6 +82,27 @@
     try {snapshot=await readJSON(await request());const busy=render(snapshot);timer=setTimeout(refresh,busy?3000:60000);}
     catch(e){say(e.message);}
   }
+  async function openPublic(document){
+    $('public-message').textContent='Adding this reference to the library…';$('public-progress').hidden=false;$('public').showModal();
+    try{
+      const preview=await json('/public-preview',{document:document.id,title:document.title});
+      const result=await json('/publish-reference',{token:preview.token,confirm_public:true});
+      if(result.state==='queued'){
+        for(let attempt=0;attempt<90;attempt++){
+          await new Promise(resolve=>setTimeout(resolve,3000));if(locked)return;
+          const response=await fetch('/api/configuration/status',{cache:'no-store'});if(!response.ok)throw new Error('Unable to check publication. Check Manage Library before retrying.');const state=await response.json();if(locked)return;
+          if(state.id!==result.id)throw new Error('Publication status changed. Check Manage Library for the reference.');
+          $('public-message').textContent=state.message||'Reference publication is running…';
+          if(state.state==='error')throw new Error(state.message||'Publication failed. The saved copy was retained.');
+          if(state.state==='ready')break;
+          if(attempt===89)throw new Error('Publication is taking longer than expected. Check Manage Library before retrying.');
+        }
+      }
+      if(locked)return;$('public-message').textContent='Reference available in the library. ';const link=node('a','Open reference');link.href=result.url;$('public-message').append(link);await refresh();
+    }catch(e){if(!locked)$('public-message').textContent=e.message;}finally{$('public-progress').hidden=true;}
+  }
+  $('public-close').onclick=()=>$('public').close();
+  async function loadPublic(){if(!locked)return;const data=await readJSON(await request());if(!locked)return;snapshot=data;render(data);$('private').hidden=false;}
   let editingProduct=null;
   function editEquipment(product) {
     editingProduct=product;
@@ -107,7 +130,7 @@
   function openLabel(product){labelProduct=product;$('label-form').reset();$('label-equipment').textContent=product.title;$('label-message').textContent='';$('label-result').hidden=true;$('label-model').value=product.model||'';$('label').showModal();}
   $('label-cancel').onclick=()=>$('label').close();
   $('label-use').onclick=()=>{const product={...labelProduct};if($('label-model').value.trim())product.model=$('label-model').value.trim();$('label').close();editEquipment(product);say('Review the model and choose Save equipment.');};
-  $('label-form').onsubmit=async event=>{event.preventDefault();const button=$('label-save');button.disabled=true;$('label-message').textContent='Saving the private photo and reading its label…';try{
+  $('label-form').onsubmit=async event=>{event.preventDefault();const button=$('label-save');button.disabled=true;$('label-message').textContent='Saving the photo and reading its label…';try{
     const file=$('label-file').files[0];if(!file||!['image/jpeg','image/png'].includes(file.type)||file.size>12*1024**2)throw new Error('Choose a JPEG or PNG up to 12 MiB.');
     const result=await readJSON(await request('/equipment/'+encodeURIComponent(labelProduct.id)+'/label',{method:'POST',headers:{'Content-Type':file.type},body:file}));
     $('label-message').textContent=result.message+(result.ocr_available?'':' Automatic reading is not installed on this host. Enter the model from the photo.');$('label-text').value=result.text||'';$('label-model').value=result.suggested_model||labelProduct.model||'';$('label-result').hidden=false;$('label-file').value='';await refresh();
@@ -135,8 +158,9 @@
     $('manual').close();say(d.mode==='manual'?'Manual saved. Your supplied PDF will not be replaced automatically.':'Source saved. The Ark acquires and verifies the PDF automatically; earlier editions are retained.');await refresh();
   }catch(e){$('manual-message').textContent=e.message;}finally{button.disabled=false;}};
   $('unlock').onclick=async()=>{try{
-    const response=await request();snapshot=await readJSON(response);locked=false;$('private').hidden=false;$('unlock').hidden=true;
-    for(const id of ['check','backup','export-config'])$(id).hidden=false;$('lock').hidden=window.CaretakerAuth.isRemembered();render(snapshot);say('Private reference library unlocked.');
+    const authorization=await window.CaretakerAuth.authorization('Edit equipment references');
+    const response=await request('',{headers:{Authorization:authorization}});snapshot=await readJSON(response);locked=false;$('private').hidden=false;$('editing').hidden=false;$('unlock').hidden=true;
+    for(const id of ['check','backup','export-config'])$(id).hidden=false;$('lock').hidden=false;render(snapshot);say('Reference editing unlocked.');
     timer=setTimeout(refresh,60000);
   }catch(e){say(e.message);}};
   $('lock').onclick=()=>{window.CaretakerAuth.forget();clear();};
@@ -148,6 +172,6 @@
   $('check').onclick=async()=>{try{const job=await json('/update',{});say(job.message);await refresh();}catch(e){say(e.message);}};
   $('export-config').onclick=async()=>{try{const response=await request('/configuration');const config=await readJSON(response);$('config').value=JSON.stringify(config,null,2);const url=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:'application/json'}));const a=node('a');a.href=url;a.download='personal-reference-configuration.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){say(e.message);}};
   $('backup').onclick=async()=>{try{const response=await request('/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const url=URL.createObjectURL(await response.blob());const a=node('a');a.href=url;a.download='dataark-personal-references.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){say(e.message);}};
-  $('restore').onclick=async()=>{try{const file=$('restore-file').files[0];if(!file || !$('restore-confirm').checked)throw new Error('Choose and confirm the private backup first.');const response=await request('/restore',{method:'POST',headers:{'Content-Type':'application/zip','X-DataArk-Confirm':'RESTORE'},body:file});say((await readJSON(response)).message);$('restore-file').value='';$('restore-confirm').checked=false;await refresh();}catch(e){say(e.message);}};
+  $('restore').onclick=async()=>{try{const file=$('restore-file').files[0];if(!file || !$('restore-confirm').checked)throw new Error('Choose and confirm the reference backup first.');const response=await request('/restore',{method:'POST',headers:{'Content-Type':'application/zip','X-DataArk-Confirm':'RESTORE'},body:file});say((await readJSON(response)).message);$('restore-file').value='';$('restore-confirm').checked=false;await refresh();}catch(e){say(e.message);}};
   clear();
 })();

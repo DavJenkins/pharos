@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Data Ark Personal Reference configuration",
-  "description": "Caretaker-owned private equipment and PDFs. Preview performs no acquisition; approval authorizes automatic managed acquisition. Manual PDFs cannot become automatic replacement targets. No commands or destination paths are accepted.",
+  "description": "Publicly readable equipment references and PDFs; caretaker authorization protects changes. Confidential material must be encrypted before storage and must not be added here as plaintext. Preview performs no acquisition; approval authorizes managed acquisition. No commands or destination paths are accepted.",
   "type": "object",
   "additionalProperties": false,
   "required": [

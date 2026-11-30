@@ -1,4 +1,4 @@
-"""Caretaker-owned references; private state never enters the public manifest.
+"""Publicly readable equipment references; caretaker authorization protects changes.
 
 Uses the existing bounded publisher fetch/validation, atomic publication and event
 facilities. SQLite transactions protect configuration, document versions and
@@ -230,6 +230,56 @@ def document_path(document,digest=None):
 
 
 
+
+def public_preview(document, public_title):
+    """Review a sanitized publisher reference, never the household association."""
+    from urllib.parse import urlsplit,parse_qsl
+    with connect() as db:
+        row=db.execute('SELECT * FROM documents WHERE id=?',(identity(document),)).fetchone()
+        if not row or not row['hash']:raise ValueError('Acquire or upload the reference first')
+        spec=json.loads(row['value'])
+        from tools.edition_discovery import public_url
+        source=spec.get('url') if spec['mode']=='managed' else None
+        if source:
+            public_url(source)
+            if any(k.casefold() in {'token','key','api_key','apikey','auth','password','signature','sig','credential'} for k,v in parse_qsl(urlsplit(source).query)):raise ValueError('Use a public publisher address without access tokens')
+        title=text(public_title,300)
+        asset_id='reference-'+hashlib.sha256((source or row['hash']).encode()).hexdigest()[:24]
+        value={'document':document,'generation':row['generation'],'hash':row['hash'],'asset':{'id':asset_id,'repository_id':'repairs','category':'pdf_reference','title':title,'relative_path':'reference-manuals/'+asset_id+'.pdf','service_endpoint':'/library-files/reference-manuals/'+asset_id+'.pdf','expected_hash':row['hash'],'update_policy':'manual','refresh_interval':'never','source_note':'Reference document supplied by the caretaker.'}}
+        if source:value['asset'].update(download_url=source,online_url=source)
+        db.execute('CREATE TABLE IF NOT EXISTS public_previews (token TEXT PRIMARY KEY, expires REAL NOT NULL, claimed REAL NOT NULL DEFAULT 0, value TEXT NOT NULL)')
+        db.execute('DELETE FROM public_previews WHERE expires<?',(time.time(),))
+        if db.execute('SELECT COUNT(*) FROM public_previews').fetchone()[0]>=100:raise ValueError('Too many pending reference previews; finish or wait for existing previews to expire')
+        token=secrets.token_urlsafe(24);db.execute('INSERT INTO public_previews(token,expires,value) VALUES (?,?,?)',(token,time.time()+1800,json.dumps(value)))
+    return {'token':token,'reference':value['asset'],'message':'This reference PDF and the metadata shown here will be available to everyone using the library.'}
+
+
+def claim_public_preview(token):
+    if not isinstance(token,str) or not re.fullmatch('[A-Za-z0-9_-]{32}',token):raise ValueError('Preview this reference first')
+    with connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='public_previews'").fetchone():raise ValueError('Preview this reference first')
+        plan=db.execute('SELECT * FROM public_previews WHERE token=?',(token,)).fetchone();now=time.time()
+        if not plan or plan['expires']<now:raise ValueError('Preview expired; review this reference again')
+        if plan['claimed'] and now-plan['claimed']<360:raise ValueError('Reference publication is already running; wait before retrying')
+        value=json.loads(plan['value']);row=db.execute('SELECT * FROM documents WHERE id=?',(value['document'],)).fetchone()
+        if not row or row['hash']!=value['hash'] or row['generation']!=value['generation']:raise ValueError('The private document changed; review its current edition again')
+        spec=json.loads(row['value'])
+        source=spec.get('url') if spec['mode']=='managed' else None
+        if source!=value['asset'].get('download_url'):raise ValueError('The reference source changed; review it again')
+        db.execute('UPDATE public_previews SET claimed=? WHERE token=?',(now,token))
+    path=document_path(value['document'])
+    if hashlib.sha256(path.read_bytes()).hexdigest()!=value['hash']:raise ValueError('The saved publisher PDF failed its checksum')
+    validate_pdf(path.read_bytes(),spec.get('validation_text',[]))
+    return value,path
+
+
+def finish_public_preview(token, success):
+    with connect() as db:
+        if success:db.execute('DELETE FROM public_previews WHERE token=?',(token,))
+        else:db.execute('UPDATE public_previews SET claimed=0 WHERE token=?',(token,))
+
+
 def label_photo(product, data):
     """Normalize a private label photo into the existing versioned PDF backup store."""
     import io
@@ -256,9 +306,9 @@ def label_photo(product, data):
         if old and json.loads(old['value'])!=spec:raise ValueError('Label record conflicts with an existing document')
         db.execute('INSERT OR IGNORE INTO documents(id,value) VALUES (?,?)',(document,json.dumps(spec)))
         db.execute('INSERT OR IGNORE INTO versions VALUES (?,?,?)',(document,digest,time.time()))
-        db.execute("UPDATE documents SET hash=?,status='installed',detail='Private label photo saved as PDF; earlier photos retained' WHERE id=?",(digest,document))
+        db.execute("UPDATE documents SET hash=?,status='installed',detail='Label photo saved as PDF; earlier photos retained' WHERE id=?",(digest,document))
         db.execute("UPDATE settings SET value=CAST(value AS INTEGER)+1 WHERE key='revision'")
-    result={'message':'Label photo saved privately. Confirm its model before choosing a manual.','document':document,'ocr_available':bool(shutil.which('tesseract')),'text':'','suggested_model':''}
+    result={'message':'Label photo saved. Confirm its model before choosing a manual.','document':document,'ocr_available':bool(shutil.which('tesseract')),'text':'','suggested_model':''}
     if result['ocr_available']:
         with tempfile.TemporaryDirectory(dir=STORE,prefix='.label-') as folder:
             path=Path(folder)/'label.png';clean.save(path)
