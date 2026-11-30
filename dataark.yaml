@@ -56,6 +56,22 @@ scenarios:
 - id: technical
   title: Technical reference
 repositories:
+- id: software-utilities
+  enabled: true
+  category: content_sources
+  title: Software & Utilities
+  description: Offline readers, installers, encryption tools and practical utilities.
+    DEJ Software has its own collection.
+  artwork:
+    path: app/static/assets/icons/Kiwix.png
+    alt: Offline software
+  links:
+  - title: Browse software & utilities
+    url: /software.html
+  - title: Encryption software & guides
+    url: /library-files/software/index.html
+  update_policy: manual
+  refresh_interval: never
 - id: wikipedia
   category: content_sources
   title: Wikipedia
@@ -79,7 +95,7 @@ repositories:
 - id: technical-qa
   category: content_sources
   title: Technical Q&A
-  description: Electronics and Unix/Linux questions and answers, with a portable reader.
+  description: Electronics and Unix/Linux questions and answers, with local Kiwix access.
   artwork:
     path: app/static/assets/icons/Kiwix.png
     alt: Kiwix
@@ -605,7 +621,7 @@ assets:
   version_pin: null
 - id: kiwix-windows-reader
   online_url: https://kiwix.org/en/applications/
-  repository_id: technical-qa
+  repository_id: software-utilities
   category: utilities_binaries
   title: Kiwix Desktop for Windows (copy the entire kiwix-viewer folder)
   relative_path: kiwix-viewer/kiwix-desktop.exe

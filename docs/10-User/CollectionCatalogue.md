@@ -1,8 +1,10 @@
 # PHAROS DATA ARK
 
-## An extraordinary collection. Ready without the internet.
+## Knowledge Repository
 
-[Download the printable catalogue](/collection-catalogue.pdf)
+*Ready when the Internet isn’t.*
+
+[Download Knowledge Repository (PDF)](/collection-catalogue.pdf)
 
 An encyclopedia. A library of books. A repair bench, map cabinet, classroom and emergency reference shelf. The Data Ark brings them together on one local device - ready to serve a household or community when an internet connection is unavailable.
 

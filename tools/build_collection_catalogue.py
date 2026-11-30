@@ -44,25 +44,23 @@ def bg(canvas,doc):
  canvas.setFillColor(CREAM);canvas.rect(0,0,W,H,fill=1,stroke=0)
  canvas.setFillColor(BLUE);canvas.rect(0,H-82,W,82,fill=1,stroke=0)
  canvas.setFillColor(HexColor('#dfbb65'));canvas.setFont('ArkBold',10);canvas.drawString(42,H-29,'PHAROS  /  DATA ARK')
- canvas.setFillColor(CREAM);canvas.setFont('Ark',12);canvas.drawString(42,H-54,'THE COLLECTION / PRESERVED ON THE ARK')
+ canvas.setFillColor(CREAM);canvas.setFont('Ark',12);canvas.drawString(42,H-54,'KNOWLEDGE REPOSITORY / PRESERVED ON THE ARK')
  canvas.setStrokeColor(GOLD);canvas.line(42,43,W-42,43)
  canvas.setFont('Ark',8);canvas.setFillColor(GRAY);canvas.drawString(42,29,'DEJ SOFTWARE  |  COLLECTION SNAPSHOT: '+edition.upper());canvas.drawRightString(W-42,29,str(doc.page))
  online_pdf_link(canvas,16,GRAY)
 
 def cover(canvas,doc):
- canvas.setFillColor(BLUE);canvas.rect(0,0,W,H,fill=1,stroke=0)
- canvas.setStrokeColor(GOLD);canvas.setLineWidth(1);canvas.rect(27,27,W-54,H-54,fill=0,stroke=1)
- logo=R/'app/static/assets/pharos-data-ark-flat.png'
- if logo.exists():canvas.drawImage(cover_image(logo),80,578,width=452,height=184,mask='auto',preserveAspectRatio=True,anchor='c')
- canvas.setFillColor(HexColor('#d4af37'));canvas.setFont('ArkBold',10);canvas.drawString(58,55,'DEJ SOFTWARE');canvas.setFont('Ark',9);canvas.drawRightString(W-58,55,'PRACTICAL SOFTWARE FOR REAL LIFE')
- online_pdf_link(canvas,37,HexColor('#e0bd68'))
+ art=R/'app/static/assets/offline-repository-cover.png'
+ canvas.drawImage(cover_image(art),0,0,width=W,height=H,mask='auto')
+ online_pdf_link(canvas,16,HexColor('#e0bd68'))
 page_names={2:'KNOWLEDGE, REPAIRS AND MAPS',3:'PREPAREDNESS, PAPERWORK AND LEARNING',4:'FIELD SKILLS, POWER, LAW AND RADIO',5:'FOOD, WATER, SHELTER AND CARE',6:'GARDENS, ANIMALS AND HOUSEHOLD RESILIENCE'}
 path=args.output
 path.parent.mkdir(parents=True,exist_ok=True)
-doc=BaseDocTemplate(str(path),pagesize=(W,H),title='Pharos Data Ark - The Collection',author='DEJ Software',allowSplitting=1)
+doc=BaseDocTemplate(str(path),pagesize=(W,H),title='Pharos Data Ark - Knowledge Repository',author='DEJ Software',allowSplitting=1)
 frames=[Frame(42,59,255,635,id='left',leftPadding=0,rightPadding=8,topPadding=0,bottomPadding=0),Frame(315,59,255,635,id='right',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0)]
 doc.addPageTemplates([PageTemplate(id='cover',frames=[Frame(58,85,496,468,id='coverbody',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0)],onPage=cover),PageTemplate(id='inside',frames=frames,onPage=bg)])
-story=[p('An extraordinary collection.\nReady without the internet.','cover'),p('An encyclopedia. A library of books. A repair bench, map cabinet, classroom and emergency reference shelf. All on one local device.','coverbody'),p(f'{card_count} collections  /  50-state street maps\n{item_count:,} preserved archives, publications, datasets and packs','covergold'),p('Read. Search. Repair. Learn. Prepare. Create.','coverbody'),p('Connect to the Ark and open a browser. Useful knowledge stays within reach when the internet is unavailable.','coverbody'),NextPageTemplate('inside'),PageBreak()]
+story=[Spacer(1,1),NextPageTemplate('inside'),PageBreak()]
+
 groups=[list(range(1,card_count+1))]
 for gi,group in enumerate(groups):
  for n in group:

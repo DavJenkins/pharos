@@ -16,10 +16,17 @@ def read(path, fallback):
 def settings():
     return read(CONFIG, {'enabled': False, 'interval': '7d'})
 
-def source(asset):
+def source(asset, config=None):
+    # Complete application offerings are maintained by their registry, never
+    # treated as standalone documents or compared to generated HTML snapshots.
+    if asset.get('category')=='utilities_binaries':
+        for name in ('communication.json','software-utilities.json'):
+            registry=read(ROOT/'deploy/reference'/name,{})
+            if registry.get('schema')==2 and any(o.get('launch_path')==asset.get('relative_path') for o in registry.get('offerings',[])):
+                return None
     if asset.get('update_source', {}).get('kind') == 'kiwix_zim':
         return None
-    override=settings().get('source_overrides',{}).get(asset['id'])
+    override=(settings() if config is None else config).get('source_overrides',{}).get(asset['id'])
     if override:return override
     if asset.get('source_check_url'):
         return asset['source_check_url']
@@ -39,10 +46,44 @@ def warning_snoozed(config,url,now=None):
     except (TypeError,ValueError):return False
 
 
+def connection_failure(record):
+    details = [record.get('detail', ''), *record.get('issues', [])]
+    return record.get('failure_kind') == 'connection' or any(
+        marker in detail.casefold()
+        for detail in details if isinstance(detail, str)
+        for marker in ('temporary failure in name resolution', 'network is unreachable',
+                       'no route to host', 'network is down', 'no network connectivity')
+    )
+
+
+def connection_deferred(record):
+    return record.get('status') == 'error' and connection_failure(record)
+
+
+def failure_category(record):
+    import re
+    if record.get('failure_kind')=='browser_challenge':return 'access_blocked'
+    code=record.get('http_status')
+    if code is None:
+        match=re.search(r'HTTP ([0-9]{3})',record.get('detail',''))
+        code=int(match[1]) if match else None
+    if code in (404,410):return 'not_found'
+    if code==429 or isinstance(code,int) and 500<=code<600:return 'temporary'
+    if code in (401,403):return 'access_blocked'
+    if connection_failure(record):return 'connection'
+    return 'validation' if record.get('status')=='error' else None
+
+
 def retry_seconds(config, record):
     from tools.update_worker import interval_seconds
     base=interval_seconds(config.get('interval','7d'))
     failures=max(0,int(record.get('consecutive_failures',0)))
+    if connection_deferred(record):
+        return 0
+    if failure_category(record)=='temporary':
+        return max(min(7*86400,int(record.get('retry_after_seconds',0) or 0)),min(86400,3600*2**min(max(0,failures-1),5)))
+    if record.get('status') == 'error' and failures == 1:
+        return min(base, 3600)
     return min(max(base,30*86400),base*2**min(max(0,failures-1),5))
 
 
@@ -72,17 +113,19 @@ def projection(asset, repository, config, state, now):
         except (ValueError, TypeError, OverflowError, OSError):
             return None
     last = date(attempt)
-    due = date(attempt + seconds) if enabled and last and seconds else None
+    deferred = connection_deferred(record) or connection_deferred(edition)
+    due = date(attempt + seconds) if enabled and last and seconds and not deferred else None
     from app.services import browser_reviews
     manual = next((r for r in browser_reviews.cached_snapshot()['reviews'] if r['source_url'] == url), None)
     manual = manual if manual and browser_reviews.known_block(record) else None
     return {'policy': 'source_check', 'interval': interval, 'enabled': enabled,
-            'warning_snoozed':warning_snoozed(config,url,now), 'warning_snoozed_until':date(config.get('source_policies',{}).get(url,{}).get('snoozed_until')), 'source_state':policy_state, 'consecutive_failures':record.get('consecutive_failures',0), 'browser_review': manual,
+            'warning_snoozed':warning_snoozed(config,url,now), 'warning_snoozed_until':date(config.get('source_policies',{}).get(url,{}).get('snoozed_until')), 'source_state':policy_state, 'consecutive_failures':record.get('consecutive_failures',0), 'failure_category':failure_category(record), 'browser_review': manual,
             'last_checked': last, 'last_success': date(record.get('checked_at')),
             'next_due': due, 'due_now': enabled and (not last or attempt + seconds <= now),
             'history_available': not state.get('unreadable', False),
-            'result': policy_state if policy_state!='active' else 'edition_available' if candidate else 'error' if edition.get('status')=='error' else ('browser_review_due' if manual['review_due'] else 'browser_review_scheduled') if manual else record.get('status', 'awaiting'), 'detail': ('Publisher checks '+policy_state+' by the caretaker. Installed copy retained; freshness is not established.') if policy_state!='active' else (edition.get('detail','')+' '+record.get('detail','')).strip() if candidate or edition.get('status')=='error' else ('Browser review due. Saved copy remains available.' if manual['review_due'] else 'Verified offline copy retained; browser review scheduled.') if manual else ('Publisher unavailable; saved copy available. '+record.get('detail','')) if record.get('status')=='error' else record.get('detail', ''),
+            'result': policy_state if policy_state!='active' else 'edition_available' if candidate else 'deferred' if deferred else 'error' if edition.get('status')=='error' else ('browser_review_due' if manual['review_due'] else 'browser_review_scheduled') if manual else record.get('status', 'awaiting'), 'detail': ('Publisher checks '+policy_state+' by the caretaker. Installed copy retained; freshness is not established.') if policy_state!='active' else 'Publisher check deferred after a connection failure. Saved copy available.' if deferred else (edition.get('detail','')+' '+record.get('detail','')).strip() if candidate or edition.get('status')=='error' else ('Browser review due. Saved copy remains available.' if manual['review_due'] else 'Verified offline copy retained; browser review scheduled.') if manual else record.get('detail', ''),
             'available_edition': candidate, 'edition_check': edition,
             'pending_change': policy_state=='active' and bool(record.get('pending_change') or candidate), 'source_url': url,
             'pinned_version': asset.get('version_pin'),
-            'scope': 'Checks recorded sources and configured edition families; new editions require review and earlier editions are retained.'}
+            'link_repair':record.get('link_repair'),
+            'scope': 'Checks recorded sources and configured edition families; supported editions update automatically and earlier editions are retained.'}

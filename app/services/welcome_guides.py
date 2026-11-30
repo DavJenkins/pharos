@@ -32,6 +32,8 @@ def render(channel='microsd',*,code=None,hostname='',ssid='DataArk',network_mode
  out.append('</ol>')
  if model['pairing']:out.append('<div class="roles"><p><strong>Caretaker password:</strong> authorizes web changes when prompted.</p><p><strong>Linux admin password:</strong> protects SSH and terminal access as <code>admin</code>. Use a different, particularly strong password. Both passwords require at least 12 characters; root login stays disabled.</p><p>Five wrong codes trigger a one-minute pause. Successful setup retires the code. Complete initial HTTP setup privately before inviting others.</p></div>')
  out.append('<p>Browsing installed content needs no password. No online activation, registration or DEJ Software account is required.</p>')
+ if channel=='docker':out.append('<p>Optional private remote access is configured on the Docker host.</p>')
+ else:out.append('<p>For optional access away from home, connect your own Tailscale account under System / System / Remote access.</p>')
  if hostname:out.append('<p>Device: <code>'+e(hostname)+'</code></p>')
  if channel in ('microsd','appliance'):out.append('<footer class="footer"><a href="https://www.dejsoftware.com/">DEJ Software™ · dejsoftware.com</a><span>'+('Private card-specific sheet' if private else 'Public first-start guide')+'</span></footer>')
  if model['hardware']:

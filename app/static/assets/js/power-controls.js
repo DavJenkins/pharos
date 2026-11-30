@@ -1,7 +1,7 @@
 "use strict";
 (() => {
-    let capability;
-    const available=()=>capability||(capability=fetch('/api/system/power',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(v=>v.available===true).catch(()=>false));
+    let capability,capabilityValue=null;
+    const available=()=>capability||(capability=fetch('/api/system/power',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(v=>capabilityValue=v.available===true).catch(()=>false));
     function open(){
         let popup=document.getElementById('ark-power-dialog');
         if(popup){popup.showModal();return;}
@@ -29,5 +29,5 @@
         };
         popup.showModal();
     }
-    window.ArkPower={addControls(parent){const button=document.createElement('button');button.type='button';button.textContent='Power…';button.hidden=true;button.setAttribute('aria-haspopup','dialog');button.onclick=open;parent.append(button);available().then(ok=>button.hidden=!ok);}};
+    window.ArkPower={addControls(parent){const button=document.createElement('button');button.type='button';button.textContent='Power…';button.hidden=capabilityValue!==true;button.setAttribute('aria-haspopup','dialog');button.onclick=open;parent.append(button);available().then(ok=>button.hidden=!ok);}};
 })();

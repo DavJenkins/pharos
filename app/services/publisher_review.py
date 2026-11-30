@@ -38,7 +38,8 @@ def status(asset_id):
             except (OSError,ValueError,KeyError,TypeError):pass
         if value.get('state') in ('queued', 'preparing', 'installing') and __import__('time').time() - value.get('updated_at', 0) > 15:
             import subprocess
-            if subprocess.run(['systemctl', 'is-active', '--quiet', 'dataark-publisher-review-' + value['job']], capture_output=True).returncode:
+            unit = value.get('worker_unit') or ('dataark-publisher-auto.service' if value.get('automatic') else 'dataark-publisher-review-' + value['job'])
+            if subprocess.run(['systemctl', 'is-active', '--quiet', unit], capture_output=True).returncode:
                 value.update(state='interrupted', message='Review interrupted. Prepare again to recover and retry; saved copies are retained.')
         return value
     except FileNotFoundError:
@@ -56,12 +57,15 @@ def invoke(payload):
 
 def active_progress():
     try:
-        records=[json.loads(path.read_text()) for path in STATE.glob('*.json')]
+        records=[value for path in STATE.glob('*.json') if isinstance(value:=json.loads(path.read_text()),dict) and value.get('asset_id')]
         if not records:return None
-        latest=max(records,key=lambda v:v.get('updated_at',0))
+        running=[v for v in records if v.get('state') in ('queued','preparing','installing') and status(v['asset_id']).get('state') in ('queued','preparing','installing')]
+        latest=max(running or records,key=lambda v:v.get('updated_at',0))
         current=status(latest['asset_id'])
         state={'queued':'waiting','preparing':'downloading','installing':'activating','ready':'waiting','failed':'error','interrupted':'error'}.get(current.get('state'))
         if state:
+            if state == 'error' and current.get('automatic') and current.get('automatic_attempt', 1) < 2:
+                return None
             if state=='error' and not current.get('source_url'):
                 from app.services.manifest import load_manifest
                 asset=next((a for a in load_manifest(ROOT/'dataark.yaml')['assets'] if a['id']==current['asset_id']),None)
@@ -73,14 +77,15 @@ def active_progress():
             telemetry=current.get('install_telemetry') if current.get('state')=='installing' else current.get('telemetry')
             telemetry=telemetry or {}
             step=installation_step(telemetry.get('phase')) if current.get('state')=='installing' else telemetry.get('step')
-            return {'state':state,'asset':title,'asset_id':current['asset_id'],'job':current['job'],
+            return {'state':state,'job_state':current.get('state'),'asset':title,'asset_id':current['asset_id'],'job':current['job'],
                     'source_url':current.get('source_url'),'review_failure':state=='error',
+                    'started_at':current.get('operation_started_at') or current.get('started_at'),
                     'units_processed':telemetry.get('units_processed'),'total_units':telemetry.get('total_units'),'unit':telemetry.get('unit'),
                     'percent':telemetry.get('percent'),'phase':telemetry.get('phase'),
                     'step':step,'total_steps':(5 if current.get('state')=='installing' else telemetry.get('total_steps')) if step else None,
                     'bytes_processed':telemetry.get('bytes_processed'),'total_bytes':telemetry.get('total_bytes'),
                     'records_processed':telemetry.get('records_processed'),
                     'estimated_remaining_seconds':telemetry.get('estimated_remaining_seconds'),
-                    'label':{'waiting':'Publisher review','downloading':'Preparing publisher candidate','activating':'Applying publisher review','error':'Publisher review needs attention'}[state]+': '+title, 'detail':current.get('message','')}
+                    'label':{'waiting':'Publisher review','downloading':'Updating library','activating':'Installing library update','error':'Publisher review needs attention'}[state]+': '+title, 'detail':current.get('message','')}
     except (OSError,ValueError,KeyError,TypeError):return None
     return None

@@ -18,6 +18,8 @@ app = FastAPI(
     redoc_url=None,
 )
 app.include_router(power_router)
+from app.routers.remote_access import router as remote_access_router
+app.include_router(remote_access_router)
 
 from app.routers.documentation import router as documentation_router
 app.include_router(documentation_router)
@@ -76,3 +78,9 @@ app.include_router(software_updates_router)
 
 from app.routers.recipient import router as recipient_router
 app.include_router(recipient_router)
+
+from app.routers.service_logs import router as service_logs_router
+app.include_router(service_logs_router)
+
+from app.routers.personal_reference import router as personal_reference_router
+app.include_router(personal_reference_router)

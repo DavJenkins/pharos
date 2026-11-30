@@ -21,6 +21,25 @@ class RecipientTests(unittest.TestCase):
         content=root/'mnt/storage/book';content.parent.mkdir(parents=True);content.write_bytes(b'preserved knowledge')
         return content
 
+    def test_tailscale_identity_blocks_handoff_without_reading_or_removing_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);self.fixture(root)
+            state=root/'var/lib/tailscale/tailscaled.state'
+            state.parent.mkdir();state.write_text('owner-private-node-state')
+            result=r.inspection(root)
+            self.assertFalse(result['eligible'])
+            self.assertTrue(any('Tailscale' in message for message in result['blockers']))
+            with self.assertRaisesRegex(ValueError,'Tailscale'):r.arm(root)
+            self.assertEqual(state.read_text(),'owner-private-node-state')
+            self.assertFalse((root/'var/lib/dataark/recipient-armed').exists())
+
+    def test_installed_but_unconfigured_tailscale_does_not_block_handoff(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);self.fixture(root)
+            cli=root/'usr/bin/tailscale';cli.parent.mkdir(parents=True);cli.write_text('installed client')
+            (root/'var/lib/tailscale').mkdir()
+            self.assertTrue(r.inspection(root)['eligible'])
+
     def test_arming_preserves_running_identity_then_boot_replaces_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);content=self.fixture(root)

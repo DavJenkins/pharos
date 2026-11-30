@@ -31,8 +31,9 @@ TIMER = '''[Unit]
 Description=Check Data Ark content update queue
 
 [Timer]
-OnBootSec=2min
-OnUnitInactiveSec=5min
+OnCalendar=*-*-* 05:00:00
+Persistent=true
+RandomizedDelaySec=10min
 AccuracySec=30s
 Unit=dataark-update.service
 
@@ -72,7 +73,7 @@ def main():
     install(units/'dataark-update.timer', TIMER)
     subprocess.run(['systemctl','daemon-reload'],check=True)
     subprocess.run(['systemctl','enable','--now','dataark-update.timer'],check=True)
-    print('Automatic update timer enabled. Due assets are checked every five minutes; manifest refresh intervals control release discovery.')
+    print('Automatic update timer enabled. Due assets are checked daily; manifest refresh intervals control release discovery.')
     print('Logs: journalctl -u dataark-update.service -f')
     print('Pause: sudo systemctl stop dataark-update.timer dataark-update.service')
     print('Partial downloads are retained and resume when the timer is started again.')

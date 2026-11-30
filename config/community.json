@@ -1,7 +1,13 @@
 {
+  "$schema": "schemas/community.schema.json",
   "schema": 1,
   "enabled": true,
-  "categories": {"announcements": "Announcements", "requests": "Requests", "offers": "Offers", "general": "General discussion"},
+  "categories": {
+    "announcements": "Announcements",
+    "requests": "Requests",
+    "offers": "Offers",
+    "general": "General discussion"
+  },
   "max_messages": 5000,
   "max_replies": 200,
   "body_characters": 4000,

@@ -53,12 +53,12 @@ def cover(canvas,doc):
  canvas.setStrokeColor(GOLD);canvas.setLineWidth(1);canvas.rect(27,27,W-54,H-54,fill=0,stroke=1)
  logo=R/'app/static/assets/pharos-data-ark-flat.png'
  if logo.exists():canvas.drawImage(cover_image(logo),80,578,width=452,height=184,mask='auto',preserveAspectRatio=True,anchor='c')
- canvas.setFillColor(HexColor('#d4af37'));canvas.setFont('ArkBold',10);canvas.drawString(58,55,'DEJ SOFTWARE');canvas.setFont('Ark',9);canvas.drawRightString(W-58,55,'PRACTICAL SOFTWARE FOR REAL LIFE')
- online_pdf_link(canvas,37,HexColor('#e0bd68'))
+ canvas.drawImage(cover_image(R/'app/static/assets/dej-software-footer.webp'),119,37,width=374,height=70,mask='auto')
+ online_pdf_link(canvas,16,HexColor('#e0bd68'))
 
 path=args.output
 path.parent.mkdir(parents=True,exist_ok=True)
-md=['# PHAROS Data Ark — What it can do', '', '*'+data['edition']+'*', '', '[Download the feature catalogue (PDF)](../../feature-catalogue.pdf) · [Companion: The Collection](CollectionCatalogue.md)', '', data['intro'], '', data['scope'], '', 'For the internal mechanisms and design decisions, see [Engineering behind the Ark](../30-Developer/Engineering.md).', '', '## At a glance', '']
+md=['# PHAROS Data Ark — What it can do', '', '*'+data['edition']+'*', '', '[Download the feature catalogue (PDF)](../../feature-catalogue.pdf) · [Companion: Knowledge Repository](CollectionCatalogue.md)', '', data['intro'], '', data['scope'], '', 'For the internal mechanisms and design decisions, see [Engineering behind the Ark](../30-Developer/Engineering.md).', '', '## At a glance', '']
 for section in data['sections']:
     md.append(str(section['number'])+'. '+section['title'])
 for section in data['sections']:
@@ -76,7 +76,7 @@ for section in data['sections']:
     story += [p(str(section['number']).zfill(2)+'  '+section['title'],'head'),p(section['hook'],'hook')]
     story += [p('• '+item,'bullet') for item in section['items']]
 story += [p('Practical limits','head')]+[p('• '+item,'bullet') for item in data['limits']]
-story += [p('Explore the operating guides','head'),p('The editable web edition links each capability area to its operating guide. Open the Ark documentation and choose “What the Ark can do.” The companion collection catalogue describes the saved knowledge itself.','tool'),p('DEJ Software | dejsoftware.com','small')]
+
 doc.build(story)
 print('Created',path)
 print(len(data['sections']),'areas;',sum(len(s['items']) for s in data['sections']),'feature descriptions')

@@ -2,6 +2,11 @@
 # Adding a handler installs executable code; review it before approving a restore plan.
 schema: 1
 types:
+  software:
+    api: 1
+    handler: tools/handlers/legacy_recipe.py
+    operations: [restore]
+    options: {recipe: software}
   communication:
     api: 1
     handler: tools/handlers/legacy_recipe.py

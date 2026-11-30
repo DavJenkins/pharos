@@ -55,6 +55,11 @@ Check how the Ark is doing — these commands inspect rather than change it.
       Services that need attention; an empty list is a useful result.
   journalctl -u dataark -n 50 --no-pager
       Recent API messages. Use sudo only if your account cannot read the log.
+  journalctl -u dataark-reference-checks.service -n 50 --no-pager
+      Publisher checks, failed links and automatic retry results.
+  journalctl -u dataark-publisher-auto.service -n 50 --no-pager
+      Verified publisher updates and automatic source-link repair.
+      Add -f to follow a log live, or --since today to limit the time range.
   df -h / /mnt/storage
       Free space on the system and content drive.
   free -h

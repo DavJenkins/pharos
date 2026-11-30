@@ -22,13 +22,34 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.services.manifest import load_manifest, inside, atomic_write
-from app.services.reference_checks import settings, source, read, STATE
+from app.services.reference_checks import settings, source, read, STATE, connection_deferred, source_policy, retry_seconds
 from tools.update_worker import interval_seconds
+
+def http_failure_evidence(error):
+    if not isinstance(error,HTTPError):return {}
+    headers=error.headers or {}
+    challenged=str(headers.get('cf-mitigated','')).lower()=='challenge'
+    if not challenged:
+        try:
+            body=error.read(16384).decode('utf-8',errors='replace').lower()
+            challenged=any(marker in body for marker in ('/cdn-cgi/challenge-platform/','_cf_chl_opt','verify you are human','complete the captcha'))
+        except Exception:pass
+    evidence={'http_status':error.code}
+    if challenged:evidence['failure_kind']='browser_challenge'
+    delay=headers.get('Retry-After')
+    if delay:
+        try:
+            from email.utils import parsedate_to_datetime
+            seconds=int(delay) if str(delay).isdigit() else int(parsedate_to_datetime(delay).timestamp()-time.time())
+            if seconds>=0:evidence['retry_after_seconds']=min(seconds,7*86400)
+        except (ValueError,TypeError,OverflowError):pass
+    return evidence
+
 
 def failure_detail(error):
     if isinstance(error, HTTPError):
-        message = {403: 'Publisher refused this check', 404: 'Recorded publisher URL was not found',
-                   429: 'Publisher asked us to slow down'}.get(error.code, 'Publisher request failed')
+        message = {403: 'Publisher refused automated access', 404: 'Recorded address not found; the document may have moved', 410: 'Publisher reports this address is gone',
+                   429: 'Publisher asked us to slow down; automatic retry scheduled'}.get(error.code, 'Publisher did not serve the document; cause unconfirmed, automatic retry scheduled' if 500<=error.code<600 else 'Publisher request failed')
         return message + ' (HTTP ' + str(error.code) + '). Installed copy retained.'
     if 'CERTIFICATE_VERIFY_FAILED' in str(error):
         return 'Publisher TLS certificate could not be verified. Installed copy retained.'
@@ -209,22 +230,37 @@ def check(url, assets, previous, config, root, opener=urlopen):
                          'First publisher baseline recorded; saved snapshot freshness is not established.')
     return result
 
-def discover_editions(manifest, root, state, config, retry_errors=False):
+CHECK_BATCH = 64
+
+
+def save_progress(state, result):
+    paused = connection_deferred(result)
+    previously_paused = state.pop('connection_paused', False)
+    if paused:
+        state['connection_paused'] = True
+    atomic_write(STATE, (json.dumps(state, indent=2) + '\n').encode())
+    if paused and not previously_paused:
+        print('Publisher checks paused after a connection failure; retry scheduled.', flush=True)
+    return paused
+
+
+def discover_editions(manifest, root, state, config, retry_errors=False, failed_only=False):
     from tools.edition_discovery import discover
     catalogue=read(ROOT/'deploy/reference/edition-discovery.json', {})
-    if not catalogue.get('enabled'):return
+    if not catalogue.get('enabled'):return False
     if catalogue.get('schema')!=1:raise ValueError('Unsupported edition discovery schema')
     interval=interval_seconds(catalogue.get('interval','7d'))
     enabled={r['id'] for r in manifest['repositories'] if r.get('enabled',True)}
     for asset in manifest['assets']:
         rule=catalogue.get('rules',{}).get(asset['id'])
         url=source(asset)
-        from app.services.reference_checks import source_policy
         if source_policy(config,url)!='active':continue
         if not rule or not url or asset.get('removed') or asset['repository_id'] not in enabled or not inside(root,asset['relative_path']).is_file():continue
         record=state.setdefault('sources',{}).setdefault(url,{})
         previous=record.get('edition_discovery',{})
-        if time.time()-previous.get('attempted_at',0)<interval and not (retry_errors and previous.get('status')=='error'):continue
+        if failed_only and previous.get('status')!='error':continue
+        if (not connection_deferred(previous) and time.time()-previous.get('attempted_at',0)<interval
+                and not (retry_errors and previous.get('status')=='error')):continue
         try:
             result=discover(rule,asset)
             if previous.get('reviewed_candidate'):
@@ -235,14 +271,16 @@ def discover_editions(manifest, root, state, config, retry_errors=False):
         except Exception as error:
             result={**previous,'status':'error','detail':'Edition discovery failed; installed copy retained.','issues':[failure_detail(error)]}
         result['attempted_at']=time.time();record['edition_discovery']=result
-        atomic_write(STATE,(json.dumps(state,indent=2)+'\n').encode())
+        if save_progress(state, result):
+            return True
         from tools.update_notifications import content
         content(asset,record)
         print('edition',asset['id'],result['status'],flush=True)
         time.sleep(config.get('request_delay_seconds',1))
+    return False
 
 
-def run(retry_errors=False):
+def run(retry_errors=False, failed_only=False):
     config = settings()
     if not config.get('enabled'): return
     manifest = load_manifest(ROOT / 'dataark.yaml')
@@ -255,23 +293,53 @@ def run(retry_errors=False):
         if url and not asset.get('removed') and asset['repository_id'] in enabled and inside(root, asset['relative_path']).is_file():
             groups.setdefault(url, []).append(asset)
     state = read(STATE, {'sources': {}})
-    discover_editions(manifest,root,state,config,retry_errors)
-    for url, assets in groups.items():
-        from app.services.reference_checks import source_policy,retry_seconds
+    if discover_editions(manifest,root,state,config,retry_errors,failed_only):
+        return
+    records = state.setdefault('sources', {})
+    attempts = 0
+    for url in sorted(groups, key=lambda url: not connection_deferred(records.get(url, {}))):
+        assets = groups[url]
         if source_policy(config,url)!='active':continue
-        previous = state.setdefault('sources', {}).get(url, {})
-        if not (retry_errors and previous.get('status') == 'error') and time.time() - previous.get('attempted_at', 0) < retry_seconds(config,previous): continue
+        previous = records.get(url, {})
+        if failed_only and previous.get('status') != 'error':continue
+        deferred = connection_deferred(previous)
+        if attempts >= CHECK_BATCH:
+            break
+        if not deferred and not (retry_errors and previous.get('status') == 'error') and time.time() - previous.get('attempted_at', 0) < retry_seconds(config,previous): continue
         attempted = time.time()
         try:
             result = check(url, assets, previous, config, root)
             result['checked_at'] = time.time()
+            result.pop('http_status',None)
         except Exception as error:
-            result = dict(previous, status='error', detail=failure_detail(error))
+            evidence=http_failure_evidence(error)
+            result = dict(previous, status='error', detail=failure_detail(error),http_status=error.code if isinstance(error,HTTPError) else None)
+            result.pop('failure_kind',None);result.pop('retry_after_seconds',None)
+            result.update(evidence)
+            if isinstance(error,HTTPError) and error.code in (404,410) and len(assets)==1 and assets[0].get('update_policy')!='pin_version':
+                try:
+                    from tools.publisher_link_repair import discover
+                    proposal=discover(assets[0],url,ROOT)
+                    if proposal:result['link_repair']=dict(proposal,state='proposed',proposed_at=time.time())
+                except Exception as repair_error:result['link_repair']={'state':'needs_attention','detail':str(repair_error)[:300]}
+            if evidence.get('failure_kind')=='browser_challenge':result['detail']='Publisher requires browser verification (HTTP '+str(error.code)+'). Installed copy retained.'
+        if result.get('status')!='error':
+            result.pop('failure_kind',None);result.pop('retry_after_seconds',None)
+        elif result.get('failure_kind')=='connection':result.pop('failure_kind',None)
         if previous.get('edition_discovery') and not result.get('edition_discovery'):result['edition_discovery']=previous['edition_discovery']
-        result['consecutive_failures']=previous.get('consecutive_failures',0)+1 if result.get('status')=='error' else 0
+        if connection_deferred(result):
+            result['failure_kind'] = 'connection'
+            result['consecutive_failures'] = 0
+        elif result.get('status') == 'error':
+            result['consecutive_failures'] = 1 if deferred else previous.get('consecutive_failures', 0) + 1
+        else:
+            result['consecutive_failures'] = 0
+        attempts += 1
         result['attempted_at'] = attempted
-        state['sources'][url] = result
-        atomic_write(STATE, (json.dumps(state, indent=2) + '\n').encode())
+        records[url] = result
+        if save_progress(state, result):
+            print(result['status'], ','.join(a['id'] for a in assets), result.get('detail', ''), flush=True)
+            return
         from tools.update_notifications import content
         for asset in assets:content(asset,result)
         print(result['status'], ','.join(a['id'] for a in assets), result.get('detail', ''), flush=True)
@@ -280,6 +348,7 @@ def run(retry_errors=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--retry-errors', action='store_true', help='Retry failed checks once without repeating completed checks')
+    parser.add_argument('--failed-only', action='store_true', help='Retry only failed sources whose backoff has elapsed')
     args = parser.parse_args()
     STATE.parent.mkdir(parents=True, exist_ok=True)
     with (STATE.parent / 'worker.lock').open('a') as lock:
@@ -287,4 +356,4 @@ if __name__ == '__main__':
         except BlockingIOError:
             print('Publisher checks deferred: another content review owns the source lock.', flush=True)
             raise SystemExit(0)
-        run(retry_errors=args.retry_errors)
+        run(retry_errors=args.retry_errors, failed_only=args.failed_only)

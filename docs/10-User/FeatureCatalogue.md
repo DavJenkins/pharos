@@ -1,12 +1,12 @@
 # PHAROS Data Ark — What it can do
 
-*Implemented features | November 6, 2026*
+*Capability reference | November 28, 2026*
 
-[Download the feature catalogue (PDF)](../../feature-catalogue.pdf) · [Companion: The Collection](CollectionCatalogue.md)
+[Download the feature catalogue (PDF)](../../feature-catalogue.pdf) · [Companion: Knowledge Repository](CollectionCatalogue.md)
 
 An offline library with the tools to connect, share, create, coordinate, maintain and rebuild. The Data Ark turns a small local appliance into a shared resource that remains useful when normal connectivity is unavailable.
 
-A companion to The Collection. This document describes implemented software and configured capabilities, independent of which publications or datasets are installed. It does not repeat the content inventory.
+A companion to Knowledge Repository. This document describes implemented software and configured capabilities, independent of which publications or datasets are installed. It does not repeat the content inventory.
 
 For the internal mechanisms and design decisions, see [Engineering behind the Ark](../30-Developer/Engineering.md).
 
@@ -60,6 +60,7 @@ For the internal mechanisms and design decisions, see [Engineering behind the Ar
 - Adapter changes have a confirmation deadline and automatic rollback. The built-in radio provides startup fallback when the preferred USB adapter is absent.
 - Hotspot naming and saved upstream connections have browser configuration pages. Disabling upstream links supports controlled isolation tests without unplugging cables.
 - Optional public-domain HTTPS uses a DNS challenge and needs no inbound internet connection to the Ark. HTTP remains available; clones get separate certificate identities.
+- Optional Tailscale remote access uses the caretakerâ€™s own account. System controls show connection status, address and key expiry, and offer connect, disconnect and enrollment removal without exposing the home network.
 
 [Operating details](../20-Administration/WifiAdapters.md)
 
@@ -87,6 +88,7 @@ For the internal mechanisms and design decisions, see [Engineering behind the Ar
 - Auto refresh is independently switchable with a saved browser interval from 5 to 300 seconds; it does not alter server download schedules.
 - Pop-up switches, close buttons, page navigation and the shared navy-and-gold design provide consistent interaction across administration pages.
 - Collection file counts double as expandable file lists, and grouped card actions use the same button treatment as ordinary collection links.
+- System actions are grouped by purpose. Ark dialogs can be moved by their heading and resized; small screens remain bounded to the viewport.
 
 [Operating details](../20-Administration/DashboardCards.md)
 
@@ -101,6 +103,7 @@ For the internal mechanisms and design decisions, see [Engineering behind the Ar
 - Build information includes the source revision, branch, source fingerprint and publication time, making local changes distinguishable from the last Git checkpoint.
 - Optional HTTPS health warns as a certificate approaches expiry and reports expiry; the absence of optional HTTPS is not itself a fault.
 - Health results distinguish warnings and errors, retain stable problem identifiers, and avoid treating a changed observation time as a new problem.
+- Caretakers can read bounded service logs with a service/time selector, word wrapping with continuation indentation, and explicit copy/download controls.
 
 [Operating details](../20-Administration/Support.md)
 
@@ -115,6 +118,7 @@ For the internal mechanisms and design decisions, see [Engineering behind the Ar
 - Daily and all-time estimated unique visitors use address-derived private digests/sketches rather than cookies or browser fingerprinting.
 - Public statistics omit visitor addresses, complete URLs, query strings and user agents; the monitor does not publish its private salts or sketch registers.
 - The figures are activity estimates. Shared addresses, address changes, brief connections and traffic outside the monitored web path limit what they can establish.
+- Lightweight cumulative network byte totals distinguish physical interfaces, hotspot forwarding and the logical Tailscale tunnel. These overlapping views are labelled and are sampled by the existing minute collector.
 
 [Operating details](../20-Administration/Usage.md)
 
@@ -145,6 +149,7 @@ For the internal mechanisms and design decisions, see [Engineering behind the Ar
 - Removal retains source definitions and changes the desired selection so routine updating does not silently put the item back.
 - Supported removed or pre-seeded archives can be reinstated through verified download and activation. Unsupported types keep their recorded source/recipe for the appropriate restoration path.
 - Collection lifecycle events record approval, stages, failure and successful installation; progress percentages do not masquerade as repeated installations.
+- Routine publisher checks, verified publisher updates and archive checks run daily at staggered times. Idle browser status defaults to 60 seconds and active library work refreshes every three seconds.
 
 [Operating details](../20-Administration/Library.md)
 
@@ -154,11 +159,12 @@ For the internal mechanisms and design decisions, see [Engineering behind the Ar
 
 - The landing page shows the last source-check time, relative age and a compact Check now control.
 - Per-item schedules expose check interval, last attempt, next due time and results in Manage Library.
-- Changed sources, new editions and failed checks are distinct review items; an HTTP failure never means the saved offline copy should be deleted.
+- Supported publisher changes and editions update automatically after verification; failed checks retain the saved offline copy and report exceptions.
 - Reviewed release-family rules can find publications in predictably dated folders, filenames and links on approved publisher indexes.
 - Format-aware checks validate documents/packages and use appropriate hash or metadata comparisons. Conditional requests avoid unnecessary repeated transfers.
 - Publisher checks, archive updates and specialist map maintenance retain their separate schedules and behavior.
-- Discovered editions are presented for review; reference checking does not silently promote every changed document into the installed collection.
+- Supported discovered editions are verified and added automatically alongside earlier years. Paused sources, pinned versions and failed validation retain installed content.
+- Moved Core Knowledge PDF links are matched on their recorded official unit pages, independently revalidated and repaired transactionally; ambiguous components remain for review.
 
 [Operating details](../20-Administration/EditionDiscovery.md)
 
@@ -296,6 +302,7 @@ For the internal mechanisms and design decisions, see [Engineering behind the Ar
 - Configuration-only and populated installation-drive preparation, START-ARK entry points and an experimental supported-stock-Pi coordinator are implemented.
 - Adding an empty external drive offers to copy and verify existing content before switching, including usable older editions. Publisher checks and optional downloads can follow separately.
 - No automatic formatting or download approval is inferred. Physical clean-install, sample-library transfer, reboot and recipient software-upgrade results are recorded separately from broader full-library and interruption acceptance.
+- The central DEJ offering registry and complete verified application bundles participate in content recovery, backup and maintenance.
 
 [Operating details](../20-Administration/RecoveryQueue.md)
 
@@ -310,6 +317,7 @@ For the internal mechanisms and design decisions, see [Engineering behind the Ar
 - Installed development applications include VS Code, GHex, OpenJDK and IntelliJ. The 2 GB board limits practical heavy-IDE use; installation is not a performance guarantee.
 - The Codex command-line client is installed, with separate user sign-in. Hosted AI still requires an eligible account and internet; it is not an offline model.
 - Public library use remains separate from shell/desktop account permissions. No anonymous general-code-execution service or complete offline package mirror is implied.
+- Communicate is launchable directly from the Ark on a fresh browser, with embedded dictionaries and medication vocabulary; no prior cache or Internet connection is required while the Ark is reachable. Optional explicit PINGs go to the public DEJ HTTPS receiver when connectivity exists.
 
 [Operating details](../30-Developer/DevelopmentTools.md)
 

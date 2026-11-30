@@ -18,3 +18,8 @@ Offline street-map viewing covers all 50 U.S. states and a separate Caribbean ar
 - UPS/power-budget telemetry, application-specific quiesce/export hooks, hardware/GPIO triggers, shutdown/eject and retention policies.
 
 Configured capability is not an acceptance result. The [acceptance checklist](AcceptanceTests.md) and feature-specific guides identify outstanding tests. No door, light or other physical-device action is configured automatically.
+
+
+## DEJ Software distribution requirement
+
+Complete local availability of DEJ Software offerings is an architectural requirement. Existing pinned communication files are not evidence of complete current-product coverage or fresh-client offline acceptance. See [Codex punch list, item 7](../30-Developer/CodexPunchList.md) for the inventory, required work and acceptance conditions.

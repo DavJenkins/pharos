@@ -82,6 +82,8 @@ def main():
     for folder in ['community','configuration','collection-changes','container','ark','logs']:(Path('/var/lib/dataark')/folder).mkdir(parents=True,exist_ok=True)
     from app.services.community import initialize as initialize_board
     initialize_board()
+    from app.services.personal_reference import initialize as initialize_references
+    initialize_references()
     shutil.copytree(ROOT/'app/static',WEB,dirs_exist_ok=True)
     docs=WEB/'docs'
     if not docs.exists():
@@ -90,7 +92,7 @@ def main():
     from tools.inject_brand_links import inject
     inject(WEB)
     render()
-    processes=[];reader=None;signature=None;stopping=False
+    processes=[];reader=None;signature=None;stopping=False;reference_worker=None;reference_check=0
     def stop(*_):
         nonlocal stopping
         stopping=True
@@ -100,6 +102,15 @@ def main():
     try:
         while not stopping:
             if api.poll() is not None:raise RuntimeError('Web/API process exited')
+            # Private-state maintenance is independent of the read-only content mount.
+            if time.monotonic()>=reference_check and (reference_worker is None or reference_worker.poll() is not None):
+                from app.services.personal_reference import connect
+                with connect() as db:
+                    due=db.execute("SELECT 1 FROM documents WHERE json_extract(value,'$.mode')='managed' AND next_check<=? LIMIT 1",(time.time(),)).fetchone()
+                if due:
+                    if reference_worker in processes:processes.remove(reference_worker)
+                    reference_worker=subprocess.Popen([sys.executable,str(ROOT/'tools/personal_reference.py'),'check']);processes.append(reference_worker)
+                reference_check=time.monotonic()+3600
             selected=archives(load_manifest(ROOT/'dataark.yaml'))
             if selected!=signature:
                 if reader is not None:

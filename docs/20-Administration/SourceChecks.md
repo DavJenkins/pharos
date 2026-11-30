@@ -16,17 +16,19 @@ On narrow displays the source heading keeps the title and Check now button toget
 
 ## Scheduled release-notice checks
 
-The separate weekly reference-check worker can use an asset’s optional `source_check_url` instead of its download URL. This is useful for a pinned software archive whose new releases are announced in a small publisher manifest, such as the Ark bootstrap kit. The normal download URL and expected SHA-256 still identify the actual package; the notice has its own change baseline. A change is reported for review and never installs a replacement. This scheduled check is distinct from the heading’s immediate reachability sweep described above.
+The separate scheduled reference-check worker can use an asset’s optional `source_check_url` instead of its download URL. This is useful for a pinned software archive whose new releases are announced in a small publisher manifest, such as the Ark bootstrap kit. The normal download URL and expected SHA-256 still identify the actual package; the notice has its own change baseline. A change is reported for review and never installs a replacement. This scheduled check is distinct from the heading’s immediate reachability sweep described above.
 
 ## Resolve a publisher change
 
-Open **Manage Library → Source changes**. Select **Review on the Ark…** for the affected item. Caretaker authorization starts preparation: the Ark obtains the configured candidate, verifies it and presents the comparison. The installed copy remains available throughout preparation.
+Supported publisher changes are downloaded, verified and installed automatically. Verification is a background phase, not a separate caretaker approval step. Identical bytes acknowledge the check without replacing the installed file. Changed content retains its previous copy; a new dated document edition receives its own entry and local link alongside the earlier year.
 
-When preparation finishes, choose **Install verified candidate** or **Keep installed edition**. A dated publication can instead offer **Add [year] edition**; the earlier year remains a separate installed entry with its own local link. Keeping an edition acknowledges the exact inspected publisher version, not every future change. An unavailable publisher check remains an availability problem and cannot be cleared by pretending a download succeeded.
+Open **Manage Library → Source changes → Update details…** to follow work or inspect an exception. **Update now** requests the same verified one-pass workflow without a separate comparison decision. Failed validation, unavailable publishers, unsupported acquisition formats or insufficient staging space retain the installed content and report the reason. Paused/retired sources and pinned-version policies are respected. Software and operating-system updates keep their separate controls.
+
+A persistent activity panel shows the current item, phase, whole-number percentage when measurable, and elapsed time. It remains visible while work runs; temporary status loss retains a reconnecting indication. Only conflicting library mutations are disabled, and server-side locks protect against another browser or a late click. Source settings for unrelated documents apply immediately; synchronization of their recovery copy waits until active content work finishes. Documents sharing the source being updated remain protected. Eligibility scans use one in-memory manifest/source snapshot, show checked-item counts, and do not claim a download is being measured. Reading installed content remains available. Routine worker contention defers a scheduled pass without marking its service failed.
 
 Supported adapters cover configured regional maps, FCC callbook data, PDF publications and HTML snapshots. Browser-only sources lead to [Capture a public download](BrowserCapture.md). Read the candidate identity before approving it; a different publication must not be imported as an identical edition.
 
-Progress is retained if the dialog closes. Reopen the same review to see its latest state. Large maps can spend time planning, transferring and verifying; elapsed time and available transfer metrics distinguish these phases. Only one review worker runs at once. There is no FIFO waiting queue or browsable job-history screen.
+Progress is retained if the dialog closes. Reopen the same update to see its latest state. Large maps can spend time planning, transferring and verifying; elapsed time and available transfer metrics distinguish these phases. Only one publisher-update worker runs at once. There is no FIFO waiting queue or browsable job-history screen.
 
 The private latest-job records are under `/var/lib/dataark/publisher-review/`. Configuration rollback copies stay in its private `configuration-backups` directory; retained old content is separate from those credentials-bearing configuration files. Do not delete staging or recovery checkpoints while a review transaction is active.
 
@@ -35,7 +37,7 @@ The private latest-job records are under `/var/lib/dataark/publisher-review/`. C
 
 In **Manage Library**, choose **Source settings…** beside a failed publisher check, or under an installed item's **Update details**. The caretaker can pause checks, resume them, retire a source, or change its public HTTPS check/download URL. All actions retain installed files. Paused and retired sources remain listed under **Paused and retired sources**, with no active outage warning and no claim that the publication is current. A shared URL has one check policy for all references using it.
 
-Failed automatic checks retry less frequently during prolonged outages: with the default weekly schedule, successive delays are 7, 14, 28 and at most 30 days. A successful check resets the delay. The last successful check remains visible. Manual retries remain available through publisher review.
+Failed automatic checks retry less frequently during prolonged outages: non-temporary failures back off from the configured interval, capped at 30 days. A successful check resets the delay. The last successful check remains visible. Manual retries remain available through publisher review.
 
 Changing a source does not install its contents. Prepare and review a verified candidate before replacing the saved edition. Source policy and URL overrides are human-readable in `deploy/reference/reference-checks.json`, exported into the recovery configuration. Changes enter the collection lifecycle feed consumed by Home Assistant.
 
@@ -44,3 +46,22 @@ Saving also exports the recovery profile and its content-drive mirror. A failed 
 ### Snoozing individual warnings
 
 Choose **Snooze warning…** beside a source issue and enter a number of days. Retries continue, installed content stays available, and the source contributes no warning to the gear or content-card badge until the expiry time. If still unresolved at expiry, its warning returns automatically. **Snoozed warnings** in Manage Library lists these sources and their expiry dates. Set the duration to zero to end a snooze early. This differs from pausing or retiring a source, which stops automatic checks. Snoozes are shared across clients and included in recovery configuration and the Home Assistant lifecycle feed.
+
+
+### Interpret publisher failures
+
+HTTP 404/410 means the recorded address is missing; relocation, removal or a publisher-generated error are possibilities. Configured edition discovery and redirects remain distinct from guessing a replacement publication. HTTP 503 alone does not establish either an outage or a bot block. Checks inspect a bounded error response for explicit challenge evidence, such as Cloudflare’s `cf-mitigated: challenge` header or challenge markup. An ordinary unclassified 5xx response is retried automatically with capped backoff and any valid Retry-After delay. Identified browser challenges are labelled separately; existing saved files remain available in either case. Browser capture is an exception path, not a consequence of the status number alone.
+
+
+### Automatic repair of moved Core Knowledge PDFs
+
+A 404/410 for a registered Core Knowledge curriculum PDF triggers a bounded check of its already-recorded official free unit page. Matching uses the recorded unit, grade and teaching component, followed by PDF structure, title and embedded open-license validation. The official unit page and exact filename establish grade/unit identity; a contradictory printed grade is rejected, while science readers whose covers omit a grade are accepted. Shared, unsupported or ambiguous matches remain for caretaker review; the Ark does not search arbitrary sites or substitute another teaching component.
+
+The unprivileged checker records a proposal. The root updater independently repeats discovery and validation before changing publisher links, preserves prior source history, and checkpoints the manifest, source policies, catalogue and check state. An interrupted metadata change is rolled back before another repair proceeds. Existing files remain available; different verified content follows the normal transactional installer and retains its prior copy. Source pause and pinned-version policies remain effective. The repair and its outcome enter the local lifecycle feed used by Home Assistant.
+
+
+## Routine schedule
+
+Publisher source checks run daily at 03:00, verified publisher updates at 04:00, and archive updates at 05:00 in the host's local time, each staggered by up to ten minutes. Persistent timers catch up missed daily runs after boot. Publisher sources use a one-day default interval; asset-specific archive refresh policies still apply. An hourly retry-only pass skips healthy sources and honors failed-source backoff. Temporary HTTP failures start with a one-hour delay, doubling up to 24 hours; a longer publisher Retry-After is honored up to seven days. Manual checks remain immediate.
+
+The browser reads library activity every 60 seconds while idle and every three seconds during active work or reconnection. Returning to a visible tab refreshes activity immediately. Activity does not force the dashboard body to move.

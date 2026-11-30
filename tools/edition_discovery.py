@@ -140,6 +140,8 @@ def pdf_edition(data,rule,d):
     header=text[:1500]
     if re.search(r'(?i)\bDRAFT\b|not for filing',header):raise ValueError('Draft edition requires separate review')
     if not re.search(rule['edition_text_pattern'].format(**date_fields(d)),header):raise ValueError('PDF does not identify the expected edition')
+    if rule.get('document_text_pattern') and not re.search(rule['document_text_pattern'], header, re.I):
+        raise ValueError('PDF does not identify the expected form or schedule')
     return hashlib.sha256(data).hexdigest()
 
 

@@ -6,9 +6,17 @@
 
 ## What the Ark does
 
-Data Ark is a self-contained knowledge appliance that serves reference material and practical tools over a local network—Wi-Fi or wired—with or without internet access. It comes in two flavors: Original Raspberry Pi, built on a Raspberry Pi with a content drive and its own Wi-Fi hotspot; and Plain Linux, running on an existing laptop, server, or other supported Linux computer. Reading the local library does not require an account, a subscription, or an internet connection.
+Data Ark is a self-contained knowledge appliance that serves reference material and practical tools over a local network—Wi-Fi or wired—with or without internet access.
 
-Connect to the DataArk Wi-Fi network and open http://192.168.4.1/ in your browser. Your device may offer a Sign in to network notification; that opens the local landing page. The notification is part of captive-portal discovery, not a request to create an account.
+The Ark comes in three flavors:
+
+- **Raspberry Pi Ark (original)** runs on a Raspberry Pi and can provide its own Wi-Fi hotspot. The library can live on the microSD card or a separate drive.
+- **Plain Linux Ark** runs directly on a supported Linux laptop, server, or other computer and serves the library over your existing Wi-Fi or Ethernet network.
+- **Docker Ark** runs in a container on an existing Docker host and serves a library stored outside the container over your local network.
+
+Reading the local library does not require an account, a subscription, or an internet connection.
+
+If your Ark provides the DataArk Wi-Fi hotspot, connect to it and open http://192.168.4.1/ in your browser. Your device may offer a Sign in to network notification; that opens the local landing page. The notification is part of captive-portal discovery, not a request to create an account.
 
 ## What is available
 

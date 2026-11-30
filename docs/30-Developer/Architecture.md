@@ -2,6 +2,14 @@
 
 For the design choices and internal mechanisms behind these components, see [Engineering behind the Ark](Engineering.md).
 
+## Architectural principles
+
+**Configuration is a documented product interface.** Every maintained configuration format must explain its purpose, scope, owner, active location, version, fields, types, units, allowed values, defaults, validation, privacy handling and update/recovery lifecycle. Provide meaningful names, descriptions and examples where the format permits them; use a bundled schema and adjacent documentation where comments are unavailable. Generated state must identify its owning process and must not be presented as a file the caretaker should routinely edit. Unknown fields and invalid values must produce actionable errors, not hidden behavior. Adding or changing a configuration contract requires updating its documentation and validation together.
+
+**The Data Ark operates as an automated appliance.** After initial owner setup and explicit resource/policy approval, routine acquisition, verification, maintenance, safe activation, retries, version retention and recovery preparation should run without recurring caretaker work. Show meaningful activity and preserve browsing while work runs. Request intervention for unresolved identity, blocked sources, unsafe/conflicting changes or destructive actions, with a concrete way to resolve them. Do not add approval screens or manual steps where existing authorization and verification already suffice. Automation must preserve privacy, access boundaries, rollback and validation; it does not authorize unverified replacements or sharing household configuration.
+
+**Content storage is portable across prepared hosts.** A software-hosted Data Ark with a physical external library must support safe evacuation to a waiting Raspberry Pi, reusing verified content without redownloading it. Portable selections travel; host identities, networking and credentials remain host-specific. Private references need an explicit protected transfer rather than public mirroring. Treat [desktop-to-Pi evacuation](../20-Administration/PortableContentDrive.md) as an acceptance scenario, with filesystem, architecture, quiescence and return-trip checks.
+
 ## Request paths
 
 Browsers reach Apache on port 80. Apache serves generated/static files from /var/www/html and proxies /api/ to FastAPI on loopback port 8000. FastAPI routers validate requests and delegate to services. Collectors obtain network, platform, resource, and service information from Linux. The dashboard consumes the API; its ordinary status requests do not execute arbitrary commands. The separately authenticated browser terminal follows a different path, described below.

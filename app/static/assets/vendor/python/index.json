@@ -1,0 +1,223 @@
+[
+  {
+    "name": "aiofiles",
+    "version": "25.1.0",
+    "license": "Apache Software License",
+    "notices": [
+      "aiofiles/licenses/LICENSE",
+      "aiofiles/licenses/NOTICE"
+    ]
+  },
+  {
+    "name": "annotated-doc",
+    "version": "0.0.4",
+    "license": "MIT",
+    "notices": [
+      "annotated-doc/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "annotated-types",
+    "version": "0.7.0",
+    "license": "MIT License",
+    "notices": [
+      "annotated-types/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "anyio",
+    "version": "4.14.1",
+    "license": "MIT",
+    "notices": [
+      "anyio/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "certifi",
+    "version": "2026.6.17",
+    "license": "Mozilla Public License 2.0 (MPL 2.0)",
+    "notices": [
+      "certifi/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "charset-normalizer",
+    "version": "3.4.7",
+    "license": "MIT",
+    "notices": [
+      "charset-normalizer/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "click",
+    "version": "8.4.2",
+    "license": "BSD-3-Clause",
+    "notices": [
+      "click/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "fastapi",
+    "version": "0.139.0",
+    "license": "MIT",
+    "notices": [
+      "fastapi/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "h11",
+    "version": "0.16.0",
+    "license": "MIT License",
+    "notices": [
+      "h11/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "httptools",
+    "version": "0.8.0",
+    "license": "MIT",
+    "notices": [
+      "httptools/licenses/LICENSE",
+      "httptools/licenses/vendor/http-parser/LICENSE-MIT",
+      "httptools/licenses/vendor/llhttp/LICENSE"
+    ]
+  },
+  {
+    "name": "idna",
+    "version": "3.18",
+    "license": "BSD-3-Clause",
+    "notices": [
+      "idna/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "pillow",
+    "version": "12.3.0",
+    "license": "MIT-CMU",
+    "notices": [
+      "pillow/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pip",
+    "version": "25.1.1",
+    "license": "MIT License",
+    "notices": [
+      "pip/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "pydantic",
+    "version": "2.13.4",
+    "license": "MIT",
+    "notices": [
+      "pydantic/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pydantic_core",
+    "version": "2.46.4",
+    "license": "MIT",
+    "notices": [
+      "pydantic-core/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "python-dotenv",
+    "version": "1.2.2",
+    "license": "BSD-3-Clause",
+    "notices": [
+      "python-dotenv/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "python-multipart",
+    "version": "0.0.32",
+    "license": "Apache-2.0",
+    "notices": [
+      "python-multipart/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "PyYAML",
+    "version": "6.0.3",
+    "license": "MIT License",
+    "notices": [
+      "pyyaml/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "requests",
+    "version": "2.34.2",
+    "license": "Apache Software License",
+    "notices": [
+      "requests/licenses/LICENSE",
+      "requests/licenses/NOTICE"
+    ]
+  },
+  {
+    "name": "starlette",
+    "version": "1.3.1",
+    "license": "BSD-3-Clause",
+    "notices": [
+      "starlette/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "typing-inspection",
+    "version": "0.4.2",
+    "license": "MIT",
+    "notices": [
+      "typing-inspection/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "typing_extensions",
+    "version": "4.16.0",
+    "license": "PSF-2.0",
+    "notices": [
+      "typing-extensions/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "urllib3",
+    "version": "2.7.0",
+    "license": "MIT",
+    "notices": [
+      "urllib3/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "uvicorn",
+    "version": "0.49.0",
+    "license": "BSD-3-Clause",
+    "notices": [
+      "uvicorn/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "uvloop",
+    "version": "0.22.1",
+    "license": "Apache Software License",
+    "notices": [
+      "uvloop/licenses/LICENSE-APACHE",
+      "uvloop/licenses/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "watchfiles",
+    "version": "1.2.0",
+    "license": "MIT License",
+    "notices": [
+      "watchfiles/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "websockets",
+    "version": "16.0",
+    "license": "BSD-3-Clause",
+    "notices": [
+      "websockets/licenses/LICENSE"
+    ]
+  }
+]

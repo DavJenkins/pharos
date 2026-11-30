@@ -6,6 +6,10 @@ The dashboard's **System → System → Power…** dialog offers caretaker-autho
 
 Power actions disconnect all users and interrupt active work. A shut-down device needs local power-on access. Containers do not expose host power controls. These controls do not replace a backup or repair a damaged filesystem.
 
+## Private remote access
+
+[Optional Tailscale setup](RemoteAccess.md) connects an owner-authorized Ark to private remote devices. It is off until configured; local and offline use needs no account. Owners use their own tailnet. Prepared cards must not carry the builder’s Tailscale identity.
+
 ## Capture the appliance configuration
 
 Run on the Pi from `/opt/dataark`:
@@ -185,3 +189,10 @@ The content catalog also supports an empty SSD. No preloaded library or ZIM arch
 ## Library and FTP administration
 
 See [Library management and distribution](Library.md) for authentication, removal/reinstatement, worker journals, lifecycle logs, FTP installation and public transfer methods. Do not put the shared password in documentation. Keep credentials and configuration snapshots outside the public library. FTP and SMB expose the public library; they are not configuration-backup targets.
+
+
+## Read service logs in the browser
+
+Open **System > System > Logs…** and authorize with the caretaker password. Choose the application, publisher checks, automatic publisher updates, archive updates, web server or software-update service, then a recent time range. The viewer reads at most 200 journal entries and 64 KiB, reports truncation, and offers Copy and Download. It cannot execute commands or change services. Common credential patterns and enrollment links are redacted; review device and network details before sharing a log. Closing or locking the viewer clears its displayed text.
+
+The same guidance is available from `ark-help status` in the shell. The bounded collection lifecycle journal and the detailed systemd service journals serve different purposes; Home Assistant consumes lifecycle events and current activity rather than every diagnostic line.

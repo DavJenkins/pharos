@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "interval": "7d",
+  "interval": "1d",
   "max_bytes": 67108864,
   "timeout_seconds": 45,
   "request_delay_seconds": 1,

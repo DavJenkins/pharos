@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Data Ark Personal Reference configuration",
+  "description": "Caretaker-owned private equipment and PDFs. Preview performs no acquisition; approval authorizes automatic managed acquisition. Manual PDFs cannot become automatic replacement targets. No commands or destination paths are accepted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "products",
+    "documents"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "/assets/schemas/personal-reference.schema.json",
+      "description": "Bundled offline schema; do not point imports at external schemas."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500,
+      "description": "Human-readable purpose and handling instructions for this private configuration."
+    },
+    "schema": {
+      "const": 1,
+      "description": "Configuration format version."
+    },
+    "products": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "category"
+        ],
+        "description": "One piece of equipment; identification can remain pending.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Stable lowercase identifier; keep it unchanged when editing a record.",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Equipment name displayed to the caretaker."
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Your own category label, such as Kitchen or Heating and cooling."
+          },
+          "manufacturer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Manufacturer, when known; do not guess."
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Exact confirmed model. Put uncertain candidates in identification instead."
+          },
+          "year": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Optional model/manufacturing year; not a mandatory vehicle field."
+          },
+          "parent_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Stable lowercase identifier; keep it unchanged when editing a record.",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+          },
+          "identification": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "What is confirmed or still pending; do not include serial numbers or secrets in a configuration you intend to share."
+          }
+        }
+      },
+      "description": "Equipment records; importing merges records by stable ID and deletes none."
+    },
+    "documents": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "products",
+          "mode"
+        ],
+        "description": "A private PDF shared by one or more products.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Stable lowercase identifier; keep it unchanged when editing a record.",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Document title displayed to the caretaker."
+          },
+          "products": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "Stable lowercase identifier; keep it unchanged when editing a record.",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+            },
+            "description": "IDs of equipment records that this document actually covers."
+          },
+          "mode": {
+            "enum": [
+              "managed",
+              "manual"
+            ],
+            "description": "managed: acquire from the approved URL and check weekly; manual: only explicit uploads, never automatic replacement."
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500,
+            "description": "Public HTTPS PDF source for approved managed acquisition; private addresses, credentials and unsafe redirects are rejected.",
+            "pattern": "^https://"
+          },
+          "source_page": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500,
+            "description": "Manufacturer page or other evidence establishing applicability, not a substitute for a locally saved document.",
+            "pattern": "^https://"
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Original document publisher; preserve its notices."
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Document category such as owner manual, installation guide or parts catalogue."
+          },
+          "validation_text": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Literal text that the acquired PDF must contain."
+            },
+            "description": "Identity checks applied before accepting a PDF; managed documents require at least one."
+          },
+          "applicability": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500,
+            "description": "Why this exact document applies, including model/revision limitations."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "managed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "url",
+                "validation_text",
+                "applicability"
+              ],
+              "properties": {
+                "validation_text": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "description": "Private PDF references; files are content-addressed and older versions are retained."
+    }
+  }
+}

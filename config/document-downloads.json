@@ -1,11 +1,17 @@
 {
   "schema": 1,
-  "release_url": "https://github.com/DavJenkins/pharos/releases/tag/documentation-2026.11.10",
-  "base_url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.10/",
+  "release_url": "https://github.com/DavJenkins/pharos/releases/tag/documentation-2026.11.28",
+  "base_url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/",
   "pdfs": {
-    "collection-catalogue.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.06/data-ark-collection-catalogue-caab3b489606.pdf",
-    "feature-catalogue.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.06/data-ark-feature-catalogue-5ac7fddd09f1.pdf",
-    "data-ark-quick-start.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.06/data-ark-quick-start-517156cf895e.pdf"
+    "collection-catalogue.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-knowledge-repository-34792be72243.pdf",
+    "feature-catalogue.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-feature-catalogue-a4f944909742.pdf",
+    "data-ark-quick-start.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-quick-start-217777c7012b.pdf",
+    "data-ark-first-start-appliance.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-appliance-868cc5158722.pdf",
+    "data-ark-first-start-bootstrap.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-bootstrap-8b605c62ad03.pdf",
+    "data-ark-first-start-content-drive.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-content-drive-3c3b8790bcf0.pdf",
+    "data-ark-first-start-docker.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-docker-be04aa65cb07.pdf",
+    "data-ark-first-start-linux-lan.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-linux-lan-202aab0db2e7.pdf",
+    "data-ark-first-start-microsd.pdf": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-microsd-217777c7012b.pdf"
   },
   "editions": {
     "2026-10-29-2f137191b1": {
@@ -27,6 +33,10 @@
     "2026-11-06-372e004cc2": {
       "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.06/data-ark-handbook-2026-11-06-372e004cc2-1a4697f0df2d.zip",
       "filename": "data-ark-handbook-2026-11-06-372e004cc2-1a4697f0df2d.zip"
+    },
+    "2026-11-28-9f876e7079": {
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-handbook-2026-11-28-9f876e7079-af6723bc3b33.zip",
+      "filename": "data-ark-handbook-2026-11-28-9f876e7079-af6723bc3b33.zip"
     }
   },
   "assets": [
@@ -67,6 +77,48 @@
       "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.10.29/data-ark-feature-catalogue-97b795093cbb.pdf"
     },
     {
+      "filename": "data-ark-feature-catalogue-a4f944909742.pdf",
+      "size": 463321,
+      "sha256": "a4f944909742de5e6e3e467e38f40605ca0def3df12bb3437effe3b9097dfe92",
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-feature-catalogue-a4f944909742.pdf"
+    },
+    {
+      "filename": "data-ark-first-start-appliance-868cc5158722.pdf",
+      "size": 1803558,
+      "sha256": "868cc5158722be9a3ce118c678b5efedf257d6776ddea4b0ba5eb7158f529c5e",
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-appliance-868cc5158722.pdf"
+    },
+    {
+      "filename": "data-ark-first-start-bootstrap-8b605c62ad03.pdf",
+      "size": 1781093,
+      "sha256": "8b605c62ad032ff3c8c3f24657a80ca2ac97b10fb291bf596a59b8c6ff3ec044",
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-bootstrap-8b605c62ad03.pdf"
+    },
+    {
+      "filename": "data-ark-first-start-content-drive-3c3b8790bcf0.pdf",
+      "size": 1781887,
+      "sha256": "3c3b8790bcf042ba88abd7c85c7dbcc8153db274219474c285cdb4c50a5784ae",
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-content-drive-3c3b8790bcf0.pdf"
+    },
+    {
+      "filename": "data-ark-first-start-docker-be04aa65cb07.pdf",
+      "size": 1780577,
+      "sha256": "be04aa65cb07a907de0b73cc3da2cb68531e538669eccf9af3a2b1f5eccfc624",
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-docker-be04aa65cb07.pdf"
+    },
+    {
+      "filename": "data-ark-first-start-linux-lan-202aab0db2e7.pdf",
+      "size": 1780171,
+      "sha256": "202aab0db2e7200f882aa3740ed28354bca543b22a779d0348a14f5c45456c2c",
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-linux-lan-202aab0db2e7.pdf"
+    },
+    {
+      "filename": "data-ark-first-start-microsd-217777c7012b.pdf",
+      "size": 1810358,
+      "sha256": "217777c7012bb5c56ac68827198c98409a274f40a0a9fcb613d0ebaf9d916ae0",
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-first-start-microsd-217777c7012b.pdf"
+    },
+    {
       "filename": "data-ark-handbook-2026-10-29-2f137191b1.zip",
       "size": 1149330,
       "sha256": "72a3c48befa2bafb5017becdee862a771f2d0768a1afb929a8bb25fb8d7857b6",
@@ -95,6 +147,24 @@
       "size": 3471928,
       "sha256": "1a4697f0df2da113c31b421eaf425ac9565ef8ece059c9a1e8d913562c1eb9ad",
       "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.06/data-ark-handbook-2026-11-06-372e004cc2-1a4697f0df2d.zip"
+    },
+    {
+      "filename": "data-ark-handbook-2026-11-28-9f876e7079-af6723bc3b33.zip",
+      "size": 14095402,
+      "sha256": "af6723bc3b33270c6839f0f3c05ac251470d848d03e306cbb79a630737b1fdca",
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-handbook-2026-11-28-9f876e7079-af6723bc3b33.zip"
+    },
+    {
+      "filename": "data-ark-knowledge-repository-34792be72243.pdf",
+      "size": 257418,
+      "sha256": "34792be72243280e7c2540aa10efa1f6a90d418c76e66987fb436241942a423a",
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-knowledge-repository-34792be72243.pdf"
+    },
+    {
+      "filename": "data-ark-quick-start-217777c7012b.pdf",
+      "size": 1810358,
+      "sha256": "217777c7012bb5c56ac68827198c98409a274f40a0a9fcb613d0ebaf9d916ae0",
+      "url": "https://github.com/DavJenkins/pharos/releases/download/documentation-2026.11.28/data-ark-quick-start-217777c7012b.pdf"
     },
     {
       "filename": "data-ark-quick-start-517156cf895e.pdf",

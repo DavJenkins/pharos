@@ -220,6 +220,38 @@ class ReferenceChecksTests(unittest.TestCase):
                 self.assertEqual([a['id'] for a in check.call_args.args[1]], ['doc', 'same-source'])
 
 
+    def test_retry_only_skips_healthy_and_not_yet_due_sources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);(root/'docs').mkdir();(root/'docs/file.pdf').write_bytes(b'original')
+            assets=[dict(self.asset,id=str(i),source_check_url=f'https://publisher.test/{i}') for i in range(3)]
+            manifest={'system':{'base_mount':folder},'repositories':[{'id':'docs'}],'assets':assets}
+            records={'https://publisher.test/0':{'status':'unchanged','attempted_at':0},'https://publisher.test/1':{'status':'error','http_status':503,'attempted_at':100,'consecutive_failures':1},'https://publisher.test/2':{'status':'error','http_status':503,'attempted_at':99999,'consecutive_failures':1}}
+            state=root/'state.json';state.write_text(json.dumps({'sources':records}))
+            with patch.object(worker,'STATE',state),patch.object(worker,'settings',return_value=self.cfg),patch.object(worker,'load_manifest',return_value=manifest),patch.object(worker.Path,'is_mount',return_value=True),patch.object(worker,'discover_editions',return_value=False),patch.object(worker.time,'time',return_value=100000),patch.object(worker.time,'sleep'),patch.object(worker,'check',return_value={'status':'unchanged'}) as check:
+                worker.run(failed_only=True);check.assert_called_once();self.assertEqual(check.call_args.args[0],'https://publisher.test/1')
+
+    def test_connection_failure_pauses_and_retries_in_batches(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'docs').mkdir()
+            (root / 'docs/file.pdf').write_bytes(b'original')
+            assets = [dict(self.asset, id=str(i), source_check_url=f'https://publisher.test/{i}') for i in range(3)]
+            manifest = {'system': {'base_mount': folder}, 'repositories': [{'id': 'docs'}], 'assets': assets}
+            state = root / 'state.json'
+            with patch.object(worker, 'STATE', state), patch.object(worker, 'settings', return_value=self.cfg), patch.object(worker, 'load_manifest', return_value=manifest), patch.object(worker.Path, 'is_mount', return_value=True), patch.object(worker, 'discover_editions', return_value=False), patch.object(worker.time, 'sleep'), patch.object(worker, 'CHECK_BATCH', 2):
+                with patch.object(worker, 'check', side_effect=OSError('Temporary failure in name resolution')) as check:
+                    worker.run()
+                    check.assert_called_once()
+                paused = json.loads(state.read_text())
+                self.assertTrue(paused['connection_paused'])
+                self.assertEqual(next(iter(paused['sources'].values()))['consecutive_failures'], 0)
+                with patch.object(worker, 'check', return_value={'status': 'unchanged'}) as check:
+                    worker.run()
+                    self.assertEqual(check.call_count, 2)
+                    self.assertEqual(check.call_args_list[0].args[0], 'https://publisher.test/0')
+                self.assertNotIn('connection_paused', json.loads(state.read_text()))
+
+
 class SourcePolicyTests(unittest.TestCase):
     def test_outage_backoff_is_bounded_and_success_resets_it(self):
         config={'interval':'7d'}

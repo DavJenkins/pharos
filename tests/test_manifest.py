@@ -35,6 +35,12 @@ class ManifestTests(unittest.TestCase):
         image.save(buffer, format='PNG')
         self.png = buffer.getvalue()
 
+    def test_card_does_not_repeat_an_asset_online_destination(self):
+        self.data['assets'][0]['online_url']='https://example.invalid/'
+        _,page=self.render()
+        self.assertEqual(page.count('class="asset-external"'),1)
+        self.assertNotIn('class="external-link"',page)
+
     def test_installed_filter_uses_local_availability(self):
         self.data['categories'][0]['title'] = 'Content sources'
         self.write()

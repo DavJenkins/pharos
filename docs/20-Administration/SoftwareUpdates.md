@@ -99,3 +99,10 @@ This one-time maintenance action is separate from the subsequent Help → Check 
 An installation predating on-Ark package downloads uses **Install a package already downloaded elsewhere** for its first signed software update. Download the published software package from GitHub Releases and upload it through that existing page. The updated installation then supports **Download and verify on the Ark**. Both routes use the same enrolled signing key and transactional installer.
 
 Content-addressed dashboard artwork is reused when its bytes already match. Regenerating the page does not require rewriting identical artwork previously published by a root-owned maintenance task.
+
+
+## Installed source and credits
+
+Signed software updates replace the declared application, tool, deployment and handbook source files under `/opt/dataark` as well as their published web files. The signed release revision is recorded in the installation receipt and build identity. Local edits still require explicit matching review hashes and are preserved or refused by that existing contract. Updating a library document does not change software source. The installer does not fetch a development branch or silently move Git HEAD; repository history and the installed signed-release receipt are distinct.
+
+The fixed helper allowlist includes optional remote-access and read-only service-log helpers. Signed packages can carry non-executable vendor attribution and branding assets alongside their source and web copies. Credentials, private configuration, `.git` metadata and arbitrary privileged files remain outside the software payload.

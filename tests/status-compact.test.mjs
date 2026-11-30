@@ -8,7 +8,7 @@ assert.equal(panel.children[0].hidden,true,'Startup connection check stays quiet
 assert(!src.includes('Refresh the dashboard to check current status.'));
 function at(t,refresh=true){clock=t;if(refresh)events['dataark:dashboard-refreshed']();else tick();}
 data.status.health.source_checks={browser_review:{required:9,overdue:0}};
-at(1);assert.equal(panel.children.length,1,'No standalone zero-due review notice');assert.equal(gear.dataset.health,'green');at(30001);assert(classes.has('status-condensed'));
+at(1);assert.equal(panel.children.length,2,'Only attention and connection notices are mounted');assert.equal(panel.children[1].hidden,true,'No standalone zero-due review notice');assert.equal(gear.dataset.health,'green');at(30001);assert(classes.has('status-condensed'));
 data.status.health={state:'warning',problems:[{id:'content.browser_reviews',message:'Review due'}]};at(31000);assert.equal(gear.dataset.health,'amber');assert(!classes.has('status-condensed'));assert.equal(gear.children[0].textContent,'1');
 at(61000);assert(classes.has('status-condensed'));const attention=panel.children[0];assert.equal(attention.children[1].children[0].children[0].href,'/capture.html');
 settings.open=true;events.toggle();assert(!classes.has('status-condensed'));assert(!attention.hidden);settings.open=false;events.toggle();at(92000);assert(classes.has('status-condensed'));

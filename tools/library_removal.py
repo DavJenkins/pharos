@@ -19,7 +19,7 @@ class ManifestDumper(yaml.SafeDumper):
 
 def serialize(data):
     text=yaml.dump(data,Dumper=ManifestDumper,sort_keys=False,allow_unicode=True)
-    with tempfile.NamedTemporaryFile(mode='w',suffix='.yaml',dir=ROOT,delete=False) as stream:
+    with tempfile.NamedTemporaryFile(mode='w',suffix='.yaml',delete=False) as stream:
         stream.write(text)
         candidate=Path(stream.name)
     try:

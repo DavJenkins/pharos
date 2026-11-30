@@ -1,0 +1,313 @@
+{
+  "schema": 2,
+  "title": "OpenPGP software & documentation",
+  "content_directory": "software",
+  "repository": {
+    "id": "software-utilities",
+    "enabled": true,
+    "category": "content_sources",
+    "title": "Software & Utilities",
+    "description": "Offline readers, installers, encryption tools and practical utilities. DEJ Software has its own collection.",
+    "artwork": {
+      "path": "app/static/assets/icons/Kiwix.png",
+      "alt": "Offline software"
+    },
+    "links": [
+      {
+        "title": "Browse software & utilities",
+        "url": "/software.html"
+      },
+      {
+        "title": "Encryption software & guides",
+        "url": "/library-files/software/index.html"
+      }
+    ],
+    "update_policy": "manual",
+    "refresh_interval": "never"
+  },
+  "files": [
+    {
+      "id": "software/gpg4win/gpg4win-5.1.2.exe",
+      "path": "software/gpg4win/gpg4win-5.1.2.exe",
+      "url": "https://files.gpg4win.org/gpg4win-5.1.2.exe",
+      "bytes": 44836536,
+      "sha256": "6bd36865f951c299e559ecb891f22e19b6fa0f4dfedc596f73d259f8365408eb"
+    },
+    {
+      "id": "software/gpg4win/gpg4win-5.1.2.exe.sig",
+      "path": "software/gpg4win/gpg4win-5.1.2.exe.sig",
+      "url": "https://files.gpg4win.org/gpg4win-5.1.2.exe.sig",
+      "bytes": 147,
+      "sha256": "ecb945ecfd43fbe4b84b39cd626077345851aa56b17fcc72740011027e5ba186"
+    },
+    {
+      "id": "software/gpg4win/gpg4win-5.1.2.tar.xz",
+      "path": "software/gpg4win/gpg4win-5.1.2.tar.xz",
+      "url": "https://files.gpg4win.org/gpg4win-5.1.2.tar.xz",
+      "bytes": 270359156,
+      "sha256": "93232397df5ea90b23f667a04bf6a8f37e54847ed8b141793e46e28c3e074374"
+    },
+    {
+      "id": "software/gpg4win/gpg4win-5.1.2.tar.xz.sig",
+      "path": "software/gpg4win/gpg4win-5.1.2.tar.xz.sig",
+      "url": "https://files.gpg4win.org/gpg4win-5.1.2.tar.xz.sig",
+      "bytes": 147,
+      "sha256": "7bfc2057e2da51ed313dbd5b9b28fb6a7fbd82859dc9ca661c39c0c7ccbd75e1"
+    },
+    {
+      "id": "software/gpg4win/publisher-keys.asc",
+      "path": "software/gpg4win/publisher-keys.asc",
+      "url": "https://gnupg.org/signature_key.asc",
+      "bytes": 6466,
+      "sha256": "6f57d0e17fefd2238bd037aebf03efa960641629dd61dd9d47f122a829f6e375"
+    },
+    {
+      "id": "software/gpg4win/gpg4win-license.html",
+      "path": "software/gpg4win/gpg4win-license.html",
+      "url": "https://www.gpg4win.org/license.html",
+      "bytes": 24060,
+      "sha256": "18cf26a084bae1e03cdf0965313e5207025bd4fb0589117d0ea4fcf9b80b5b5a"
+    },
+    {
+      "id": "software/openpgp-docs/gnu-privacy-handbook.html",
+      "path": "software/openpgp-docs/gnu-privacy-handbook.html",
+      "url": "https://www.gnupg.org/gph/en/manual.html",
+      "bytes": 113892,
+      "sha256": "6d8e63bd2ece3f6f2f7d222c9bd9c06a166e1de5fdc0b44d8cc1ead109abb8f6"
+    },
+    {
+      "id": "software/openpgp-docs/gnupg-manual.pdf",
+      "path": "software/openpgp-docs/gnupg-manual.pdf",
+      "url": "https://www.gnupg.org/documentation/manuals/gnupg.pdf",
+      "bytes": 1035724,
+      "sha256": "12d646f7d3508984df48e6dd1b07f962bc915047a7917dd90e69177d93ed24aa"
+    },
+    {
+      "id": "software/openpgp-docs/signatures.jpg",
+      "path": "software/openpgp-docs/signatures.jpg",
+      "url": "https://www.gnupg.org/gph/en/signatures.jpg",
+      "bytes": 6821,
+      "sha256": "e520da7e29899768c2b0d872d603fd4c6bc66e54cacf358a561b3f962cc62004"
+    },
+    {
+      "id": "software/openkeychain/org.sufficientlysecure.keychain_60400.apk",
+      "path": "software/openkeychain/org.sufficientlysecure.keychain_60400.apk",
+      "url": "https://f-droid.org/repo/org.sufficientlysecure.keychain_60400.apk",
+      "bytes": 12043256,
+      "sha256": "f88374b9113aa9ddba865258bd989eb3ac2ca1577d92e59d6e84228e080674ce"
+    },
+    {
+      "id": "software/openkeychain/org.sufficientlysecure.keychain_60400.apk.asc",
+      "path": "software/openkeychain/org.sufficientlysecure.keychain_60400.apk.asc",
+      "url": "https://f-droid.org/repo/org.sufficientlysecure.keychain_60400.apk.asc",
+      "bytes": 659,
+      "sha256": "5163f043291807a0b6dfdcb45e0781701231d84c5f36650af2c4da964b891a95"
+    },
+    {
+      "id": "software/openkeychain/org.sufficientlysecure.keychain_60400_src.tar.gz",
+      "path": "software/openkeychain/org.sufficientlysecure.keychain_60400_src.tar.gz",
+      "url": "https://f-droid.org/repo/org.sufficientlysecure.keychain_60400_src.tar.gz",
+      "bytes": 99747840,
+      "sha256": "2bfe1a8d1d76021c4887e9aa19d9b37399d77d18f7b7f27bce45bbf75362a623"
+    },
+    {
+      "id": "software/openkeychain/fdroid-public-key.jar",
+      "path": "software/openkeychain/fdroid-public-key.jar",
+      "url": "https://f-droid.org/assets/admin@f-droid.org.jar",
+      "bytes": 5691,
+      "sha256": "bee76da45328040e01805997192804161c99713c8722b1f316eec92203fbd977"
+    },
+    {
+      "id": "software/debian13-arm64/debian13-arm64-openpgp-20261129.tar.gz",
+      "path": "software/debian13-arm64/debian13-arm64-openpgp-20261129.tar.gz",
+      "url": "https://github.com/DavJenkins/dej-software-downloads/releases/download/ark-debian13-openpgp-20261129/debian13-arm64-openpgp-20261129.tar.gz",
+      "bytes": 359446370,
+      "sha256": "2a279cfe99a125df597724753950fef1efdbf2fc1f293d63c782c72a8cbe6adc"
+    },
+    {
+      "id": "software/debian13-amd64/debian13-amd64-openpgp-20261129.tar.gz",
+      "path": "software/debian13-amd64/debian13-amd64-openpgp-20261129.tar.gz",
+      "url": "https://github.com/DavJenkins/dej-software-downloads/releases/download/ark-debian13-openpgp-20261129/debian13-amd64-openpgp-20261129.tar.gz",
+      "bytes": 360542220,
+      "sha256": "7e09e5d773e45cbf7854b1094ac5827a6e865491fa5891a6f694833fbeec2848"
+    }
+  ],
+  "verification": {
+    "publisher_page": "https://www.gpg4win.org/download.html",
+    "key_fingerprint": "02F38DFF731FF97CB039A1DA549E695E905BA208",
+    "key_fingerprint_source": "https://www.gnupg.org/signature_key.html",
+    "installer_authenticode": "Valid",
+    "authenticode_certificate_sha1": "83CC4E382E5E4AF554C66E429E8F66FFE499910D",
+    "detached_installer_and_source_signatures": "verified on prototype 2026-11-29",
+    "policy": "New versions require verified source, signatures, full installer and reviewed pins before activation.",
+    "signed_artifacts": [
+      "gpg4win-5.1.2.exe",
+      "gpg4win-5.1.2.tar.xz"
+    ],
+    "signature_checks": [
+      {
+        "key": "software/gpg4win/publisher-keys.asc",
+        "file": "software/gpg4win/gpg4win-5.1.2.exe",
+        "signature": "software/gpg4win/gpg4win-5.1.2.exe.sig",
+        "fingerprint": "02F38DFF731FF97CB039A1DA549E695E905BA208"
+      },
+      {
+        "key": "software/gpg4win/publisher-keys.asc",
+        "file": "software/gpg4win/gpg4win-5.1.2.tar.xz",
+        "signature": "software/gpg4win/gpg4win-5.1.2.tar.xz.sig",
+        "fingerprint": "02F38DFF731FF97CB039A1DA549E695E905BA208"
+      },
+      {
+        "key": "software/openkeychain/fdroid-public-key.jar",
+        "key_archive": true,
+        "file": "software/openkeychain/org.sufficientlysecure.keychain_60400.apk",
+        "signature": "software/openkeychain/org.sufficientlysecure.keychain_60400.apk.asc",
+        "fingerprint": "37D2C98789D8311948394E3E41E7044E1DBA2E89"
+      }
+    ],
+    "linux_bundles": {
+      "release_url": "https://github.com/DavJenkins/dej-software-downloads/releases/tag/ark-debian13-openpgp-20261129",
+      "origin": "Debian authenticated repositories; corresponding source and original signed indexes retained inside each archive",
+      "outer_archive": "SHA-256 pinned to approved DEJ release; no detached DEJ OpenPGP signature claimed",
+      "targets": [
+        "Debian 13 arm64",
+        "Debian 13 amd64"
+      ],
+      "clean_offline_tests": "passed on both targets"
+    }
+  },
+  "offerings": [
+    {
+      "id": "gpg4win",
+      "asset_id": "gpg4win-windows",
+      "title": "Gpg4win / Kleopatra for Windows",
+      "kind": "installer",
+      "version": "5.1.2",
+      "availability": "local",
+      "directory": "software/gpg4win",
+      "files": [
+        "software/gpg4win/gpg4win-5.1.2.exe",
+        "software/gpg4win/gpg4win-5.1.2.exe.sig",
+        "software/gpg4win/gpg4win-5.1.2.tar.xz",
+        "software/gpg4win/gpg4win-5.1.2.tar.xz.sig",
+        "software/gpg4win/publisher-keys.asc",
+        "software/gpg4win/gpg4win-license.html"
+      ],
+      "launch_path": "software/gpg4win/gpg4win-5.1.2.exe",
+      "launch_label": "Download full Windows installer",
+      "description": "OpenPGP encryption, decryption, signatures and key management.",
+      "instructions": "Includes matching source and publisher verification files. Offline Windows installation, RSA-3072 restoration and passphrase-protected Ed25519/Curve25519 restoration passed. GnuPG mode1003 backups also passed for protected and unprotected test keys. Ordinary unprotected Curve25519 exports failed restoration; use the tested local backup guide and verify your backup.",
+      "documentation": "/docs/20-Administration/OpenPGP.html",
+      "external_url": "https://www.gpg4win.org/",
+      "supported_os": [
+        "Windows"
+      ],
+      "architectures": [
+        "x86_64"
+      ],
+      "license": "GPL and included component licenses; matching source distributed alongside binaries."
+    },
+    {
+      "id": "openpgp-docs",
+      "asset_id": "openpgp-docs",
+      "title": "OpenPGP documentation",
+      "kind": "document",
+      "version": "GnuPG manual 2.5.23 / GNU Privacy Handbook",
+      "availability": "local",
+      "directory": "software/openpgp-docs",
+      "files": [
+        "software/openpgp-docs/gnu-privacy-handbook.html",
+        "software/openpgp-docs/gnupg-manual.pdf",
+        "software/openpgp-docs/signatures.jpg"
+      ],
+      "launch_path": "software/openpgp-docs/gnupg-manual.pdf",
+      "launch_label": "Read the GnuPG manual",
+      "description": "Official GnuPG reference and GNU Privacy Handbook, with their license notices.",
+      "instructions": "The older GNU Privacy Handbook is useful for concepts; use the current manual and local guide for commands and modern defaults. All documents are locally available.",
+      "documentation": "/docs/20-Administration/OpenPGP.html",
+      "external_url": "https://www.gnupg.org/documentation/"
+    },
+    {
+      "id": "openkeychain",
+      "asset_id": "openkeychain-android",
+      "title": "OpenKeychain for Android",
+      "kind": "installer",
+      "version": "6.0.4 (F-Droid, 2024-03-05)",
+      "availability": "local",
+      "directory": "software/openkeychain",
+      "files": [
+        "software/openkeychain/org.sufficientlysecure.keychain_60400.apk",
+        "software/openkeychain/org.sufficientlysecure.keychain_60400.apk.asc",
+        "software/openkeychain/org.sufficientlysecure.keychain_60400_src.tar.gz",
+        "software/openkeychain/fdroid-public-key.jar"
+      ],
+      "launch_path": "software/openkeychain/org.sufficientlysecure.keychain_60400.apk",
+      "launch_label": "Download Android APK",
+      "description": "OpenPGP key management and encryption. Upstream provides security/basic maintenance, not active feature development.",
+      "instructions": "APK, corresponding GPL source and publisher verification files are included. Back up existing keys before replacing a Play installation; signing identities may differ. Keep private keys off the public library. See the guide for tested Android versions and remaining limitations.",
+      "documentation": "/docs/20-Administration/OpenPGP.html",
+      "external_url": "https://f-droid.org/en/packages/org.sufficientlysecure.keychain/",
+      "supported_os": [
+        "Android"
+      ],
+      "architectures": [
+        "Architecture-independent APK; no native libraries declared"
+      ],
+      "license": "GPL-3.0-or-later; corresponding F-Droid source included."
+    },
+    {
+      "id": "debian13-arm64-openpgp",
+      "asset_id": "debian13-arm64-openpgp",
+      "title": "Debian 13 OpenPGP — ARM64",
+      "kind": "installer",
+      "version": "2026-11-29 snapshot",
+      "availability": "local",
+      "directory": "software/debian13-arm64",
+      "files": [
+        "software/debian13-arm64/debian13-arm64-openpgp-20261129.tar.gz"
+      ],
+      "launch_path": "software/debian13-arm64/debian13-arm64-openpgp-20261129.tar.gz",
+      "launch_label": "Download Debian 13 ARM64 bundle",
+      "description": "Offline GnuPG, OpenSSL and dependencies for Debian 13 (trixie), ARM64. Includes 68 binary packages, corresponding source, signed repository metadata and licenses.",
+      "instructions": "Extract on the matching Debian version and CPU. Run ./install-offline.sh --check first; explicitly use sudo ./install-offline.sh --install to install or upgrade packages without downloads. Other Linux distributions are not covered.",
+      "documentation": "/docs/20-Administration/OpenPGP.html",
+      "external_url": "https://github.com/DavJenkins/dej-software-downloads/releases/tag/ark-debian13-openpgp-20261129",
+      "supported_os": [
+        "Debian 13 (trixie)"
+      ],
+      "architectures": [
+        "arm64"
+      ],
+      "license": "Individual Debian package licenses; corresponding source and original notices included.",
+      "dependencies": "Complete pinned 68-package closure included; requires matching Debian 13 target.",
+      "verification": "Authenticated Debian InRelease/indexes during acquisition; SHA-256 pinned complete archive; clean network-disabled installation/signing/verification passed."
+    },
+    {
+      "id": "debian13-amd64-openpgp",
+      "asset_id": "debian13-amd64-openpgp",
+      "title": "Debian 13 OpenPGP — AMD64",
+      "kind": "installer",
+      "version": "2026-11-29 snapshot",
+      "availability": "local",
+      "directory": "software/debian13-amd64",
+      "files": [
+        "software/debian13-amd64/debian13-amd64-openpgp-20261129.tar.gz"
+      ],
+      "launch_path": "software/debian13-amd64/debian13-amd64-openpgp-20261129.tar.gz",
+      "launch_label": "Download Debian 13 AMD64 bundle",
+      "description": "Offline GnuPG, OpenSSL and dependencies for Debian 13 (trixie), AMD64. Includes 68 binary packages, corresponding source, signed repository metadata and licenses.",
+      "instructions": "Extract on the matching Debian version and CPU. Run ./install-offline.sh --check first; explicitly use sudo ./install-offline.sh --install to install or upgrade packages without downloads. Other Linux distributions are not covered.",
+      "documentation": "/docs/20-Administration/OpenPGP.html",
+      "external_url": "https://github.com/DavJenkins/dej-software-downloads/releases/tag/ark-debian13-openpgp-20261129",
+      "supported_os": [
+        "Debian 13 (trixie)"
+      ],
+      "architectures": [
+        "amd64"
+      ],
+      "license": "Individual Debian package licenses; corresponding source and original notices included.",
+      "dependencies": "Complete pinned 68-package closure included; requires matching Debian 13 target.",
+      "verification": "Authenticated Debian InRelease/indexes during acquisition; SHA-256 pinned complete archive; clean network-disabled installation/signing/verification passed."
+    }
+  ]
+}

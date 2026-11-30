@@ -2,7 +2,7 @@
 let publisherReviewItem=null,publisherReviewJob=null,publisherReviewBusy=false,publisherReviewActionError=false;
 const publisherDialog=document.createElement('dialog');
 publisherDialog.className='publisher-review-dialog ark-dialog-layout';
-publisherDialog.innerHTML='<header class="ark-dialog-header"><h2>Review publisher change</h2><h3 class="ark-dialog-subtitle" data-review-title></h3></header><div class="ark-dialog-body"><p data-review-status role="status" aria-live="polite"></p><p data-review-summary></p><details data-review-comparison hidden><summary>Text comparison: installed → publisher candidate</summary><pre></pre></details><p data-review-error role="alert" hidden></p><div class="publisher-review-actions"><button type="button" data-review-prepare>Prepare verified comparison</button><button type="button" data-review-install hidden>Install verified candidate</button><button type="button" data-review-keep hidden>Keep installed edition</button></div></div><footer class="ark-dialog-footer"><button type="button" data-review-close>Close</button></footer>';
+publisherDialog.innerHTML='<header class="ark-dialog-header"><h2>Review publisher change</h2><h3 class="ark-dialog-subtitle" data-review-title></h3></header><div class="ark-dialog-body"><p data-review-status role="status" aria-live="polite"></p><p data-review-summary></p><details data-review-comparison hidden><summary>Text comparison: installed → publisher candidate</summary><pre></pre></details><p data-review-error role="alert" hidden></p><div class="publisher-review-actions"><button type="button" data-review-prepare>Update now</button><button type="button" data-review-install hidden>Install verified candidate</button><button type="button" data-review-keep hidden>Keep installed edition</button></div></div><footer class="ark-dialog-footer"><button type="button" data-review-close>Close</button></footer>';
 document.body.append(publisherDialog);
 const reviewEl=s=>publisherDialog.querySelector('[data-review-'+s+']');
 function publisherReviewElapsed(job,now=Date.now()/1000){
@@ -50,7 +50,7 @@ function renderPublisherReview(job){
  let bar=publisherDialog.querySelector('.publisher-review-progress');
  if(!bar){bar=document.createElement('progress');bar.className='publisher-review-progress';bar.max=100;bar.setAttribute('aria-label','Current installation phase progress');metrics.after(bar);}
  bar.hidden=!active||percent===null;bar.value=percent||0;
- reviewEl('prepare').hidden=active||ready;reviewEl('prepare').textContent=job.state==='idle'?'Prepare verified comparison':'Prepare again';
+ reviewEl('prepare').hidden=active||ready;reviewEl('prepare').textContent=job.state==='idle'?'Update now':'Retry update';
  reviewEl('install').hidden=!ready;reviewEl('install').textContent=job.edition&&job.kind==='document'?'Add '+job.edition.edition+' edition':'Install verified candidate';
  reviewEl('keep').hidden=!ready;
  reviewEl('comparison').hidden=!ready||!('diff' in job);
@@ -60,12 +60,13 @@ function renderPublisherReview(job){
 async function openPublisherReview(item){publisherReviewItem=item;publisherReviewJob=null;publisherReviewActionError=false;reviewEl('title').textContent=item.title;reviewEl('error').hidden=true;renderPublisherReview({state:'loading',message:'Loading current progress…'});publisherDialog.showModal();await pollPublisherReview();}
 async function pollPublisherReview(){if(!publisherDialog.open||!publisherReviewItem||publisherReviewBusy)return;try{const job=await request('/api/library/publisher-review/'+encodeURIComponent(publisherReviewItem.id));if(publisherDialog.open){renderPublisherReview(job);if(!publisherReviewActionError){reviewEl('error').hidden=true;reviewEl('error').textContent='';}}}catch(error){if(!publisherReviewActionError){reviewEl('error').hidden=false;reviewEl('error').textContent=error.message;}}}
 async function decidePublisherReview(decision){
- if(publisherReviewBusy||!publisherReviewItem)return;
+ if(publisherReviewBusy||!publisherReviewItem||window.ArkLibraryActivity?.blocked())return;
  publisherReviewBusy=true;publisherReviewActionError=false;reviewEl('error').hidden=true;renderPublisherReview(publisherReviewJob||{state:'idle'});
- try{const authorization=await window.CaretakerAuth.authorization(decision==='prepare'?'Authorize preparing this publisher comparison.':'Authorize this publisher review decision.');const job=await request('/api/library/publisher-review',{method:'POST',headers:{'Content-Type':'application/json',Authorization:authorization},body:JSON.stringify({asset_id:publisherReviewItem.id,decision,job:publisherReviewJob?.job||''})});renderPublisherReview(job);}
+ try{const authorization=await window.CaretakerAuth.authorization(decision==='prepare'?'Authorize updating this library item. Verification runs automatically; existing content stays available.':'Authorize this publisher review decision.');const job=await request('/api/library/publisher-review',{method:'POST',headers:{'Content-Type':'application/json',Authorization:authorization},body:JSON.stringify({asset_id:publisherReviewItem.id,decision:decision==='prepare'?'update':decision,job:publisherReviewJob?.job||''})});renderPublisherReview(job);}
  catch(error){if(error.name!=='AbortError'){publisherReviewActionError=true;reviewEl('error').hidden=false;reviewEl('error').textContent='Action not accepted: '+error.message;}}
  finally{publisherReviewBusy=false;renderPublisherReview(publisherReviewJob||{state:'idle'});}
 }
+for(const b of publisherDialog.querySelectorAll('.publisher-review-actions button'))b.dataset.libraryMutation='';
 for(const decision of ['prepare','install','keep'])reviewEl(decision).onclick=()=>decidePublisherReview(decision);
 setInterval(pollPublisherReview,2500);
 setInterval(()=>{if(publisherDialog.open&&publisherReviewJob&&['queued','preparing','installing'].includes(publisherReviewJob.state))renderPublisherReview(publisherReviewJob);},1000);

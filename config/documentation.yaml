@@ -1,12 +1,12 @@
 schema: 1
-publication_date: '2026-11-10'
+publication_date: '2026-11-28'
 website_base: https://www.dejsoftware.com
 supported_bootstrap_released: false
 update_policy: bundled-with-software
 download_history: config/document-downloads.json
 pages:
 - id: collection
-  title: The Data Ark collection
+  title: Knowledge Repository
   source: docs/10-User/CollectionCatalogue.md
   pdf: app/static/collection-catalogue.pdf
 - id: features

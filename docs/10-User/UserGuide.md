@@ -47,7 +47,7 @@ Open the gear to see three groups. Desktop users can also hover for short detail
 
 - Internet pass-through controls internet forwarding for the device making the request while connected to the hotspot. It does not enable everyone else's internet. It requires a working upstream connection and normally expires after six hours or a restart.
 - System has tabs for System, Library and Usage. System includes health, platform, RAM, running time and maintenance links. Library shows installed/pending/removed counts, free SSD capacity and activity, with Manage Library below. Usage shows activity and connected-device information. Terminal requires the Linux admin password; see [Browser terminal](../20-Administration/BrowserTerminal.md).
-- Auto refresh updates the dashboard's status at the selected interval; five seconds is the default. Turning it off does not stop downloads or the Ark's services. Reload the page to pick up newly deployed interface code.
+- Auto refresh updates the dashboard's status at the selected interval; 60 seconds is the default; active library work refreshes every three seconds. Turning it off does not stop downloads or the Ark's services. Reload the page to pick up newly deployed interface code.
 
 ### Support tools
 

@@ -2,7 +2,28 @@
 from pathlib import Path
 import html,json,re,shutil,subprocess,sys
 
+def refresh_guide_count(root,website):
+    count=len(list((root/'docs').rglob('*.md')))
+    page=website/'index.html'
+    if page.exists():
+        text=page.read_text(encoding='utf-8-sig')
+        text=re.sub(r'Explore \d+ guides', 'Explore '+str(count)+' guides',text)
+        page.write_text(text,encoding='utf-8')
+    cover=website/'assets/data-ark-handbook-cover.svg'
+    if cover.exists():
+        text=cover.read_text(encoding='utf-8')
+        text=re.sub(r'>\d+ guides, available', '>'+str(count)+' guides, available',text)
+        cover.write_text(text,encoding='utf-8')
+        if page.exists():
+            import hashlib
+            version=hashlib.sha256(cover.read_bytes()).hexdigest()[:12]
+            value=page.read_text(encoding='utf-8')
+            value=re.sub(r'assets/data-ark-handbook-cover\.svg(?:\?v=[^"\s]+)?','assets/data-ark-handbook-cover.svg?v='+version,value)
+            page.write_text(value,encoding='utf-8')
+    return count
+
 def finish(root,website,edition,config):
+    refresh_guide_count(root,website)
     stage=root/'output/document-download-staging'
     shutil.copyfile(website/'styles.css',stage/'styles.css')
     (stage/'assets').mkdir(exist_ok=True)

@@ -13,12 +13,12 @@ class StockSetupTests(unittest.TestCase):
    with self.assertRaises(ValueError):b.validate(invalid)
  def test_ap_profile_precedes_role_helper_installation(self):
   with tempfile.TemporaryDirectory() as tmp:
-   root=Path(tmp);state={'completed':[]};installer=b.Installer(self.config(),root,state,root/'journal.json');events=[]
+   root=Path(tmp);state={'completed':[]};config=self.config();config['hostname']='test-ark';installer=b.Installer(config,root,state,root/'journal.json');events=[]
    def output(args):
     if args[:3]==['nmcli','-g','DEVICE']:return 'wlan0\neth0'
     if args[:3]==['nmcli','-g','NAME']:return ''
     raise AssertionError(args)
-   with patch.object(b,'output',side_effect=output),patch.object(b,'run',side_effect=lambda args,**kw:events.append(args)),patch.object(installer,'script',side_effect=lambda name,*args:events.append([name,*args])),patch.object(b.shutil,'which',return_value=None):
+   with patch.object(b,'output',side_effect=output),patch.object(b,'run',side_effect=lambda args,**kw:events.append(args)),patch.object(installer,'script',side_effect=lambda name,*args:events.append([name,*args])),patch.object(b.shutil,'which',return_value=None),patch.object(installer.adapter,'country'),patch.object(installer.adapter,'hostname'):
     installer.network()
    profile_up=events.index(['nmcli','connection','up','DataArk'])
    roles=events.index(['install_wifi_roles.py'])

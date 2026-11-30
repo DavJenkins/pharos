@@ -10,6 +10,8 @@ WorkingDirectory=/opt/dataark
 Environment="PATH=/opt/dataark/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 ExecStart=/opt/dataark/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
 
+KillMode=mixed
+TimeoutStopSec=180
 Restart=always
 RestartSec=5
 

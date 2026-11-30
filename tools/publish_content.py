@@ -142,6 +142,14 @@ def render_browse(entries):
             '<p>Original files, including reader support files. Staging uploads and system metadata are excluded. Open ZIM archives in Kiwix.</p>' + listing + '</body></html>')
 
 def publish(root, checksums=False):
+    for collection in ('communication','software'):
+        registry=root/collection/'sources.json'
+        if registry.is_file():
+            configuration=json.loads(registry.read_text())
+            if configuration.get('schema')==2:
+                from tools.dej_offerings import landing
+                from app.services.manifest import atomic_write
+                atomic_write(root/collection/'index.html',landing(configuration,root).encode())
     root = root.resolve()
     # Preflight all destinations before replacing any generated file.
     for name in OUTPUTS:

@@ -134,6 +134,11 @@ def main():
   fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
   now=datetime.now(timezone.utc)
   state=json.loads(STATE.read_text()) if STATE.exists() else {'started_at':now.isoformat(),'daily':{},'hourly':{}}
-  public=collect(state,LOG,now,sample());write(STATE,state,0o600)
+  public=collect(state,LOG,now,sample())
+  try:
+   from network_totals import sample as network_sample
+   public['network_totals']=network_sample(state,now.isoformat())
+  except (OSError,ValueError,subprocess.SubprocessError):pass
+  write(STATE,state,0o600)
   if Path('/mnt/storage').is_mount():write(PUBLIC,public,0o644)
 if __name__=='__main__':main()

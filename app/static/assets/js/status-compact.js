@@ -1,5 +1,6 @@
 "use strict";
 function arkAttentionHref(id) {
+ if(id.startsWith('content.dependencies.'))return '/library.html#library-installed';
  if(id.startsWith('security.'))return '/config/setup-security.html';
  if(id==='content.publisher_review')return '/library.html?review=failures#library-source-changes';
  if(id==='content.source_changes')return '/library.html?review=changes#library-source-changes';
@@ -15,6 +16,7 @@ function arkCompactHealth(data, fresh, refreshing) {
  return {tone,count:tone==='green'?0:Math.max(1,problems.length),problems};
 }
 function arkStatusWorking(data) {
+ if(window.ArkLibraryActivity?.busy)return true;
  const status=data?.status, phase=status?.update?.state;
  return !!(phase&&!['idle','error','failed','completed','cancelled'].includes(phase))||/^(syncing|downloading|verifying|activating|publishing|waiting|queued)/i.test(status?.sync||'');
 }
@@ -29,9 +31,13 @@ function arkStatusWorking(data) {
  } catch (_) {}
  const badge=document.createElement('span');badge.className='status-attention-count';badge.setAttribute('aria-hidden','true');badge.hidden=true;gear.append(badge);
  const attention=document.createElement('section');attention.className='status-attention';attention.hidden=true;settings.before(attention);
+ const publisherNotice=document.createElement('p');publisherNotice.setAttribute('role','status');publisherNotice.hidden=true;panel.append(publisherNotice);
  function update(){
   const now=Date.now(),fresh=lastRefresh!==null&&now-lastRefresh<=(Dashboard.refreshIntervalSeconds+10)*1000;
   const data=DataArkStatus.data,health=arkCompactHealth(data,fresh,Dashboard.refreshEnabled);
+  const notice=fresh&&Dashboard.refreshEnabled?data?.status?.health?.source_checks?.connection_notice:null;
+  if(publisherNotice.textContent!==(notice||''))publisherNotice.textContent=notice||'';
+  publisherNotice.hidden=!notice;
   attention.dataset.tone=health.tone;
   const key=JSON.stringify([health.tone,health.problems,Dashboard.refreshEnabled,lastRefresh===null]);
   if(key!==lastKey){
@@ -60,7 +66,7 @@ function arkStatusWorking(data) {
   const idle=!settings.open&&!arkStatusWorking(data);
   if(!idle)idleSince=null;else if(idleSince===null)idleSince=now;
   try {sessionStorage.setItem('dataark.compact.v1',JSON.stringify({at:now,idleSince,attentionUntil,lastKey}));}catch(_){}
-  const compact=idle&&now-idleSince>=30000&&now>=attentionUntil;
+  const compact=!notice&&idle&&now-idleSince>=30000&&now>=attentionUntil;
   panel.classList.toggle('status-condensed',compact);gear.dataset.health=health.tone;
   badge.hidden=!health.count;badge.textContent=health.count>99?'99+':String(health.count);
   const label=health.tone==='green'?'Healthy':health.tone==='gray'?(!Dashboard.refreshEnabled?'Status updates paused':lastRefresh===null?'Connecting to the Ark':'Status updates delayed'):(health.tone==='red'?'Failure':'Warning')+' - '+health.count+' '+(health.count===1?'item needs':'items need')+' attention';

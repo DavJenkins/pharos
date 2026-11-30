@@ -16,8 +16,8 @@ CAPABILITIES={'deployment':'container','network_mode':'lan','network_controls':F
 api=FastAPI(title='Data Ark container API',root_path='/api',docs_url=None,redoc_url=None)
 
 # Existing portable content services keep their routes and durable data formats.
-from app.routers import community,callsigns,documentation,events,library,configuration,debug,source_check
-for module in (community,callsigns,documentation,events,library,configuration,debug,source_check):api.include_router(module.router)
+from app.routers import community,callsigns,documentation,events,library,configuration,debug,source_check,personal_reference
+for module in (community,callsigns,documentation,events,library,configuration,debug,source_check,personal_reference):api.include_router(module.router)
 
 @api.middleware('http')
 async def boundaries(request,call_next):
@@ -25,7 +25,7 @@ async def boundaries(request,call_next):
     request.scope['headers']=[(k,v) for k,v in request.scope['headers'] if k.lower()!=b'x-dataark-peer']
     path=request.scope['path'];root=request.scope.get('root_path','')
     if root and path.startswith(root):path=path[len(root):] or '/'
-    allowed=(path.startswith('/community/') or path in ('/debug/on','/debug/off','/library/unlock','/configuration/validate','/container/reload','/sources/check'))
+    allowed=(path.startswith(('/community/','/personal-reference/')) or path in ('/debug/on','/debug/off','/library/unlock','/configuration/validate','/container/reload','/sources/check'))
     if request.method not in ('GET','HEAD','OPTIONS') and not allowed:
         return JSONResponse({'detail':'This operation belongs to the Linux host. The container serves its mounted library read-only; manage media and software on the host.'},status_code=501)
     if request.method not in ('GET','HEAD','OPTIONS'):

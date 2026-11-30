@@ -7,6 +7,12 @@ from app.services.library_events import emit
 
 router = APIRouter(prefix='/library', tags=['Library'])
 
+@router.get('/activity')
+def activity():
+    from app.services.library_activity import snapshot
+    return snapshot()
+
+
 @router.get('/publisher-review/{asset_id}')
 def publisher_review_status(asset_id: str):
     from app.services.publisher_review import status
@@ -84,6 +90,8 @@ async def prefer(request: Request):
     return await mutation(request,'prefer')
 
 async def mutation(request: Request, action: str):
+    from app.services.library_activity import snapshot
+    if snapshot()['busy']: raise HTTPException(409, 'A library update is running. Follow its progress above; browsing remains available.')
     await check_password(request)
     if request.headers.get('content-type','').split(';')[0] != 'application/json':
         raise HTTPException(415, 'JSON required')

@@ -2,7 +2,7 @@
 
 ## How to read this reference
 
-This reference describes the deployed Ark and the reproducible configuration sources. Reviewed for obsolete instructions on October 28, 2026; machine-specific observations still require verification on a replacement device. Installed helper copies are not automatically updated by editing the repository. Site-specific secrets belong in the root-only configuration capture, not this page.
+This reference describes the deployed Ark and the reproducible configuration sources. Contracts and lifecycle reviewed November 29, 2026. Hardware and mount observations below are historical deployment observations and still require verification on a replacement device. Installed helper copies are not automatically updated by editing the repository. Site-specific secrets belong in the root-only configuration capture, not this page.
 
 Do not paste all commands into a running appliance. Network, mount and firewall changes can sever access or interrupt real work. For a new build, use spare media and a local recovery console until the bootstrap process has been validated.
 
@@ -14,7 +14,7 @@ Do not paste all commands into a running appliance. Network, mount and firewall 
 - Keep /etc/hostname, /etc/hosts, timezone, time synchronization and wireless regulatory country consistent with the installation. Do not use this host's disk or network identity on another appliance without review.
 - Keep a local console or alternate route before changing the AP, upstream connection or forwarding rules.
 
-The private snapshot records the installed package list and Python freeze. A clean-image dependency recipe and fixed container digest still need validation; the running Kiwix deployment uses a latest image reference, which is not an immutable software version.
+The private snapshot records the installed package list and Python freeze. The stock-Pi recipe now specifies its package baseline and a digest-pinned Kiwix image in `config/stock-pi.json`; see [Stock Pi setup](../30-Developer/StockPiSetup.md) and [physical replay](PhysicalRecoveryReplay.md) for acceptance evidence. Historical observed service examples may still contain a `latest` tag and must not override the reviewed release pin. Inspect the actual installed container before changing it.
 
 ## Observed hardware and boot settings
 
@@ -49,7 +49,7 @@ The hostname dataark is useful where local resolution works. The portal explicit
 - The current main document-root directory permits Indexes FollowSymLinks, AllowOverride All and Require all granted. These are observed settings, not a reason to enable executable handling for content.
 - /etc/apache2/conf-enabled/dataark-content.conf aliases /library-files/ to /mnt/storage. That directory has Indexes, AllowOverride None, Require all granted, default-handler, disabled DirectoryIndex, binary MIME types for archives/programs and separate exclusions for hidden/private/staging paths. FollowSymLinks is not enabled on this content alias.
 - /etc/apache2/conf-enabled/dataark-portal.conf supplies trusted peer-header handling and portal interception/listeners described below.
-- API unit /etc/systemd/system/dataark.service runs as admin:admin, working directory /opt/dataark, using venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000. Restart is always with a five-second delay.
+- API unit /etc/systemd/system/dataark.service runs as admin:admin, working directory /opt/dataark, using venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000. Automatic restart after a service failure waits five seconds. Graceful API stopping allows up to 180 seconds for in-flight work.
 
 The observed service and virtual-host templates are tracked under deploy/reference for reconstruction review. They are not installed automatically. Editing Python requires API restart; publishing static files does not restart the API.
 
@@ -77,7 +77,7 @@ The collection catalogue and article-serving path need separate checks. Startup 
 
 dataark.yaml controls repository visibility, registered asset paths, source series, hashes, update policy, map coverage, resource indexes and household job configuration. hide_missing is true. Removed files retain records marked removed with manual/never updates; reinstatement re-enables a supported source. Source details and published runtime state can differ from the last Git commit, so capture the live manifest too.
 
-dataark-update.timer uses OnBootSec=2min, OnUnitInactiveSec=5min and AccuracySec=30s. Per-asset refresh intervals decide which publisher checks are due. Its root oneshot has ConditionPathIsMountPoint=/mnt/storage, Nice=10, idle I/O scheduling, unlimited start duration, 45-second stop allowance and control-group termination.
+dataark-update.timer runs daily at 05:00 local host time with Persistent=true and up to ten minutes of staggering. Publisher checks and verified publisher updates are staggered earlier at 03:00 and 04:00; an hourly retry-only pass visits due failed sources. Per-asset refresh intervals decide which publisher checks are due. Its root oneshot has ConditionPathIsMountPoint=/mnt/storage, Nice=10, idle I/O scheduling, unlimited start duration, 45-second stop allowance and control-group termination.
 
 Worker state is /var/lib/dataark/updates; downloads and transaction files are in /mnt/storage/.dataark-updates. Locks, publisher size/hash checks, snapshot-change detection, reader catalogue checks and rollback journals are required parts of the lifecycle. Do not delete them to clear a failed status. Deploy/install_update_worker.py creates the unit/timer.
 
@@ -220,7 +220,7 @@ ETag, Last-Modified, last attempt/success and result; no user documents). Inspec
 `journalctl -u dataark-reference-checks.service`. Run due checks now:
 `sudo systemctl start dataark-reference-checks.service`. Configuration travels in
 the content profile and recovery kit; check history starts fresh on a rebuilt
-system. The stock-Pi bootstrap installs the timer with automatic content updates.
+system. The reference-check installer enables its scheduled checks and publisher-update timer. Stock-Pi bootstrap leaves optional download timers off; approve content selection and enable the required schedules separately.
 The service runs as admin with the repository and content SSD read-only, bounded
 responses (64 MiB), a 45-second network timeout and 256 MiB memory limit.
 
@@ -351,3 +351,21 @@ and manifest rules. High-contrast system modes retain readable native text.
 ### Fresh authentication for credential changes
 
 Changing the caretaker password must always require the current password again, regardless of a cached caretaker session. Browser implementations must call `CaretakerAuth.freshAuthorization(purpose)` (or `authorization(purpose, {forceFresh:true})`), rather than the normal cached helper. This clears the previous cache, displays a fresh password prompt with remembering disabled, and cannot fall back to cached authorization if cancelled. Password-change success must leave the session locked. The current browser UI does not provide a caretaker-password change form; the helper is the required interface when that form is added. Server-side password rotation must verify the current credential independently.
+
+## Configuration contracts and appliance automation
+
+Configuration formats are documented interfaces, not undocumented implementation details. See the [architectural principles](../30-Developer/Architecture.md#architectural-principles). Field definitions must explain types, units, defaults, validation, privacy boundaries and update/recovery behavior. Comments, descriptions, bundled schemas and examples should let a caretaker understand a file without reverse-engineering its consumer.
+
+After initial setup and resource approval, ordinary maintenance should run automatically. A valid configuration should not require repeated approval of the same routine action. Manual imports remain protected, earlier copies are retained, and unresolved or destructive operations still require an explicit decision. The [Personal Reference Library](PersonalReferences.md) applies this contract through a bundled schema, preview validation and automatic acquisition after approval.
+
+### Source ownership and remaining legacy audit
+
+`config/README.md` identifies the owner, purpose, editing path and recovery lifecycle of each top-level configuration and generated configuration family. `deploy/reference/README.md` maps collection and observed service inputs to their owning guides. These indexes are included in the source distribution. They distinguish generated output from editable policy; they are not substitutes for field definitions or proof of schema compliance.
+
+The private-reference JSON format has a bundled descriptive schema and rejects unknown fields. Community policy now documents every policy field, units, supplied values and hard limits. Its private backups continue when public board access is disabled. Legacy catalogue and provisioning formats still require a systematic field-by-field validation audit; do not describe them collectively as fully schema-validated.
+
+### OS package-source ownership
+
+On Debian 13 ARM64 Raspberry Pi OS, `/etc/apt/sources.list.d/debian.sources` selects the Debian trixie, updates and security archives; `/etc/apt/sources.list.d/raspi.sources` selects Raspberry Pi downstream trixie packages. The `Types`, `URIs`, `Suites`, `Components` and `Signed-By` fields describe package type, archive location, release channels, component selection and scoped installed signing key respectively. These are root-owned system configuration, separate from the Tailscale vendor source. Never use an unauthenticated archive or globally disable signature verification to repair missing sources.
+
+The prototype's missing OS sources were restored and authenticated indexes refreshed on November 29, 2026. This was a source/index repair only, not an OS upgrade or a new unattended-upgrade policy. A cached zero-update count is not proof of currency when package sources or indexes are missing. [Raspberry Pi source layout](https://www.raspberrypi.com/documentation/computers/software-sources.html) and [Debian source semantics](https://manpages.debian.org/trixie/apt/sources.list.5.en.html) describe the upstream contracts.

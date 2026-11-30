@@ -14,3 +14,10 @@ assert.deepEqual(Array.from(context.libraryReviewItems(items,'all'),x=>x.id),['c
 assert.equal(items.length,4);
 assert.deepEqual(Array.from(context.libraryReviewItems(items,'all',['failed']),x=>x.id),['failed']);
 console.log('Publisher-change and failed-check alert destinations show distinct matching items.');
+vm.runInContext(source.slice(source.indexOf('function sourceIssueText'),source.indexOf('function sourceChanges')),context);
+const overdue=context.sourceIssueText({failure_category:'temporary',enabled:true,due_now:true,next_due:'2000-01-01T00:00:00Z'});
+assert.match(overdue,/Retry due/);assert.doesNotMatch(overdue,/Next retry/);assert.equal((overdue.match(/retained/g)||[]).length,1);
+const future=context.sourceIssueText({failure_category:'not_found',enabled:true,due_now:false,next_due:'2099-01-01T00:00:00Z'});
+assert.match(future,/Next retry/);assert.match(future,/may have moved/);
+assert.doesNotMatch(context.sourceIssueText({enabled:false,due_now:true,next_due:'2000-01-01T00:00:00Z'}),/Retry due|Next retry/);
+console.log('Retry dates distinguish overdue, future and paused sources without repeated retention text.');

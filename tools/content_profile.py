@@ -10,6 +10,7 @@ import yaml
 REPO=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(REPO))
 COLLECTIONS={
+ 'software':('tools/install_software_utilities.py',[],'deploy/reference/software-utilities.json'),
  'communication':('tools/install_communication.py',[],'deploy/reference/communication.json'),
  'curriculum':('tools/install_curriculum.py',['--apply'],'deploy/reference/curriculum-catalogue.json'),
  'forms':('tools/install_forms.py',['--register'],'deploy/reference/forms-catalogue.json'),
@@ -18,7 +19,7 @@ COLLECTIONS={
  'resilience':('tools/install_resilience.py',['--register'],'deploy/reference/resilience-catalogue.json'),
  'callsigns':('tools/install_callsigns.py',[],'deploy/reference/callsign-sources.json'),
  'radio-study':('tools/install_radio_study.py',[],'deploy/reference/radio-pools.json')}
-REFERENCE_FILES=['source-tls.json','browser-capture-policy.json','ma-building-introduction.json','communication.json','capture-sources.json','edition-discovery.json','reference-checks.json','jurisdictions.json','family-catalogue.json','forms-catalogue.json','resilience-catalogue.json','resilience-settings.json','us-code-release.json','callsign-sources.json','radio-pools.json','osm-massachusetts.json','osm-usa.json','osm-usa.geojson','osm-caribbean.json','vehicle-manuals.json','honda-intermediate.pem','alaska-intermediate.pem','holiday-themes.json','curriculum-settings.json','curriculum-catalogue.json']
+REFERENCE_FILES=['software-utilities.json','source-tls.json','browser-capture-policy.json','ma-building-introduction.json','communication.json','capture-sources.json','edition-discovery.json','reference-checks.json','jurisdictions.json','family-catalogue.json','forms-catalogue.json','resilience-catalogue.json','resilience-settings.json','us-code-release.json','callsign-sources.json','radio-pools.json','osm-massachusetts.json','osm-usa.json','osm-usa.geojson','osm-caribbean.json','vehicle-manuals.json','honda-intermediate.pem','alaska-intermediate.pem','holiday-themes.json','curriculum-settings.json','curriculum-catalogue.json']
 PUBLIC_KEYS=['system','geography','maps','categories','scenarios','repositories','assets','resource_sections','dashboard','personalization','community']
 def read(path):
  value=yaml.load(Path(path).read_text(), Loader=getattr(yaml,'CSafeLoader',yaml.SafeLoader))
@@ -45,7 +46,7 @@ RECIPE_PATHS={
  'osm-caribbean':['maps/osm/caribbean.pmtiles'], 'forms':['forms'],
  'family':['family-resources'], 'resilience':['resilience','civic-reference'],
  'jurisdictions':['civic-reference/jurisdictions'], 'callsigns':['civic-reference'],
- 'radio-study':['radio-study'], 'curriculum':['curriculum'], 'communication':['communication']}
+ 'radio-study':['radio-study'], 'curriculum':['curriculum'], 'communication':['communication'], 'software':['software']}
 def bound_recipes(recipes, root):
  for item in recipes:
   if item['id']=='indexes':
@@ -76,7 +77,25 @@ def apply_public_profile(c,folder,variant_preferences=None):
   if chosen and repo:repo['preferred_variant']=chosen['id']
  write(REPO/'dataark.yaml',yaml.safe_dump(live,sort_keys=False,allow_unicode=True))
 
+def profile_ownership(folder):
+ """Root exports must not strand generated files outside their owner's control."""
+ folder=Path(folder)
+ if folder.is_symlink():raise ValueError('Generated profile directory cannot be a symlink')
+ if getattr(os,'geteuid',lambda:1)()!=0:return
+ owner=folder.stat()
+ paths=list(folder.rglob('*'))
+ if any(p.is_symlink() for p in paths):raise ValueError('Generated profile cannot contain symlinks')
+ for path in paths:
+  current=path.stat()
+  if (current.st_uid,current.st_gid)!=(owner.st_uid,owner.st_gid):os.chown(path,owner.st_uid,owner.st_gid)
+
 def export(folder):
+ folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
+ profile_ownership(folder)
+ try:return _export(folder)
+ finally:profile_ownership(folder)
+
+def _export(folder):
  manifest=read(REPO/'dataark.yaml');root=Path(manifest['system']['base_mount'])
  if not root.is_mount():raise ValueError('Content SSD is not mounted; existing selections were not changed.')
  if not any(inside(root,a['relative_path']).is_file() for a in manifest['assets']):raise ValueError('The content drive is empty. Keep the saved profile and use restore; do not replace selections with an empty inventory.')
@@ -103,14 +122,14 @@ def export(folder):
   meta=state.get('files',{}).get(item['id'],{});p=inside(root,'maps/'+item['path'])
   if p.is_file():mapfiles.append({'id':item['id'],'path':'maps/'+item['path'],'url':item['url'],'bytes':p.stat().st_size,'sha256':meta.get('sha256')})
  snapshots=[]
- for relative in ['communication/sources.json','maps/status.json','preparedness/sources.json','vehicles/sources.json','forms/sources.json','family-resources/sources.json','resilience/sources.json','civic-reference/sources.json','civic-reference/jurisdictions/sources.json','civic-reference/us-code-source.json','civic-reference/callsigns-source.json','radio-study/source.json','curriculum/sources.json','curriculum/coverage.json']:
+ for relative in ['software/sources.json','communication/sources.json','maps/status.json','preparedness/sources.json','vehicles/sources.json','forms/sources.json','family-resources/sources.json','resilience/sources.json','civic-reference/sources.json','civic-reference/jurisdictions/sources.json','civic-reference/us-code-source.json','civic-reference/callsigns-source.json','radio-study/source.json','curriculum/sources.json','curriculum/coverage.json']:
   p=inside(root,relative)
   if p.is_file():
    name='snapshots/'+relative;write(folder/name,p.read_text());snapshots.append(name)
  owned={a['relative_path'] for a in manifest['assets']}
  # Report large unregistered root archives, rather than silently treating stale copies as selected.
  unmanaged=[{'path':p.name,'bytes':p.stat().st_size,'note':'Not registered; preserve separately or add an explicit source recipe.'} for p in root.glob('*.zim') if p.name not in owned]
- recipe={'schema':1,'name':'Data Ark content selection','exported_at':datetime.now(timezone.utc).isoformat(),'source_repository':'https://github.com/DavJenkins/pharos','source_commit':subprocess.check_output(['git','-c','safe.directory='+str(REPO),'-C',str(REPO),'rev-parse','HEAD'],text=True).strip(),'content_root':str(root),'manifest':'public-manifest.yaml','reserve_gib':10,'download_rate_kib':0,'notes':['This file and referenced catalogues describe public content, not passwords, networking or private backups.','enabled=false preserves an uninstalled choice without downloading it.','Pinned archives require the recorded hash. Rolling publisher datasets and regenerated HTML may differ from the export.','No content is deleted by restoration. Source availability and network access are required unless files are supplied separately.'],'archives':archives,'direct_files':files,'map_files':mapfiles,'recipes':[{'id':'portable-reader','enabled':True,'url':next(a['download_url'] for a in manifest['assets'] if a['id']=='kiwix-windows-reader'),'target':'kiwix-viewer','files':[{'path':str(p.relative_to(root/'kiwix-viewer')),'bytes':p.stat().st_size} for p in sorted((root/'kiwix-viewer').rglob('*')) if p.is_file()],'note':'Keep the entire extracted Windows reader folder.'},{'id':'osm','enabled':True,'configuration':'deploy/reference/osm-massachusetts.json'},{'id':'osm-caribbean','enabled':True,'configuration':'deploy/reference/osm-caribbean.json'},{'id':'forms','enabled':True,'catalogue':COLLECTIONS['forms'][2]},{'id':'family','enabled':True,'catalogue':COLLECTIONS['family'][2],'requires':['forms']},{'id':'resilience','enabled':True,'catalogue':COLLECTIONS['resilience'][2],'settings':'deploy/reference/resilience-settings.json','us_code_release':'deploy/reference/us-code-release.json'},{'id':'jurisdictions','enabled':True,'catalogue':COLLECTIONS['jurisdictions'][2],'requires':['resilience']},{'id':'callsigns','enabled':True,'configuration':COLLECTIONS['callsigns'][2],'note':'FCC complete ZIP is a rolling source. Preserved source ZIP restores the old snapshot; otherwise a new snapshot is imported.'},{'id':'radio-study','enabled':True,'configuration':COLLECTIONS['radio-study'][2]},{'id':'curriculum','enabled':True,'catalogue':COLLECTIONS['curriculum'][2],'note':'Original curriculum PDFs and explicit coverage; licenses retained.'},{'id':'communication','enabled':True,'catalogue':COLLECTIONS['communication'][2]},{'id':'indexes','enabled':True}],'snapshots':snapshots,'unmanaged_archives':unmanaged}
+ recipe={'schema':1,'name':'Data Ark content selection','exported_at':datetime.now(timezone.utc).isoformat(),'source_repository':'https://github.com/DavJenkins/pharos','source_commit':subprocess.check_output(['git','-c','safe.directory='+str(REPO),'-C',str(REPO),'rev-parse','HEAD'],text=True).strip(),'content_root':str(root),'manifest':'public-manifest.yaml','reserve_gib':10,'download_rate_kib':0,'notes':['This file and referenced catalogues describe public content, not passwords, networking or private backups.','enabled=false preserves an uninstalled choice without downloading it.','Pinned archives require the recorded hash. Rolling publisher datasets and regenerated HTML may differ from the export.','No content is deleted by restoration. Source availability and network access are required unless files are supplied separately.'],'archives':archives,'direct_files':files,'map_files':mapfiles,'recipes':[{'id':'portable-reader','enabled':True,'url':next(a['download_url'] for a in manifest['assets'] if a['id']=='kiwix-windows-reader'),'target':'kiwix-viewer','files':[{'path':str(p.relative_to(root/'kiwix-viewer')),'bytes':p.stat().st_size} for p in sorted((root/'kiwix-viewer').rglob('*')) if p.is_file()],'note':'Keep the entire extracted Windows reader folder.'},{'id':'osm','enabled':True,'configuration':'deploy/reference/osm-massachusetts.json'},{'id':'osm-caribbean','enabled':True,'configuration':'deploy/reference/osm-caribbean.json'},{'id':'forms','enabled':True,'catalogue':COLLECTIONS['forms'][2]},{'id':'family','enabled':True,'catalogue':COLLECTIONS['family'][2],'requires':['forms']},{'id':'resilience','enabled':True,'catalogue':COLLECTIONS['resilience'][2],'settings':'deploy/reference/resilience-settings.json','us_code_release':'deploy/reference/us-code-release.json'},{'id':'jurisdictions','enabled':True,'catalogue':COLLECTIONS['jurisdictions'][2],'requires':['resilience']},{'id':'callsigns','enabled':True,'configuration':COLLECTIONS['callsigns'][2],'note':'FCC complete ZIP is a rolling source. Preserved source ZIP restores the old snapshot; otherwise a new snapshot is imported.'},{'id':'radio-study','enabled':True,'configuration':COLLECTIONS['radio-study'][2]},{'id':'curriculum','enabled':True,'catalogue':COLLECTIONS['curriculum'][2],'note':'Original curriculum PDFs and explicit coverage; licenses retained.'},{'id':'software','enabled':repositories.get('software-utilities',{}).get('enabled',False),'catalogue':COLLECTIONS['software'][2]},{'id':'communication','enabled':True,'catalogue':COLLECTIONS['communication'][2]},{'id':'indexes','enabled':True}],'snapshots':snapshots,'unmanaged_archives':unmanaged}
  from app.services.collection_variants import groups
  recipe['variant_groups']=groups(manifest)
  bound_recipes(recipe['recipes'],root)
@@ -233,15 +252,15 @@ def recipe(item,c,root,folder,progress=None):
 def _legacy_recipe(item,c,root,folder):
  name=item['id']
  if name in COLLECTIONS:
-  repositories={'communication':['communication-accessibility'],'curriculum':['curriculum'],'jurisdictions':['civic-reference'],'forms':['forms-templates'],'family':['family-resources','food-preservation','sanitation','drinking-water','shelter-winter','first-aid-care','growing-food','repairs','navigation-field','emergency-comms','animals-emergency','disaster-recovery','disability-preparedness'],'resilience':['resilience','civic-reference'],'callsigns':['civic-reference'],'radio-study':['radio-study']}
+  repositories={'software':['software-utilities'],'communication':['communication-accessibility'],'curriculum':['curriculum'],'jurisdictions':['civic-reference'],'forms':['forms-templates'],'family':['family-resources','food-preservation','sanitation','drinking-water','shelter-winter','first-aid-care','growing-food','repairs','navigation-field','emergency-comms','animals-emergency','disaster-recovery','disability-preparedness'],'resilience':['resilience','civic-reference'],'callsigns':['civic-reference'],'radio-study':['radio-study']}
   manifest=read(REPO/'dataark.yaml');assets=[a for a in manifest.get('assets',[]) if a.get('repository_id') in repositories[name]]
   if name=='resilience':assets=[a for a in assets if not a['id'].startswith(('callbook-','jurisdiction-'))]
   if name=='jurisdictions':assets=[a for a in assets if a['id'].startswith('jurisdiction-')]
   if name=='callsigns':assets=[a for a in assets if a['id'].startswith('callbook-')]
-  indexes={'communication':['communication/index.html','communication/sources.json'],'curriculum':['curriculum/index.html','curriculum/sources.json','curriculum/coverage.json'],'jurisdictions':['civic-reference/jurisdictions/index.html','civic-reference/jurisdictions/sources.json'],'forms':['forms/index.html','forms/sources.json','forms/cc-by-4.0.txt'],'family':['family-resources/index.html','family-resources/sources.json'],'resilience':['resilience/index.html','civic-reference/index.html'],'callsigns':['civic-reference/callsigns-source.json'],'radio-study':['radio-study/source.json']}
+  indexes={'software':['software/index.html','software/sources.json'],'communication':['communication/index.html','communication/sources.json'],'curriculum':['curriculum/index.html','curriculum/sources.json','curriculum/coverage.json'],'jurisdictions':['civic-reference/jurisdictions/index.html','civic-reference/jurisdictions/sources.json'],'forms':['forms/index.html','forms/sources.json','forms/cc-by-4.0.txt'],'family':['family-resources/index.html','family-resources/sources.json'],'resilience':['resilience/index.html','civic-reference/index.html'],'callsigns':['civic-reference/callsigns-source.json'],'radio-study':['radio-study/source.json']}
   complete=bool(assets) and all(inside(root,a['relative_path']).is_file() for a in assets) and all(inside(root,p).is_file() for p in indexes[name])
-  if complete and name=='communication':
-   metadata=json.loads((root/'communication/sources.json').read_text());complete=all(inside(root,f['path']).is_file() and inside(root,f['path']).stat().st_size==f['bytes'] and digest(inside(root,f['path']))==f['sha256'] for f in metadata['files'])
+  if complete and name in ('communication','software'):
+   metadata=json.loads((root/name/'sources.json').read_text());complete=all(inside(root,f['path']).is_file() and inside(root,f['path']).stat().st_size==f['bytes'] and digest(inside(root,f['path']))==f['sha256'] for f in metadata['files'])
   if complete and name=='radio-study':
    metadata=json.loads((root/'radio-study/source.json').read_text());complete=all(inside(root/'radio-study',f['path']).is_file() for f in metadata['files'])
   if complete:print('Existing complete collection reused:',name,flush=True);return

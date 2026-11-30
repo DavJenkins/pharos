@@ -6,6 +6,13 @@ The collection tells you what the Ark holds. The feature catalogue tells you wha
 
 These are distinctive combinations and design decisions in this project, rather than claims that the underlying algorithms or techniques were invented here. Recovery validation and its acceptance criteria are documented separately in [Recovery validation](../20-Administration/RecoveryValidation.md).
 
+## Architectural principles
+
+**Configuration is a documented product interface.** Every maintained configuration format must explain its purpose, scope, owner, active location, version, fields, types, units, allowed values, defaults, validation, privacy handling and update/recovery lifecycle. Provide meaningful names, descriptions and examples where the format permits them; use a bundled schema and adjacent documentation where comments are unavailable. Generated state must identify its owning process and must not be presented as a file the caretaker should routinely edit. Unknown fields and invalid values must produce actionable errors, not hidden behavior. Adding or changing a configuration contract requires updating its documentation and validation together.
+
+**The Data Ark operates as an automated appliance.** After initial owner setup and explicit resource/policy approval, routine acquisition, verification, maintenance, safe activation, retries, version retention and recovery preparation should run without recurring caretaker work. Show meaningful activity and preserve browsing while work runs. Request intervention for unresolved identity, blocked sources, unsafe/conflicting changes or destructive actions, with a concrete way to resolve them. Do not add approval screens or manual steps where existing authorization and verification already suffice. Automation must preserve privacy, access boundaries, rollback and validation; it does not authorize unverified replacements or sharing household configuration.
+
+
 ## 1. Configuration describes the appliance, not just its settings
 
 The public authoring project describes collections, their presentation, sources and acquisition policy. A card's existence, artwork, links and registered assets derive from that configuration. The community card has its own visibility option. Personalization can describe vehicles, jurisdictions and destinations without putting those choices into application code.
@@ -245,6 +252,27 @@ Prepared cards and appliances can defer password selection to a browser with a p
 
 Incorrect code submissions are logged locally and enter a bounded durable security journal before any Home Assistant delivery is attempted. Alerts preserve their original timestamp and stable event identity, survive reboot, and expire after 30 days. Cooldown bursts aggregate by minute. A caretaker acknowledgement changes local warning visibility without discarding pending delivery. Background retries run within the existing worker; immediate delivery is attempted on receipt when an outbound integration is configured. See [setup security](../20-Administration/SetupSecurity.md) and [first-start guides](../10-User/FirstStart.md).
 
+## 22. Private remote access is an owner-controlled host capability
+
+Tailscale support is optional and disabled until a caretaker explicitly connects the host using their own account. System > System > Remote access and the compact connection indicator share the same dialog. Public status exposes only enabled/connection state; the address, key expiry and enrollment link require caretaker authentication. Unconfigured/off access adds no persistent warning.
+
+The API dispatches a strict operation/confirmation payload to a root-owned fixed-scope helper. Connect runs an asynchronous systemd job, installs the stable vendor package on supported Debian/Pi OS hosts only if needed, and preserves appliance DNS and the normal default route. It accepts no remote subnet routes and advertises neither a subnet nor an exit node. Disconnect and removal are delayed briefly so the HTTP request can be acknowledged. Removal logs the node out; retirement in the owner's Tailscale console remains separate.
+
+Initial provisioning installs the control helper and a no-arguments sudo rule; it does not enroll the appliance or start Tailscale network activity. Containers retain host-owned networking. Recipient preparation refuses retained Tailscale state rather than copying the provisioner's identity into another owner's card. The guide documents reconnect, key expiry, account ownership and the limits of remote access when upstream connectivity is absent.
+
+See [private remote access](../20-Administration/RemoteAccess.md), `app/routers/remote_access.py`, `tools/remote_access_helper.py`, `deploy/install_remote_access.py`, `app/static/assets/js/remote-access.js` and the remote-access and recipient regression tests.
+
+## 23. Routine publisher updates complete without a comparison decision
+
+The publisher worker uses the registered acquisition adapters to download, verify and install supported document, map and FCC updates automatically. Exact byte equality acknowledges a check without replacing content; equal extracted text alone does not discard diagram or layout changes. Dated publications receive separate entries alongside the previous year. Unsupported formats, invalid candidates, source failures, paused/pinned policy and storage constraints retain the working copy.
+
+Verified candidates already staged by the older review workflow are reused when their source revision and installed-file identity still match. Existing transaction backups and rollback protect activation. A busy scheduled pass exits normally rather than advertising a failed system service; later passes retry. A shared read-only activity endpoint exposes current progress and actual worker-lock state. Dashboard and library activity panels stay visible, disable conflicting mutations, and retain a reconnecting indication during status loss. Root-side locks remain authoritative across clients.
+
 ## Maintaining this chapter
 
 Keep this document focused on implemented mechanisms and the design reasoning behind them. Add source-specific contracts and operational instructions to the linked developer/admin guides. Record acceptance results in the validation documentation. The companion feature catalogue remains the account of what these mechanisms let people do.
+
+
+## Architectural requirement: local DEJ Software distribution
+
+All DEJ Software offerings must be distributed through the Ark's centrally configured DEJ Software collection, including complete locally served browser applications and permitted installation packages, documentation, notices and version metadata. A website link alone does not satisfy availability. New offerings must fit the same registry and content maintenance/update/backup/recovery contracts. Preserve each application's privacy guarantees and optional-service independence. Communicate must launch on a fresh client with the Ark disconnected from the Internet, without prior caching or PING. Local HTTP application use, client speech, service-worker caching and installability require separate acceptance evidence. See [Codex punch list, item 7](CodexPunchList.md) for the current inventory, distribution constraints and outstanding acceptance criteria.

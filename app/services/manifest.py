@@ -315,6 +315,10 @@ def load_manifest(path):
         if asset.get('category') not in categories:
             raise ManifestError(f'Unknown category for asset {asset["id"]}.')
         relative_path(asset.get('relative_path'), 'Asset relative_path')
+        for field in ('requires_assets','requires_capabilities'):
+            requirements=asset.get(field,[])
+            if not isinstance(requirements,list) or len(requirements)>32 or any(not isinstance(v,str) or not re.fullmatch(r'[a-z0-9][a-z0-9_.-]{0,100}',v) for v in requirements) or len(requirements)!=len(set(requirements)):
+                raise ManifestError(field+' must contain unique resource/capability IDs')
         if asset.get('service_endpoint'):
             url(asset['service_endpoint'], 'service_endpoint')
         artwork(asset.get('artwork'))
@@ -510,6 +514,7 @@ def build(manifest_path, template_path, output_path, content_root=None, refresh_
                 if missing and not online:
                     links.append('<span class="manifest-disabled" aria-disabled="true">' + label + '</span>')
                 elif online:
+                    if any(item.get('online_url','').rstrip('/')==target.rstrip('/') for item in items):continue
                     links.append(external_link(target, link['title']))
                 else:
                     links.append('<a href="' + html.escape(target, quote=True) + '"' + attributes + '>' + label + '</a>')

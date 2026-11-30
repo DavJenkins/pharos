@@ -1,7 +1,7 @@
 {
-  "schema": 1,
+  "schema": 2,
   "title": "DEJ Software",
-  "communicate_version": "2e334dd4c301c2c37d83ff4fc461a2d6a0d5cb39cd63d042172bb238f022deec",
+  "communicate_version": "dce47199b88b364866f51dccd56fe87b2b0b94ec53c2a3d43c2eb50bb69b7f73",
   "keyboard": {
     "schemaVersion": 1,
     "package": "com.dej.communicate.keyboard",
@@ -22,72 +22,85 @@
     {
       "id": "communication/communicate/index.html",
       "path": "communication/communicate/index.html",
-      "url": "https://dejsoftware.com/communicate/index.html",
-      "bytes": 899473,
-      "sha256": "ee66d45e9c31cfa52afab4e871a13e8c7ee81ba4c6420b70aff03b6b636a8870"
+      "url": "https://www.dejsoftware.com/communicate/index.html",
+      "bytes": 952439,
+      "sha256": "d6ac47b8afeef2db36434aa8a779c1ba2d7c7c287760a579ac63b1db68aee0ce",
+      "transform": "ark-public-ping",
+      "source_bytes": 952404,
+      "source_sha256": "7bd221cbf8f555495fb559262405b91dd95afeed471720862b0d7fb23506e9d6"
     },
     {
       "id": "communication/communicate/sw.js",
       "path": "communication/communicate/sw.js",
-      "url": "https://dejsoftware.com/communicate/sw.js",
-      "bytes": 2217,
-      "sha256": "1e9f10a3fb9f5af1fd0624ce310235836211f1a870699992ac7efe69dd2c81dc"
+      "url": "https://www.dejsoftware.com/communicate/sw.js",
+      "bytes": 2253,
+      "sha256": "3e349318cf1cd9eca227a89deb0ce97711a52c67b5c5d9a4fc46214f26dc620e"
     },
     {
       "id": "communication/communicate/manifest.webmanifest",
       "path": "communication/communicate/manifest.webmanifest",
-      "url": "https://dejsoftware.com/communicate/manifest.webmanifest",
-      "bytes": 904,
-      "sha256": "fcddbfb498ee6935a47e42f59b9e3844b383273175bf24946b786b345ebe66fa"
+      "url": "https://www.dejsoftware.com/communicate/manifest.webmanifest",
+      "bytes": 925,
+      "sha256": "0051c16b65109ac245df50ec0aeb329ea3aad8a2b2c8431c36a831e09abe9af0",
+      "transform": "ark-local-manifest",
+      "source_bytes": 941,
+      "source_sha256": "ec9d33eda25f528ab0bc908c82ff588b06c961bf101fbd178f81562a5686483c"
     },
     {
       "id": "communication/communicate/dej-hanging-sign.webp",
       "path": "communication/communicate/dej-hanging-sign.webp",
-      "url": "https://dejsoftware.com/communicate/dej-hanging-sign.webp",
+      "url": "https://www.dejsoftware.com/communicate/dej-hanging-sign.webp",
       "bytes": 23206,
       "sha256": "2acffc1dec9d1a3fb265546ccff44450c3a6bab1235400d3d8c20e84425822e1"
     },
     {
       "id": "communication/communicate/dej-software-banner.webp",
       "path": "communication/communicate/dej-software-banner.webp",
-      "url": "https://dejsoftware.com/communicate/dej-software-banner.webp",
+      "url": "https://www.dejsoftware.com/communicate/dej-software-banner.webp",
       "bytes": 86590,
       "sha256": "14379b03293d77b837522c4828f85b221d86cd4e2f4b8517dadf1dc2c940af5a"
     },
     {
       "id": "communication/communicate/icon.svg",
       "path": "communication/communicate/icon.svg",
-      "url": "https://dejsoftware.com/communicate/icon.svg",
-      "bytes": 7980,
-      "sha256": "853d7599a2380ab61b9d7817d55d8c0adf0b8d85c6120012e5a1bd8e89e4c407"
+      "url": "https://www.dejsoftware.com/communicate/icon.svg",
+      "bytes": 7981,
+      "sha256": "34fe84f2148b22dfd1356e4c7490ef4b9ed2b37ed4ec230ab20f5276dbc5964f"
     },
     {
       "id": "communication/communicate/icon-192.png",
       "path": "communication/communicate/icon-192.png",
-      "url": "https://dejsoftware.com/communicate/icon-192.png",
+      "url": "https://www.dejsoftware.com/communicate/icon-192.png",
       "bytes": 4528,
       "sha256": "1ffa9d29fb4c1bab972d64023b26567217219b83afd2b9972f941bbedf2d6710"
     },
     {
       "id": "communication/communicate/icon-512.png",
       "path": "communication/communicate/icon-512.png",
-      "url": "https://dejsoftware.com/communicate/icon-512.png",
+      "url": "https://www.dejsoftware.com/communicate/icon-512.png",
       "bytes": 15515,
       "sha256": "9a3e154ac0482aa1553d36d60bccdc9ecd14648cb13e92d22d3de10997fc44f1"
     },
     {
       "id": "communication/communicate/icon-maskable-512.png",
       "path": "communication/communicate/icon-maskable-512.png",
-      "url": "https://dejsoftware.com/communicate/icon-maskable-512.png",
+      "url": "https://www.dejsoftware.com/communicate/icon-maskable-512.png",
       "bytes": 15427,
       "sha256": "caf8108f34fbef71fac3be155183758281d9551f156b8c61a2f23a8991005aae"
     },
     {
       "id": "communication/communicate/apple-touch-icon.png",
       "path": "communication/communicate/apple-touch-icon.png",
-      "url": "https://dejsoftware.com/communicate/apple-touch-icon.png",
+      "url": "https://www.dejsoftware.com/communicate/apple-touch-icon.png",
       "bytes": 4221,
       "sha256": "f4803bc4541852dc68ee7f8ef1a262ead70f2d1a15ec8e8a9f18558d042785b4"
+    },
+    {
+      "id": "communication/communicate/support-return.html",
+      "path": "communication/communicate/support-return.html",
+      "url": "https://www.dejsoftware.com/communicate/support-return.html",
+      "bytes": 1286,
+      "sha256": "85a823ca9c02a6ffae3e355ea1aa7cd3c1201c7c8f5075adcabee54a198cddf2"
     },
     {
       "id": "communication/android/communicate-keyboard-dev-13-c5de874bd628.apk",
@@ -105,10 +118,11 @@
     }
   ],
   "notes": [
-    "Published Communicate files are preserved without modifications.",
-    "Keyboard APK is a development-channel build, not the Play signing identity.",
-    "Speech uses the client device and requires a locally installed offline voice.",
-    "The public Ark bootstrap release is kept locally as ordinary content. Its release notice is checked for changes; the pinned package is not silently replaced."
+    "All local offerings are complete versioned bundles, configured centrally.",
+    "Communicate is the approved published release with one documented Ark profile transformation: explicit-only PING uses the canonical public HTTPS endpoint. Original source SHA-256 retained.",
+    "Dictionaries and medication vocabulary are embedded in index.html; service worker, manifest, artwork and support-return page are local.",
+    "Store access and purchase entitlements are not redistributed or bypassed.",
+    "Ark profile uses index.html explicitly for manifest launch and in-app update checks; bare media-directory URLs are not required."
   ],
   "bootstrap": {
     "version": "2026.10.30-preview.2.1",
@@ -140,7 +154,7 @@
     "id": "communication-accessibility",
     "category": "content_sources",
     "title": "DEJ Software",
-    "description": "Communicate, Communicate Keyboard for Android, and a downloadable Data Ark bootstrap kit. These copies are served locally by the Ark.",
+    "description": "Locally served DEJ applications, installers and setup guides; restricted offerings are clearly identified.",
     "collapse_assets": true,
     "artwork": {
       "path": "app/static/assets/icons/DEJ-hanging-sign.webp",
@@ -150,16 +164,12 @@
     "refresh_interval": "never",
     "links": [
       {
-        "title": "Open Communicate",
+        "title": "Open Communicate locally",
         "url": "/library-files/communication/communicate/index.html"
       },
       {
-        "title": "Android keyboard installer & setup",
+        "title": "All local DEJ offerings & installers",
         "url": "/library-files/communication/index.html"
-      },
-      {
-        "title": "Ark bootstrap kit & setup",
-        "url": "/library-files/communication/index.html#bootstrap"
       }
     ]
   },
@@ -168,33 +178,35 @@
       "id": "communicate-web",
       "repository_id": "communication-accessibility",
       "category": "utilities_binaries",
-      "title": "Communicate — offline browser communication tool",
+      "title": "Communicate \u00e2\u20ac\u201d offline browser communication tool",
       "relative_path": "communication/communicate/index.html",
       "service_endpoint": "/library-files/communication/communicate/index.html",
       "download_url": "https://dejsoftware.com/communicate/index.html",
-      "update_policy": "manual",
+      "update_policy": "pin_version",
       "refresh_interval": "never",
-      "source_note": "Pinned public publisher files. Supporting web assets are restored by the communication recipe. Original DEJ Software notices retained.",
-      "expected_hash": "ee66d45e9c31cfa52afab4e871a13e8c7ee81ba4c6420b70aff03b6b636a8870"
+      "source_note": "Complete application bundle managed by the DEJ offering registry; never convert to a document snapshot.",
+      "expected_hash": "d6ac47b8afeef2db36434aa8a779c1ba2d7c7c287760a579ac63b1db68aee0ce",
+      "version_pin": "dce47199b88b364866f51dccd56fe87b2b0b94ec53c2a3d43c2eb50bb69b7f73"
     },
     {
       "id": "communicate-keyboard-android",
       "repository_id": "communication-accessibility",
       "category": "utilities_binaries",
-      "title": "Communicate Keyboard — Android development build 0.2.1-dev.13",
+      "title": "Communicate Keyboard \u00e2\u20ac\u201d Android development build 0.2.1-dev.13",
       "relative_path": "communication/android/communicate-keyboard-dev-13-c5de874bd628.apk",
       "service_endpoint": "/library-files/communication/android/communicate-keyboard-dev-13-c5de874bd628.apk",
       "download_url": "https://github.com/DavJenkins/dej-software-downloads/releases/download/communicate-keyboard-dev-13/communicate-keyboard-dev-13-c5de874bd628.apk",
-      "update_policy": "manual",
+      "update_policy": "pin_version",
       "refresh_interval": "never",
       "source_note": "Pinned public publisher files. Supporting web assets are restored by the communication recipe. Original DEJ Software notices retained.",
-      "expected_hash": "c5de874bd628faa8608be431367ae629cee9a683b23e523df408c2c503e84c5b"
+      "expected_hash": "c5de874bd628faa8608be431367ae629cee9a683b23e523df408c2c503e84c5b",
+      "version_pin": "0.2.1-dev.13"
     },
     {
       "id": "data-ark-bootstrap-kit",
       "repository_id": "communication-accessibility",
       "category": "utilities_binaries",
-      "title": "Data Ark bootstrap kit — 2026.10.30-preview.2.1",
+      "title": "Data Ark bootstrap kit \u00e2\u20ac\u201d 2026.10.30-preview.2.1",
       "relative_path": "communication/ark-bootstrap/data-ark-bootstrap-2026.10.30-preview.2.1.tar.gz",
       "service_endpoint": "/library-files/communication/ark-bootstrap/data-ark-bootstrap-2026.10.30-preview.2.1.tar.gz",
       "download_url": "https://github.com/DavJenkins/pharos/releases/download/bootstrap-2026.10.30-preview.2.1/data-ark-bootstrap-2026.10.30-preview.2.1.tar.gz",
@@ -204,6 +216,72 @@
       "version_pin": "2026.10.30-preview.2.1",
       "refresh_interval": "7d",
       "source_note": "Pinned public bootstrap release. Local download needs no internet; new Pi setup needs internet for software dependencies. Weekly checks watch the publisher release notice; updates require review."
+    }
+  ],
+  "offerings": [
+    {
+      "id": "communicate",
+      "title": "Communicate",
+      "kind": "web",
+      "version": "dce47199b88b364866f51dccd56fe87b2b0b94ec53c2a3d43c2eb50bb69b7f73",
+      "availability": "local",
+      "directory": "communication/communicate",
+      "files": [
+        "communication/communicate/index.html",
+        "communication/communicate/sw.js",
+        "communication/communicate/manifest.webmanifest",
+        "communication/communicate/dej-hanging-sign.webp",
+        "communication/communicate/dej-software-banner.webp",
+        "communication/communicate/icon.svg",
+        "communication/communicate/icon-192.png",
+        "communication/communicate/icon-512.png",
+        "communication/communicate/icon-maskable-512.png",
+        "communication/communicate/apple-touch-icon.png",
+        "communication/communicate/support-return.html"
+      ],
+      "launch_path": "communication/communicate/index.html",
+      "launch_label": "Open Communicate locally",
+      "description": "A forgiving keyboard and communication aid. Type messages and optionally speak them aloud.",
+      "instructions": "All runtime vocabulary, including medication terms, is embedded in this local application. Messages and preferences stay in this browser. Speech needs a working offline voice on your device; typing needs no voice. Ordinary LAN HTTP does not provide service-worker caching or browser installation. The Ark build requires no external service; an optional explicit PING goes to DEJ Software when connected.",
+      "documentation": "/docs/20-Administration/CommunicationTools.html",
+      "external_url": "https://www.dejsoftware.com/communicate/",
+      "asset_id": "communicate-web"
+    },
+    {
+      "id": "communicate-keyboard",
+      "title": "Communicate Keyboard for Android",
+      "kind": "installer",
+      "version": "0.2.1-dev.13",
+      "availability": "local",
+      "directory": "communication/android",
+      "files": [
+        "communication/android/communicate-keyboard-dev-13-c5de874bd628.apk"
+      ],
+      "launch_path": "communication/android/communicate-keyboard-dev-13-c5de874bd628.apk",
+      "launch_label": "Download Android installer",
+      "description": "An assistive keyboard for Android text fields.",
+      "instructions": "Preserved development build; Android 8 or newer. Open the APK, authorize installation from your browser, enable the keyboard and select it as your input method. This signature differs from Google Play and cannot replace a Play-signed installation. Speech requires an installed offline voice.",
+      "documentation": "/docs/20-Administration/CommunicationTools.html",
+      "external_url": "https://www.dejsoftware.com/#keyboard",
+      "asset_id": "communicate-keyboard-android"
+    },
+    {
+      "id": "pharos-bootstrap",
+      "title": "Pharos Data Ark bootstrap kit",
+      "kind": "installer",
+      "version": "2026.10.30-preview.2.1",
+      "availability": "local",
+      "directory": "communication/ark-bootstrap",
+      "files": [
+        "communication/ark-bootstrap/data-ark-bootstrap-2026.10.30-preview.2.1.tar.gz"
+      ],
+      "launch_path": "communication/ark-bootstrap/data-ark-bootstrap-2026.10.30-preview.2.1.tar.gz",
+      "launch_label": "Download local bootstrap kit",
+      "description": "The preserved public setup kit for another Data Ark.",
+      "instructions": "This is a tar.gz setup archive, not a microSD image. It includes no private credentials or library content. Installation of OS/software dependencies still needs Internet access.",
+      "documentation": "/docs/30-Developer/StockPiSetup.html",
+      "external_url": "https://www.dejsoftware.com/#pharos",
+      "asset_id": "data-ark-bootstrap-kit"
     }
   ]
 }

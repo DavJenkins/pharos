@@ -1,4 +1,5 @@
 {
+  "$schema": "../../config/schemas/platform.schema.json",
   "schema": 1,
   "id": "debian13-arm64-lan",
   "label": "Debian 13 ARM64 / existing LAN",

@@ -1,6 +1,6 @@
 {
   "title": "PHAROS DATA ARK",
-  "subtitle": "An extraordinary collection. Ready without the internet.",
+  "subtitle": "Ready when the Internet isnâ€™t.",
   "edition": "Collection snapshot | November 6, 2026",
   "cards": [
     {
@@ -8,7 +8,7 @@
       "title": "Wikipedia",
       "hook": "An illustrated encyclopedia, ready when the internet is not.",
       "items": [
-        "Wikipedia — English with images (August 2026)"
+        "Wikipedia â€” English with images (August 2026)"
       ],
       "tools": []
     },
@@ -37,19 +37,19 @@
       "title": "Repairs & Maintenance",
       "hook": "From a torn seam or flat tire to an appliance repair or the family car.",
       "items": [
-        "iFixit Repair Guides — English with images (December 2025)",
-        "Hand and Power Tools — OSHA",
-        "Home Electrical Safety Checklist — CPSC",
-        "WaterSense Home Maintenance Checklist — EPA",
-        "Bicycle Maintenance and Flat-Tire Repair — Portland",
-        "Small Engine Tune-Up Schedule — Briggs & Stratton",
-        "Beginning Hand Sewing and Replacing Buttons — Karma Co-op",
-        "Hand Stitches to Secure Seams — Karma Co-op",
-        "Repairing Holes in Fabric — Karma Co-op",
-        "2017 Honda Accord Sedan — Owner’s Manual",
-        "2017 Honda Accord Sedan — Quick Owner’s Guide",
-        "2017 Honda Civic Sedan — Owner’s Manual",
-        "2017 Honda Civic Sedan — Quick Owner’s Guide"
+        "iFixit Repair Guides â€” English with images (December 2025)",
+        "Hand and Power Tools â€” OSHA",
+        "Home Electrical Safety Checklist â€” CPSC",
+        "WaterSense Home Maintenance Checklist â€” EPA",
+        "Bicycle Maintenance and Flat-Tire Repair â€” Portland",
+        "Small Engine Tune-Up Schedule â€” Briggs & Stratton",
+        "Beginning Hand Sewing and Replacing Buttons â€” Karma Co-op",
+        "Hand Stitches to Secure Seams â€” Karma Co-op",
+        "Repairing Holes in Fabric â€” Karma Co-op",
+        "2017 Honda Accord Sedan â€” Ownerâ€™s Manual",
+        "2017 Honda Accord Sedan â€” Quick Ownerâ€™s Guide",
+        "2017 Honda Civic Sedan â€” Ownerâ€™s Manual",
+        "2017 Honda Civic Sedan â€” Quick Ownerâ€™s Guide"
       ],
       "tools": []
     },
@@ -70,7 +70,7 @@
       "title": "Project Gutenberg",
       "hook": "A substantial English-language reading library, preserved locally.",
       "items": [
-        "Project Gutenberg — English"
+        "Project Gutenberg â€” English"
       ],
       "tools": []
     },
@@ -79,7 +79,7 @@
       "title": "Emergency preparedness and CERT",
       "hook": "Prepare before an emergency. Organize when one arrives.",
       "items": [
-        "FEMA / Ready.gov — Are You Ready? (2021 hosted edition)",
+        "FEMA / Ready.gov â€” Are You Ready? (2021 hosted edition)",
         "FEMA CERT Basic Training Participant Manual (2019)",
         "FEMA CERT Hazard Annexes (2019)"
       ],
@@ -90,43 +90,43 @@
       "title": "Forms & Household Paperwork",
       "hook": "The paperwork of everyday life, business and emergency response, ready to read, fill or print.",
       "items": [
-        "IRS Individual income tax return — Tax year 2025",
-        "IRS 1040 and 1040-SR instructions — Tax year 2025",
-        "IRS Schedule 1 — Additional income and adjustments — Tax year 2025",
-        "IRS Schedule 1-A — Additional deductions — Tax year 2025",
-        "IRS Schedule 2 — Additional taxes — Tax year 2025",
-        "IRS Schedule 3 — Additional credits and payments — Tax year 2025",
-        "IRS Schedule A — Itemized deductions — Tax year 2025",
-        "IRS Schedule B — Interest and ordinary dividends — Tax year 2025",
-        "IRS Schedule C — Profit or loss from business — Tax year 2025",
-        "IRS Schedule C — Profit or loss from business — Tax year 2026 (retained alongside 2025)",
-        "IRS Schedule D — Capital gains and losses — Tax year 2025",
-        "IRS Schedule E — Supplemental income and loss — Tax year 2025",
-        "IRS Schedule SE — Self-employment tax — Tax year 2025",
-        "W-9 — Taxpayer identification and certification",
-        "W-4 — Employee withholding certificate",
-        "SS-4 — Employer identification number application",
+        "IRS Individual income tax return â€” Tax year 2025",
+        "IRS 1040 and 1040-SR instructions â€” Tax year 2025",
+        "IRS Schedule 1 â€” Additional income and adjustments â€” Tax year 2025",
+        "IRS Schedule 1-A â€” Additional deductions â€” Tax year 2025",
+        "IRS Schedule 2 â€” Additional taxes â€” Tax year 2025",
+        "IRS Schedule 3 â€” Additional credits and payments â€” Tax year 2025",
+        "IRS Schedule A â€” Itemized deductions â€” Tax year 2025",
+        "IRS Schedule B â€” Interest and ordinary dividends â€” Tax year 2025",
+        "IRS Schedule C â€” Profit or loss from business â€” Tax year 2025",
+        "IRS Schedule C â€” Profit or loss from business â€” Tax year 2026 (retained alongside 2025)",
+        "IRS Schedule D â€” Capital gains and losses â€” Tax year 2025",
+        "IRS Schedule E â€” Supplemental income and loss â€” Tax year 2025",
+        "IRS Schedule SE â€” Self-employment tax â€” Tax year 2025",
+        "W-9 â€” Taxpayer identification and certification",
+        "W-4 â€” Employee withholding certificate",
+        "SS-4 â€” Employer identification number application",
         "SS-4 instructions",
-        "4506-T — Request for transcript",
-        "8822 — Change of address",
-        "USCIS I-9 — Employment eligibility verification",
+        "4506-T â€” Request for transcript",
+        "8822 â€” Change of address",
+        "USCIS I-9 â€” Employment eligibility verification",
         "USCIS I-9 instructions",
-        "GSA SF 95 — Claim for damage, injury or death",
-        "Professional Services Agreement — Common Paper version 1.1",
-        "Software License Agreement — Common Paper version 1.1",
-        "Business Partnership Agreement — Common Paper version 1.1",
-        "Mutual Non-Disclosure Agreement — Common Paper version 1.0",
-        "Mutual Non-Disclosure Agreement — printable PDF — Common Paper version 1.0",
-        "Massachusetts Health Care Proxy — Honoring Choices (instructions and form) — Honoring Choices Massachusetts, September 1, 2025 English edition",
-        "Massachusetts Form 1 — Resident income tax return — Tax year 2025",
-        "Massachusetts Form 1 instructions — Tax year 2025",
+        "GSA SF 95 â€” Claim for damage, injury or death",
+        "Professional Services Agreement â€” Common Paper version 1.1",
+        "Software License Agreement â€” Common Paper version 1.1",
+        "Business Partnership Agreement â€” Common Paper version 1.1",
+        "Mutual Non-Disclosure Agreement â€” Common Paper version 1.0",
+        "Mutual Non-Disclosure Agreement â€” printable PDF â€” Common Paper version 1.0",
+        "Massachusetts Health Care Proxy â€” Honoring Choices (instructions and form) â€” Honoring Choices Massachusetts, September 1, 2025 English edition",
+        "Massachusetts Form 1 â€” Resident income tax return â€” Tax year 2025",
+        "Massachusetts Form 1 instructions â€” Tax year 2025",
         "FEMA NIMS Incident Command System Forms & Instructions",
         "Common Paper Independent Contractor Agreement",
         "Common Paper Agreement Amendment",
         "Common Paper Statement of Work",
-        "Household worksheet pack — A4",
-        "Household worksheet pack — US Letter",
-        "SSA SS-5 — Application for a Social Security card (December 2024 revision)"
+        "Household worksheet pack â€” A4",
+        "Household worksheet pack â€” US Letter",
+        "SSA SS-5 â€” Application for a Social Security card (December 2024 revision)"
       ],
       "tools": [
         "PDF form tool: Open PDFs, fill interactive fields, write on the page, preview and save.",
@@ -143,10 +143,10 @@
         "OpenStax: 64 textbooks covering mathematics, science, writing, history and additional high-school/advanced subjects.",
         "Grade-and-subject coverage table from preschool through grade 12 identifies installed unit packages, teacher/student materials and gaps. High-school books share a shelf rather than implying a complete grade sequence.",
         "NASA Our Very Own Star",
-        "NASA Our Very Own Star — Spanish",
+        "NASA Our Very Own Star â€” Spanish",
         "NASA International Space Station Activity Book",
         "Junior Cave Scientist Activity Book",
-        "Junior Cave Scientist Activity Book — Spanish"
+        "Junior Cave Scientist Activity Book â€” Spanish"
       ],
       "tools": [
         "Learning at home: Separate levels for early learners, elementary, middle/high school and adults; reading, art/music, practical learning and a daily-learning outline. Includes a structured curriculum shelf with explicit coverage and gaps; downloading resources does not confer accreditation or school credit."
@@ -158,18 +158,18 @@
       "hook": "Something useful, creative or simply enjoyable for a long afternoon indoors.",
       "items": [
         "NASA Exoplanets Coloring Book",
-        "Paper pattern pack — A4",
-        "Paper pattern pack — US Letter",
-        "North American Wild Flowers — Swarthmore Coloring Book",
-        "Vintage Gardens, Architecture & Illustrations — JMU Coloring Book",
-        "European Art & Heritage — Europeana Coloring Book",
+        "Paper pattern pack â€” A4",
+        "Paper pattern pack â€” US Letter",
+        "North American Wild Flowers â€” Swarthmore Coloring Book",
+        "Vintage Gardens, Architecture & Illustrations â€” JMU Coloring Book",
+        "European Art & Heritage â€” Europeana Coloring Book",
         "Holiday Coloring - Family Pages",
         "Holiday Coloring - Detailed Designs"
       ],
       "tools": [
         "Activities: PDF coloring and drawing, memory pairs, tic-tac-toe, sliding puzzle, word hunt, and ideas for play away from a screen.",
         "PDF coloring studio: Open a PDF, select a page, color or draw and save the result.",
-        "Paper studio: Printable paper patterns, ready-made packs and everyday worksheets; A4 and US Letter. Available patterns: Square grid; Engineering grid (5 subdivisions); Dot grid; Cross grid; Isometric / triangular; Isometric dots; Hexagonal; Polar coordinates; Logarithmic (both axes); Semi-logarithmic; Ruled lines; Wide ruled (8.7 mm); Narrow ruled (6.35 mm); Handwriting guides; Double-line handwriting; Cornell lined notes; Cornell grid notes; Cornell dot notes; Music staves; Guitar tablature; Bass tablature; Calligraphy guides; Character-writing squares; Chess / checkers board; Go board (19 × 19); Undated monthly calendar; Story & drawing page; Blank page."
+        "Paper studio: Printable paper patterns, ready-made packs and everyday worksheets; A4 and US Letter. Available patterns: Square grid; Engineering grid (5 subdivisions); Dot grid; Cross grid; Isometric / triangular; Isometric dots; Hexagonal; Polar coordinates; Logarithmic (both axes); Semi-logarithmic; Ruled lines; Wide ruled (8.7 mm); Narrow ruled (6.35 mm); Handwriting guides; Double-line handwriting; Cornell lined notes; Cornell grid notes; Cornell dot notes; Music staves; Guitar tablature; Bass tablature; Calligraphy guides; Character-writing squares; Chess / checkers board; Go board (19 Ã— 19); Undated monthly calendar; Story & drawing page; Blank page."
       ]
     },
     {
@@ -177,15 +177,15 @@
       "title": "Wilderness & Field Skills",
       "hook": "Know-how for finding your way, preparing a trip and looking after yourself outdoors.",
       "items": [
-        "Topographic Map Symbols — USGS",
-        "Basic Land Navigation — NWCG",
-        "Trip Planning Guide Package — National Park Service",
-        "Reading and Understanding the US National Grid — FGDC / Delta State",
+        "Topographic Map Symbols â€” USGS",
+        "Basic Land Navigation â€” NWCG",
+        "Trip Planning Guide Package â€” National Park Service",
+        "Reading and Understanding the US National Grid â€” FGDC / Delta State",
         "You Alone in the Maine Woods",
-        "National Park Service — The Ten Essentials",
-        "USGS — Finding Your Way with Map and Compass",
-        "NPS — Wilderness Sanitation and Water Treatment",
-        "US Forest Service — Know Before You Go: Recreation Checklist (2021)"
+        "National Park Service â€” The Ten Essentials",
+        "USGS â€” Finding Your Way with Map and Compass",
+        "NPS â€” Wilderness Sanitation and Water Treatment",
+        "US Forest Service â€” Know Before You Go: Recreation Checklist (2021)"
       ],
       "tools": []
     },
@@ -194,13 +194,13 @@
       "title": "Power & Energy",
       "hook": "Understand energy needs, compare options and plan for life beyond the wall socket.",
       "items": [
-        "DOE / NREL — Own Your Power: Solar Electricity for the Home",
-        "DOE — Solar Power in Your Community",
-        "DOE — Small Wind Guidebook",
-        "DOE — Consumer Guide to Small Wind Energy Systems",
-        "OSHA — Using Portable Generators Safely",
-        "PNNL — Introductory Guide to Generating, Using and Storing Energy",
-        "Micro-Hydro Power: A Beginners Guide to Design and Installation — NCAT"
+        "DOE / NREL â€” Own Your Power: Solar Electricity for the Home",
+        "DOE â€” Solar Power in Your Community",
+        "DOE â€” Small Wind Guidebook",
+        "DOE â€” Consumer Guide to Small Wind Energy Systems",
+        "OSHA â€” Using Portable Generators Safely",
+        "PNNL â€” Introductory Guide to Generating, Using and Storing Energy",
+        "Micro-Hydro Power: A Beginners Guide to Design and Installation â€” NCAT"
       ],
       "tools": [
         "Power planner: Load inventory, daily energy, battery/solar estimates and micro-hydro estimate; printable results."
@@ -213,20 +213,20 @@
       "items": [
         "United States Code: locally preserved title files and appendices spanning government, agriculture, banking, business, civil rights, criminal law, education, energy, health, housing, labor, public lands, taxation, transportation, veterans, voting and more.",
         "Constitutional snapshots for all 50 states, plus the District of Columbia Home Rule Act and Charter, Puerto Rico and the Northern Mariana Islands.",
-        "U.S. Constitution, Declaration of Independence and index — Pocket Edition",
-        "44 CFR — Emergency Management and Assistance, Volume 1",
+        "U.S. Constitution, Declaration of Independence and index â€” Pocket Edition",
+        "44 CFR â€” Emergency Management and Assistance, Volume 1",
         "Massachusetts Constitution",
-        "Gardner City Code — official city source page",
-        "Massachusetts General Laws Chapter 93A — Consumer Protection",
-        "Massachusetts General Laws Chapter 186 — Estates for Years and at Will",
-        "Massachusetts General Laws Chapter 76 — School Attendance",
+        "Gardner City Code â€” official city source page",
+        "Massachusetts General Laws Chapter 93A â€” Consumer Protection",
+        "Massachusetts General Laws Chapter 186 â€” Estates for Years and at Will",
+        "Massachusetts General Laws Chapter 76 â€” School Attendance",
         "Original FCC amateur license bulk archive",
         "2025 Census ZIP-area coordinates",
-        "Massachusetts electrical-code amendments — 527 CMR 12.00",
-        "Massachusetts fire-code amendments — 527 CMR 1.00",
-        "U.S. Code — original full publisher XHTML ZIP",
-        "Massachusetts Building Code 780 CMR — tenth-edition contents",
-        "Massachusetts Building Code 780 CMR — tenth-edition introduction (publisher webpage snapshot)"
+        "Massachusetts electrical-code amendments â€” 527 CMR 12.00",
+        "Massachusetts fire-code amendments â€” 527 CMR 1.00",
+        "U.S. Code â€” original full publisher XHTML ZIP",
+        "Massachusetts Building Code 780 CMR â€” tenth-edition contents",
+        "Massachusetts Building Code 780 CMR â€” tenth-edition introduction (publisher webpage snapshot)"
       ],
       "tools": []
     },
@@ -235,12 +235,12 @@
       "title": "Radio & Communications",
       "hook": "Keep people connected - and build the skills to operate amateur radio.",
       "items": [
-        "Fillable Radiogram Form — ARRL",
+        "Fillable Radiogram Form â€” ARRL",
         "The ARRL Message Format",
-        "ARES Manual — ARRL",
-        "Plain Language: Making the Transition from Ten Codes — CISA",
-        "Family Communication Plan for Kids — Ready.gov",
-        "FCC Part 97 — Amateur Radio Service",
+        "ARES Manual â€” ARRL",
+        "Plain Language: Making the Transition from Ten Codes â€” CISA",
+        "Family Communication Plan for Kids â€” Ready.gov",
+        "FCC Part 97 â€” Amateur Radio Service",
         "Offline FCC amateur callsign database",
         "CDC My Family Communication Plan",
         "Amateur radio question pools: Technician 2026-2030, General 2023-2027 and Amateur Extra 2024-2028; JSON and text editions."
@@ -255,24 +255,24 @@
       "title": "Food Preservation & Cooking",
       "hook": "Grow the pantry, preserve the harvest and put a meal on the table.",
       "items": [
-        "USDA Home Canning — Introduction",
-        "USDA Home Canning — Principles of Home Canning",
-        "USDA Home Canning — Fruit and Fruit Products",
-        "USDA Home Canning — Tomatoes and Tomato Products",
-        "USDA Home Canning — Vegetables and Vegetable Products",
-        "USDA Home Canning — Poultry, Red Meats, and Seafood",
-        "USDA Home Canning — Fermented Food and Pickled Vegetables",
-        "USDA Home Canning — Jams and Jellies",
-        "Drying Fruits and Vegetables — PNW 397",
-        "Storing Food for Safety and Quality — PNW 612",
-        "Emergency Food Storage — USU Extension",
-        "Food and Water Safety During Power Outages and Floods — FDA",
-        "Food and Water in an Emergency — FEMA / Red Cross",
-        "Grilling Fire Safety — U.S. Fire Administration",
-        "Preparedness & Resiliency — Pantry Meals for Seven Days",
+        "USDA Home Canning â€” Introduction",
+        "USDA Home Canning â€” Principles of Home Canning",
+        "USDA Home Canning â€” Fruit and Fruit Products",
+        "USDA Home Canning â€” Tomatoes and Tomato Products",
+        "USDA Home Canning â€” Vegetables and Vegetable Products",
+        "USDA Home Canning â€” Poultry, Red Meats, and Seafood",
+        "USDA Home Canning â€” Fermented Food and Pickled Vegetables",
+        "USDA Home Canning â€” Jams and Jellies",
+        "Drying Fruits and Vegetables â€” PNW 397",
+        "Storing Food for Safety and Quality â€” PNW 612",
+        "Emergency Food Storage â€” USU Extension",
+        "Food and Water Safety During Power Outages and Floods â€” FDA",
+        "Food and Water in an Emergency â€” FEMA / Red Cross",
+        "Grilling Fire Safety â€” U.S. Fire Administration",
+        "Preparedness & Resiliency â€” Pantry Meals for Seven Days",
         "A Harvest of Recipes with USDA Foods",
         "Recipes and Tips for Healthy, Thrifty Meals",
-        "Good and Cheap — Leanne Brown, version 1.1"
+        "Good and Cheap â€” Leanne Brown, version 1.1"
       ],
       "tools": []
     },
@@ -281,18 +281,18 @@
       "title": "Sanitation & Hygiene",
       "hook": "Low-tech ways to keep households clean and manage waste when normal services fail.",
       "items": [
-        "Survival Basics: Sanitation and Waste Management — OSU Extension",
-        "Emergency Toilet Guidebook — RDPO",
-        "Twin Bucket Emergency Toilet — Quick Leaflet",
-        "Emergency Toilet Bucket Labels — English",
-        "Emergency Toilet Bucket Labels — Spanish",
-        "Siphon-Pump Handwashing Station — RDPO",
-        "Tippy Tap — UNICEF Field Demonstration Guide",
-        "Safely Cleaning Up After Rodents — Washington DOH",
-        "Keep Calm & Wash Your Hands — CDC Poster",
-        "Homeowner’s and Renter’s Guide to Mold Cleanup After Disasters",
-        "Shopping List for Mold Cleanup After a Flood — CDC",
-        "Rat Prevention and Control — San Diego County"
+        "Survival Basics: Sanitation and Waste Management â€” OSU Extension",
+        "Emergency Toilet Guidebook â€” RDPO",
+        "Twin Bucket Emergency Toilet â€” Quick Leaflet",
+        "Emergency Toilet Bucket Labels â€” English",
+        "Emergency Toilet Bucket Labels â€” Spanish",
+        "Siphon-Pump Handwashing Station â€” RDPO",
+        "Tippy Tap â€” UNICEF Field Demonstration Guide",
+        "Safely Cleaning Up After Rodents â€” Washington DOH",
+        "Keep Calm & Wash Your Hands â€” CDC Poster",
+        "Homeownerâ€™s and Renterâ€™s Guide to Mold Cleanup After Disasters",
+        "Shopping List for Mold Cleanup After a Flood â€” CDC",
+        "Rat Prevention and Control â€” San Diego County"
       ],
       "tools": []
     },
@@ -301,12 +301,12 @@
       "title": "Drinking Water",
       "hook": "Find, store, assess and treat a household water supply.",
       "items": [
-        "Emergency Disinfection of Drinking Water — EPA",
-        "Home Water Testing — EPA",
-        "Drinking Water From Household Wells — EPA",
-        "Guide to Selecting Water Treatment Systems — EPA WaterSense",
+        "Emergency Disinfection of Drinking Water â€” EPA",
+        "Home Water Testing â€” EPA",
+        "Drinking Water From Household Wells â€” EPA",
+        "Guide to Selecting Water Treatment Systems â€” EPA WaterSense",
         "Texas Manual on Rainwater Harvesting",
-        "Water Storage Tips — USU Extension"
+        "Water Storage Tips â€” USU Extension"
       ],
       "tools": []
     },
@@ -315,13 +315,13 @@
       "title": "Shelter & Winter Readiness",
       "hook": "Prepare a home and household for cold, outages and winter disruption.",
       "items": [
-        "Winter Preparedness Checklist — National Weather Service",
-        "Heating Your Home Safely — U.S. Fire Administration",
-        "Portable Generator Hazards — CPSC",
-        "Energy Saver — U.S. Department of Energy",
-        "Preventing and Thawing Frozen Pipes — Texas A&M AgriLife",
-        "Winter Storms: The Deceptive Killers — NWS",
-        "How to Prepare for a Winter Storm — FEMA"
+        "Winter Preparedness Checklist â€” National Weather Service",
+        "Heating Your Home Safely â€” U.S. Fire Administration",
+        "Portable Generator Hazards â€” CPSC",
+        "Energy Saver â€” U.S. Department of Energy",
+        "Preventing and Thawing Frozen Pipes â€” Texas A&M AgriLife",
+        "Winter Storms: The Deceptive Killers â€” NWS",
+        "How to Prepare for a Winter Storm â€” FEMA"
       ],
       "tools": []
     },
@@ -330,17 +330,17 @@
       "title": "First Aid & Caregiving",
       "hook": "First aid, medicines, caregiving and family preparedness in one practical collection.",
       "items": [
-        "International First Aid, Resuscitation and Education Guidelines 2025 — IFRC",
-        "My Medicine Record — FDA",
-        "Six Tips on How Older Adults Can Prepare for a Disaster — NIA",
-        "Disaster Preparedness Guide for Caregivers — FEMA",
-        "My Emergency Plan — English",
-        "My Emergency Plan — Spanish",
-        "Safe Drug Use After a Natural Disaster — FDA",
-        "What Everyone Should Know to Stop Bleeding — ACS",
-        "The Road to Readiness: Preparing Your Family for Disasters — AAP",
+        "International First Aid, Resuscitation and Education Guidelines 2025 â€” IFRC",
+        "My Medicine Record â€” FDA",
+        "Six Tips on How Older Adults Can Prepare for a Disaster â€” NIA",
+        "Disaster Preparedness Guide for Caregivers â€” FEMA",
+        "My Emergency Plan â€” English",
+        "My Emergency Plan â€” Spanish",
+        "Safe Drug Use After a Natural Disaster â€” FDA",
+        "What Everyone Should Know to Stop Bleeding â€” ACS",
+        "The Road to Readiness: Preparing Your Family for Disasters â€” AAP",
         "Ready Wrigley: Coping After a Disaster",
-        "Ready Wrigley: Coping After a Disaster — Spanish",
+        "Ready Wrigley: Coping After a Disaster â€” Spanish",
         "CDC Backpack Emergency Contact Card"
       ],
       "tools": []
@@ -350,11 +350,11 @@
       "title": "Growing Food",
       "hook": "Plant, compost, save seed and recognize common garden problems.",
       "items": [
-        "Vegetable Planting Chart — UMass",
-        "Seed Saving — UMass",
-        "Gardening Reference Chapters — UNH Extension",
-        "How Compost Happens — UMaine",
-        "Vegetable Varieties for Maine Gardens — UMaine",
+        "Vegetable Planting Chart â€” UMass",
+        "Seed Saving â€” UMass",
+        "Gardening Reference Chapters â€” UNH Extension",
+        "How Compost Happens â€” UMaine",
+        "Vegetable Varieties for Maine Gardens â€” UMaine",
         "Northeast Vegetable and Strawberry Pest Identification Guide"
       ],
       "tools": []
@@ -364,13 +364,13 @@
       "title": "Pets & Livestock",
       "hook": "Include the animals in the household emergency plan.",
       "items": [
-        "Salvar a Toda la Familia — AVMA",
-        "My Pet’s Emergency Plan — NYC",
-        "Disaster and Emergency Planning for Small Farms and Ranches — Iowa State",
-        "Backyard Poultry Biosecurity — USU Extension",
-        "Essential Care Contingency Plan — Beef Producers",
-        "Essential Care Contingency Plan — Dairy Producers",
-        "Save the Whole Family — AVMA",
+        "Salvar a Toda la Familia â€” AVMA",
+        "My Petâ€™s Emergency Plan â€” NYC",
+        "Disaster and Emergency Planning for Small Farms and Ranches â€” Iowa State",
+        "Backyard Poultry Biosecurity â€” USU Extension",
+        "Essential Care Contingency Plan â€” Beef Producers",
+        "Essential Care Contingency Plan â€” Dairy Producers",
+        "Save the Whole Family â€” AVMA",
         "CDC Pet Emergency Kit Checklist"
       ],
       "tools": []
@@ -380,11 +380,11 @@
       "title": "Disaster Recovery & Cleanup",
       "hook": "Guidance for the difficult work after the immediate emergency has passed.",
       "items": [
-        "Flood Cleanup and the Air in Your Home — EPA",
+        "Flood Cleanup and the Air in Your Home â€” EPA",
         "Creating a Healthy Home: Field Guide for Cleanup of Flooded Homes",
-        "Keeping Workers Safe During Disaster Cleanup and Recovery — OSHA",
-        "Avoiding Post-Disaster Scams and Fraud — HUD",
-        "Post-Disaster Claims Guide — NAIC / Maine Insurance"
+        "Keeping Workers Safe During Disaster Cleanup and Recovery â€” OSHA",
+        "Avoiding Post-Disaster Scams and Fraud â€” HUD",
+        "Post-Disaster Claims Guide â€” NAIC / Maine Insurance"
       ],
       "tools": []
     },
@@ -393,24 +393,25 @@
       "title": "Disability Preparedness",
       "hook": "Planning that accounts for mobility, communication, medical devices and individual needs.",
       "items": [
-        "Disaster Preparedness for People With Disabilities — American Red Cross",
-        "Home Use Devices: Power Outages — FDA",
-        "Hot and Cold: The Effects of Temperature on MS — MS Society",
-        "Ready Now! Emergency Preparedness Tool Kit — OHSU"
+        "Disaster Preparedness for People With Disabilities â€” American Red Cross",
+        "Home Use Devices: Power Outages â€” FDA",
+        "Hot and Cold: The Effects of Temperature on MS â€” MS Society",
+        "Ready Now! Emergency Preparedness Tool Kit â€” OHSU"
       ],
       "tools": []
     },
     {
       "number": 24,
       "title": "DEJ Software",
-      "hook": "Communication tools and a public bootstrap kit, available locally.",
+      "hook": "Locally served applications, installers and setup instructions.",
       "items": [
-        "Communicate browser speech tool, hosted locally",
-        "Communicate Keyboard Android installer and setup guide, available offline",
-        "Data Ark bootstrap kit — public software and configuration for building another Ark"
+        "Communicate keyboard and communication aid, with locally served runtime assets, dictionaries and medication vocabulary",
+        "Communicate Keyboard Android development installer, version and setup guide, available locally",
+        "Data Ark bootstrap kit — preserved public software and configuration for building another Ark"
       ],
       "tools": [
-        "Speech uses the viewing device’s voice; an offline voice must be installed for offline speech."
+        "Communicate launches without Internet or prior browser caching while connected to the Ark. Speech needs a compatible installed offline voice; typing does not.",
+        "Ordinary LAN HTTP does not enable service-worker caching or browser installation. PING is optional, explicit-only and uses the public DEJ receiver when connected."
       ]
     }
   ],

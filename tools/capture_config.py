@@ -11,6 +11,8 @@ import os
 import subprocess
 import tarfile
 import tempfile
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 CONFIG_PATHS = [
     "/etc/bash.bashrc", "/etc/profile.d/dataark-welcome.sh", "/usr/local/bin/ark-help",
@@ -74,6 +76,11 @@ def main():
         except (OSError, subprocess.TimeoutExpired) as error:
             report["commands"][name] = {"error": str(error)}
     with tarfile.open(output / "configuration.tar.gz", "w:gz", dereference=False) as archive:
+        from app.services import personal_reference
+        if (personal_reference.STORE/'library.sqlite3').is_file():
+            with tempfile.TemporaryDirectory(dir=output) as folder:
+                snapshot=personal_reference.backup(Path(folder)/'personal-references.zip')
+                archive.add(snapshot,arcname='private/personal-references.zip')
         for name in CONFIG_PATHS:
             path = Path(name)
             if not path.exists() and not path.is_symlink():
@@ -87,7 +94,7 @@ def main():
     (output / "inventory.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"Private configuration snapshot: {output}")
     print("Contains configuration secrets; do not commit or upload the archive or inventory.")
-    print("Content libraries and externally referenced files are not backed up.")
+    print("Private Personal References are included when configured; public content libraries and other externally referenced files are not backed up.")
     for name, result in report["commands"].items():
         print(f"{name}: " + ("OK" if result.get("returncode") == 0 else "unavailable (see private inventory)"))
     print(f"Configuration capture errors: {len(report['errors'])}")

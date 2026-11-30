@@ -10,8 +10,12 @@ from tools.source_tls import extra_ca, context
 
 
 class VehicleCatalogueTests(unittest.TestCase):
+    def fixture(self):
+        source=json.loads((Path(__file__).resolve().parents[1]/'deploy/reference/vehicle-manuals.json').read_text(encoding='utf-8'))
+        source['documents']=[{'id':'example-guide','title':'Example guide','model':'Example Model','year':2022,'publisher':'Example Motors','document_kind':'Owner guide','rights_notice':'Fixture notice','url':'https://manufacturer.example/guide.pdf','validation_text':[]}]
+        return source
     def test_other_make_year_and_explicit_notices(self):
-        source = load(Path(__file__).resolve().parents[1] / 'deploy/reference/vehicle-manuals.json')
+        source = self.fixture()
         item = copy.deepcopy(source['documents'][0])
         item.update(id='example-2022', title='Example <guide>', model='Example Model',
                     year=2022, publisher='Example Motors', rights_notice='Explicit notice')
@@ -24,7 +28,7 @@ class VehicleCatalogueTests(unittest.TestCase):
         self.assertNotIn('Honda', page)
 
     def test_defaults_and_duplicate_ids(self):
-        source = json.loads((Path(__file__).resolve().parents[1] / 'deploy/reference/vehicle-manuals.json').read_text(encoding='utf-8'))
+        source = self.fixture()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'catalogue.json'
             path.write_text(json.dumps(source), encoding='utf-8')

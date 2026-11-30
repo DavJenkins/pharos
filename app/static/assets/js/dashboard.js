@@ -7,7 +7,7 @@
 const Dashboard = {
 
     refreshEnabled: true,
-    refreshIntervalSeconds: 5,
+    refreshIntervalSeconds: 60,
     refreshTimer: null,
     refreshing: false,
 
@@ -30,7 +30,7 @@ const Dashboard = {
 
         this.refreshTimer = setInterval(
             () => this.refresh(),
-            this.refreshIntervalSeconds * 1000
+            (window.ArkLibraryActivity?.active ? Math.min(3,this.refreshIntervalSeconds) : this.refreshIntervalSeconds) * 1000
         );
     },
 
@@ -257,3 +257,5 @@ window.addEventListener(
     "DOMContentLoaded",
     () => Dashboard.initialize()
 );
+
+window.addEventListener("dataark:library-activity-changed",()=>{if(Dashboard.refreshEnabled){Dashboard.stopTimer();Dashboard.startTimer();}});

@@ -6,13 +6,15 @@ from tools.publish_docs import markdown_to_html
 
 class ContentGuideTests(unittest.TestCase):
     def test_every_active_asset_once_in_matching_cards(self):
-        data = load_manifest('/opt/dataark/dataark.yaml')
+        data = load_manifest(Path(__file__).resolve().parents[1]/'dataark.yaml')
+        data['system']['hide_missing'] = False  # Document all registered sources without a mounted library.
+        data['system']['hide_missing'] = False  # Document all registered sources without a mounted library.
         text, identifiers, cards = generate(data, Path('/mnt/storage'))
         expected = {a['id'] for a in data['assets'] if not a.get('removed')}
         self.assertEqual(set(identifiers), expected)
         self.assertEqual(len(identifiers), len(expected))
-        self.assertEqual(len(cards), 24)
-        self.assertEqual(len([line for line in text.splitlines() if line.startswith('## ') and line[3:4].isdigit()]), 24)
+        self.assertEqual(len(cards), 25)
+        self.assertEqual(len([line for line in text.splitlines() if line.startswith('## ') and line[3:4].isdigit()]), 25)
         self.assertIn('Caribbean island groups and destinations', text)
         self.assertIn('not a complete collection of every state statute', text)
         self.assertIn('http://dataark:8080/content/wikipedia_', text)

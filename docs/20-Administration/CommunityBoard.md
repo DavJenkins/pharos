@@ -50,7 +50,21 @@ Tests exercise actual SQLite restore round trips, retained deletion codes and ba
 
 ## Source, configuration, and installation
 
-Human-readable policy: `/opt/dataark/config/community.json`. Change it locally, then restart dataark. `enabled: false` closes board API access while retaining messages. API routes remain registered but refuse normal reads/writes when disabled. Supported limits have upper safety bounds in the service code. The backup timer fails while disabled; existing snapshots remain. Categories should not be renamed/removed while old posts still use their IDs without a migration.
+Human-readable policy: `/opt/dataark/config/community.json`. `enabled: false` closes board API access while retaining messages. API routes remain registered but refuse normal reads/writes when disabled. Private snapshots and their retention continue when public board access is disabled. Categories should not be renamed/removed while old posts still use their IDs without a migration. Policy is read by operations; no service restart is required just to change these values.
+
+| Field | Meaning and supplied value |
+| --- | --- |
+| `schema` | Format version, currently integer `1`. |
+| `enabled` | Boolean permitting normal board reads and writes; supplied `true`. Closing access does not erase posts. |
+| `categories` | Persistent category-ID to display-label mapping; supplied announcements, requests, offers and general discussion. |
+| `max_messages` | Total messages including replies; supplied and hard ceiling 5,000. Reaching the limit rejects new posts instead of deleting old ones. |
+| `max_replies` | Replies per thread; supplied and hard ceiling 200. |
+| `body_characters` | Maximum message characters; supplied and hard ceiling 4,000. |
+| `posts_per_minute_per_device` | Posting attempts allowed per locally salted peer key in the preceding 60 seconds; supplied 6. This is a local board abuse limit, separate from PING. |
+| `posts_per_minute_total` | Posting attempts across all peers in that interval; supplied 100. |
+| `backup_copies` | Daily snapshots retained separately for board and personal references; supplied 7, bounded to 1–30 by the backup worker. |
+
+These supplied values are not implicit defaults for omitted required fields. Keep the complete policy. The source policy contains no message contents or author codes; those stay in the private SQLite database and private backups. Public source updates must preserve deliberate owner policy changes.
 
 Install with `sudo python3 /opt/dataark/deploy/install_community.py`, then restart `dataark` and deploy the web interface using `bash /opt/dataark/deploy/deploy-web.sh`. The stock-Pi coordinator includes this installer, but its full spare-Pi acceptance test remains outstanding. No extra Python packages, database server, root helper, or passwordless root permission is needed for normal board operation.
 
@@ -107,3 +121,7 @@ Fit-to-text banners balance each explicitly separated line independently on narr
 `[today]` gives the current weekday, matching `[tomorrow]` for the next day. Use `[today:MM/DD]` or `[today:YYYY-MM-DD]` for a date, or another supported format. It uses the viewing device’s local date.
 
 The message editor colors recognized variable references bright green and unknown references red with a wavy underline. Recognition uses the same rules as published variable expansion, including date/time formats. Markdown link labels and escaped brackets are not treated as variables. Coloring does not change the stored message, and unknown references remain literal in the published banner.
+
+### Validated policy contract
+
+`$schema: "schemas/community.schema.json"` references the bundled, offline-readable field schema. Runtime validation rejects unknown/missing fields, nonboolean enablement, invalid category IDs/labels and noninteger or out-of-range limits with an actionable field error. `max_messages: 0` rejects new messages and `max_replies: 0` rejects new replies. Backup retention must be 1–30 copies. Invalid policy does not rewrite the file or silently substitute defaults.

@@ -95,7 +95,7 @@ class HelperTests(unittest.TestCase):
 
     def test_ethernet_switch_only_changes_eth0(self):
         for enabled, command in [(False, 'disconnect'), (True, 'connect')]:
-            with self.subTest(enabled=enabled), patch.object(helper, 'ap_details', return_value='DataArk'), patch.object(helper, 'nm') as nm:
+            with self.subTest(enabled=enabled), patch.object(helper, 'ap_details', return_value='DataArk'), patch.object(helper,'wired_devices',return_value=['eth0']), patch.object(helper, 'nm') as nm:
                 self.assertTrue(helper.execute({'action':'ethernet','enabled':enabled})['ok'])
                 self.assertEqual(nm.call_args.args, ('device',command,'eth0'))
 

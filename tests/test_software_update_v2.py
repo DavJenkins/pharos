@@ -1,9 +1,21 @@
+import unittest
 import os
 from pathlib import Path
 from tools.software_update import allowed,digest
 from tests import test_software_transaction as base
 
 class ExtendedSoftwareTransactions(base.SoftwareTransactions):
+    def test_configuration_schema_and_profile_payloads_have_fixed_destinations(self):
+        for name in ['source/config/schemas/community.schema.json','source/config/schemas/platform.schema.json',
+                     'source/deploy/platforms/raspberry-pi-debian13-arm64.json','source/deploy/platforms/debian13-arm64-lan.json',
+                     'source/deploy/platforms/debian13-amd64-lan.json','source/config/README.md',
+                     'source/deploy/platforms/README.md','source/deploy/reference/README.md']:
+            with self.subTest(path=name):self.assertTrue(allowed(name))
+        for name in ['source/config/community.json','source/config/schemas/credentials.json',
+                     'source/deploy/platforms/unknown.json','source/config/schemas/../../secret.json',
+                     'source/config/schemas/install.py']:
+            with self.subTest(path=name):self.assertFalse(allowed(name))
+
     def helper_payload(self):
         target=self.root/'usr/local/libexec/dataark-library';target.parent.mkdir(parents=True);target.write_bytes(b'old helper');target.chmod(0o755)
         payload=self.payload/'helpers/dataark-library';payload.parent.mkdir();payload.write_bytes(b'new helper')
@@ -74,3 +86,11 @@ class ExtendedSoftwareTransactions(base.SoftwareTransactions):
         value=json.loads(manifest.read_text());value['schema']=1;value.pop('reviewed_local_files');manifest.write_text(json.dumps(value))
         subprocess.run(['/usr/bin/openssl','pkeyutl','-sign','-inkey',str(self.key),'-rawin','-in',str(manifest),'-out',str(folder/'manifest.sig')],check=True,capture_output=True)
         with self.assertRaisesRegex(ValueError,'requires schema 2|require schema 2'):self.updater.validate(folder)
+
+
+class OfferingPayloadScopeTests(unittest.TestCase):
+    def test_public_registry_helpers_and_notices_are_allowed(self):
+        for name in ['source/deploy/reference/communication.json','source/tools/dej_offerings.py','helpers/dataark-service-logs','source/app/static/assets/vendor/tailscale/icon.svg','web/assets/vendor/python/pydantic/LICENSE.MIT','web/assets/vendor/python/index.html']:
+            self.assertTrue(allowed(name),name)
+        for name in ['source/deploy/reference/private-credentials.json','source/.git/config','web/assets/vendor/python/run.sh']:
+            self.assertFalse(allowed(name),name)

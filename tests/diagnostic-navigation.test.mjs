@@ -14,6 +14,13 @@ test('the first annotated tab opens rather than an unrelated healthy tab',()=>{
 });
 const links=fs.readFileSync('app/static/assets/js/manifest-links.js','utf8');
 vm.runInContext(links.slice(links.indexOf('function arkCardIssues'),links.indexOf('(() => {',links.indexOf('function arkCardIssues'))),context);
+const compact=fs.readFileSync('app/static/assets/js/status-compact.js','utf8');
+vm.runInContext(compact.slice(0,compact.indexOf('function arkCompactHealth')),context);
+test('reader requirements remain visible independently of snoozed publisher warnings',()=>{
+ const issues=context.arkCardIssues([{id:'archive',dependency_warnings:['Reader unavailable'],update:{warning_snoozed:true}}],['archive']);
+ assert.equal(issues.dependencies.length,1);assert.equal(issues.failures.length,0);
+ assert.equal(context.arkAttentionHref('content.dependencies.archive'),'/library.html#library-installed');
+});
 vm.runInContext(fs.readFileSync('app/static/assets/js/content-progress.js','utf8'),context);
 test('only affected cards are flagged; shared source URLs count once',()=>{
  const items=[{id:'one',update:{pending_change:true,source_url:'shared'}},{id:'two',update:{pending_change:true,source_url:'shared'}},{id:'three',update:{result:'error',source_url:'failed'}},{id:'four',update:{result:'unchanged'}},{id:'five',update:{result:'browser_review_due'}}];

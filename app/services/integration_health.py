@@ -52,18 +52,28 @@ def collect(status=None):
         add('services.telemetry', 'warning', 'Failed-service telemetry unavailable')
     reference = {'available':False}
     try:
-        from app.services.reference_checks import settings,source_policy,warning_snoozed
+        from app.services.reference_checks import settings,source_policy,warning_snoozed,connection_deferred
         config=settings()
-        sources = {url:record for url,record in json.loads(REFERENCE.read_text())['sources'].items() if source_policy(config,url)=='active' and not warning_snoozed(config,url)}
+        state = json.loads(REFERENCE.read_text())
+        sources = {url:record for url,record in state['sources'].items() if source_policy(config,url)=='active' and not warning_snoozed(config,url)}
         entries = list(sources.values())
         reviews = browser_reviews.snapshot()
         manual_urls = {r['source_url'] for r in reviews['reviews']}
         blocked = sum(url in manual_urls and browser_reviews.known_block(v) for url,v in sources.items())
-        errors = sum(v.get('status') == 'error' for v in entries) - blocked
+        def needs_attention(url, record):
+            return (record.get('status') == 'error' and not connection_deferred(record)
+                    and record.get('consecutive_failures', 2) >= 2
+                    and not (url in manual_urls and browser_reviews.known_block(record)))
+        errors = sum(needs_attention(url, record) for url, record in sources.items())
+        deferred = any(connection_deferred(v) or connection_deferred(v.get('edition_discovery', {}))
+                       for v in entries)
+        paused = state.get('connection_paused', False)
+        notice = ('Publisher checks paused. Saved content is available. Checks will retry automatically.'
+                  if paused else 'Publisher checks are retrying. Saved content is available.' if deferred else None)
         changed = sum(bool(v.get('pending_change') or v.get('edition_discovery',{}).get('candidate')) for v in entries)
         reference = {'available':True, 'checked_sources':len(entries), 'errors':errors, 'changed':changed,
-                     'blocked_automated_checks':blocked, 'browser_review':reviews}
-        covered_review = review_problem and sources.get(update.get('source_url'),{}).get('status')=='error'
+                     'blocked_automated_checks':blocked, 'browser_review':reviews, 'connection_notice':notice}
+        covered_review = review_problem and needs_attention(update.get('source_url'), sources.get(update.get('source_url'), {}))
         if errors: add('content.source_checks', 'error' if covered_review else 'warning', f'{errors} publisher checks need attention; saved content is retained')
         if covered_review: review_problem=None
         if changed: add('content.source_changes', 'warning', f'{changed} publisher changes await review')

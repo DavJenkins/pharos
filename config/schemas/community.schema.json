@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Data Ark community policy",
+  "description": "Public board policy only. Private messages and codes remain in private SQLite storage. All listed operational fields are required; example values are not implicit fallback defaults. Closing public access does not stop private snapshots.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "schemas/community.schema.json",
+      "description": "Bundled offline schema reference."
+    },
+    "schema": {
+      "type": "integer",
+      "description": "Format version.",
+      "const": 1
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "Permit normal board reads/writes; false retains posts and private backups.",
+      "examples": [
+        true
+      ]
+    },
+    "categories": {
+      "type": "object",
+      "description": "Stable category ID to display label; changing IDs requires migrating existing posts.",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "\\S",
+        "not": {
+          "pattern": "[\\x00-\\x1f]"
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "\\S"
+      }
+    },
+    "max_messages": {
+      "type": "integer",
+      "description": "Total messages including replies. Zero rejects new messages; no automatic deletion.",
+      "minimum": 0,
+      "examples": [
+        5000
+      ],
+      "maximum": 5000
+    },
+    "max_replies": {
+      "type": "integer",
+      "description": "Replies per thread. Zero prevents new replies.",
+      "minimum": 0,
+      "examples": [
+        200
+      ],
+      "maximum": 200
+    },
+    "body_characters": {
+      "type": "integer",
+      "description": "Maximum Unicode characters in message bodies.",
+      "minimum": 1,
+      "examples": [
+        4000
+      ],
+      "maximum": 4000
+    },
+    "posts_per_minute_per_device": {
+      "type": "integer",
+      "description": "Posting attempts per local salted peer key over the preceding 60 seconds; independent of PING.",
+      "minimum": 1,
+      "examples": [
+        6
+      ]
+    },
+    "posts_per_minute_total": {
+      "type": "integer",
+      "description": "Posting attempts across all peers over the preceding 60 seconds.",
+      "minimum": 1,
+      "examples": [
+        100
+      ]
+    },
+    "backup_copies": {
+      "type": "integer",
+      "description": "Number of daily snapshots retained separately for community and personal references.",
+      "minimum": 1,
+      "examples": [
+        7
+      ],
+      "maximum": 30
+    }
+  },
+  "required": [
+    "schema",
+    "enabled",
+    "categories",
+    "max_messages",
+    "max_replies",
+    "body_characters",
+    "posts_per_minute_per_device",
+    "posts_per_minute_total",
+    "backup_copies"
+  ]
+}

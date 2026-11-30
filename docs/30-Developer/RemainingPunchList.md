@@ -1,0 +1,41 @@
+# Remaining punch list
+
+Reconciled November 29, 2026 after the independent implementation/test pass. This is the current open list; historical failures and completed work remain in CodexPunchList.md and the dated acceptance reports.
+
+## Software and release work
+
+1. **Finish legacy configuration contracts.** Community, platform and private-reference contracts are implemented. Complete desktop and remaining provisioning/collection field schemas, defaults, extension rules and malformed-input coverage. See [configuration audit](ConfigurationAudit.md).
+2. **Complete whole-mirror conflict and interruption handling.** Source-editor protection and ordinary public mirroring pass. Preserve independently edited SSD configuration, provide its resolution workflow and establish recovery from an interrupted mirror generation. Per-file atomic writes are not a whole-mirror transaction.
+3. **Prepare the reviewed release checkpoint.** Reconcile the preserved uncommitted changes, commit only reviewed scope, build/sign the next software package, refresh its source/recovery kits and publish the matching handbook/site documentation. Current prototype deployment and test image are not a new public release.
+4. **Finish clean-installer and seed-only acceptance against that exact release.** Existing frozen clean-Pi and generic ARM64 replay results remain valid for their builds. Complete current full installer repetition/idempotence, minimal-media/seed-only recovery and any promised full offline dependency cache. Source-only recovery is not a complete offline installer.
+5. **Review OS maintenance policy.** Official package sources are repaired; 159 cached OS package updates were reported. No OS upgrades, unattended-upgrade policy or reboot was introduced. Choose a suitable verified backup/maintenance window before changing the host OS.
+
+## Hardware or client access needed
+
+6. **Physical recovery matrix.** Complete both blank replacement-media directions, wrong/delayed/enumeration/corruption cases, interruption at download/verification/publication and post-reboot checks on expendable media. The earlier verified copy/migration is not full selected-library reconstruction.
+7. **Genuinely unused client, no Ark upstream.** Confirm local application/content access, audible speech, device-specific installability and hotspot/portal reconnect behavior. Ordinary LAN HTTP cannot provide a service-worker secure context. Browser simulations and network-disabled container tests do not replace this.
+8. **Additional platform qualification.** Pi 5/other SBCs, native AMD64 full VM and further Linux distributions remain unqualified. The current generic ARM64 VM and AMD64 container results do not certify their physical hardware.
+9. **Native client software acceptance.** macOS needs an appropriate reviewed distributable and native testing. Finish OpenKeychain physical-device/full backup restoration and Kleopatra's interactive workflow where applicable. Windows protected Curve25519 backups now pass; ordinary unprotected exports still require the documented tested GnuPG backup path.
+10. **Remaining equipment identity and documentation.** Confirm the unresolved appliance/indoor-unit/generator/engine/snowblower labels, then acquire all applicable freely obtainable manuals, service/parts/wiring/specification material. A candidate guide is not proof of a model match. Continue supplementing confirmed products where further applicable material is available.
+
+## Completed in the independent pass
+
+- Compatibility Page corrected and all 15 checks mapped to evidence and remaining boundaries.
+- Community/platform schemas and actionable validation added; live owner policy values retained.
+- Exact schema/profile/README destinations added to signed update allowlists and verified; missing publication helper installed.
+- Current API verified in an isolated ARM64 VM before/after reboot; real update, rollback, abrupt worker-exit recovery and state preservation passed.
+- Local AMD64 image built (about 551 MiB), tested without networking and recreated with preserved private references, authorization and board state; media remained read-only and host actions were refused.
+- Protected Windows Curve25519 restore and GnuPG mode1003 workaround verified; guidance corrected without changing publisher binaries.
+- Usage encoding repaired and real network totals verified at phone/desktop widths without overflow or script errors.
+
+See [compatibility acceptance](CompatibilityAcceptance.md) for exact test boundaries. Additional GUI ergonomics and physical network-counter reboot observations are supplementary checks, not reasons to increase routine sampling or install extra monitoring services.
+
+## Caretaker reference workflow
+
+Equipment add/edit, per-equipment PDF upload and publisher-source forms are implemented and browser-tested at 390/1280 pixels. Private label-photo storage, local bounded OCR and explicit publisher-PDF text inspection are implemented. Selected manufacturer pages now yield bounded direct-PDF candidates for review. Remaining: broad manufacturer-catalog integration and physical novice-user acceptance. Label recognition requires caretaker confirmation; the explicit search and text match do not establish model applicability.
+
+The optional OCR package installation reported missing pre-existing dpkg file-list metadata for several unrelated packages. OCR installation completed without upgrades/removals; audit that package metadata during the planned OS-maintenance work rather than treating the warning as an OCR failure.
+
+## Portable-drive evacuation
+
+Qualify software-host/physical-drive → prepared Pi → original host, offline and without redownloading verified content. Include safe ejection, busy/interrupted writes, filesystem/architecture boundaries, configuration divergence and independent host credentials. Personal References currently reside on host-private storage; include an explicit protected backup/restore if those manuals must travel. See [portable content drive](../20-Administration/PortableContentDrive.md).

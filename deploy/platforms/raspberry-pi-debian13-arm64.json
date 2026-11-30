@@ -1,4 +1,5 @@
 {
+  "$schema": "../../config/schemas/platform.schema.json",
   "schema": 1,
   "id": "raspberry-pi-debian13-arm64",
   "label": "Raspberry Pi OS / Debian 13 ARM64",

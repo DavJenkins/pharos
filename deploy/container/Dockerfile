@@ -6,7 +6,7 @@ LABEL org.opencontainers.image.title="Pharos Data Ark" \
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 DATAARK_CONTAINER=1 \
     DATAARK_REVISION=$SOURCE_REVISION PATH="/opt/dataark/venv/bin:$PATH"
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      kiwix-tools tini procps iproute2 libmagic1 poppler-utils \
+      kiwix-tools tini procps iproute2 libmagic1 poppler-utils tesseract-ocr tesseract-ocr-eng gnupg gpgv openssl ca-certificates coreutils \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 admin && useradd --uid 1000 --gid 1000 --create-home admin
 WORKDIR /opt/dataark

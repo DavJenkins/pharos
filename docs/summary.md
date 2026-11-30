@@ -27,7 +27,7 @@
 
 - [First-owner setup security and offline alerts](20-Administration/SetupSecurity.md)
 
-- [The collection](10-User/CollectionCatalogue.md)
+- [Knowledge Repository](10-User/CollectionCatalogue.md)
 - [What the Ark can do](10-User/FeatureCatalogue.md)
 - [Engineering behind the Ark](30-Developer/Engineering.md)
 - [Bootstrap and release status](00-Introduction/BootstrapDownload.md)
@@ -41,6 +41,7 @@
 - [System-card library and recipient setup](20-Administration/SystemCardLibrary.md)
 - [Run a Data Ark in Docker](20-Administration/Container.md)
 - [Optional HTTPS acceptance](20-Administration/HTTPSAcceptance.md)
+- [Private remote access with Tailscale](20-Administration/RemoteAccess.md)
 
 - [Configuration reference](20-Administration/Configuration.md)
 - [Source availability checks](20-Administration/SourceChecks.md)
@@ -57,6 +58,7 @@
 - [Clean-OS software bootstrap test](20-Administration/CleanBootstrapTest.md)
 - [Uninterrupted frozen-kit replay](20-Administration/FrozenBootstrapReplay.md)
 - [Content download gaps and alternatives](20-Administration/ContentGaps.md)
+- [Personal Reference Library](20-Administration/PersonalReferences.md)
 - [Browser download capture](20-Administration/BrowserCapture.md)
 - [AP Welcome Portal](20-Administration/Portal.md)
 - [Library management and distribution](20-Administration/Library.md)
@@ -97,7 +99,7 @@
 
 ## Legal
 
-- [Licenses](40-Legal/Licenses.md)
+- [Credits and licenses](40-Legal/Licenses.md)
 
 - [Vehicle manuals](20-Administration/VehicleManuals.md)
 
@@ -138,6 +140,9 @@
 - [Local usage history](20-Administration/Usage.md)
 
 - [Communication and accessibility tools](20-Administration/CommunicationTools.md)
+- [Software & Utilities](20-Administration/SoftwareUtilities.md)
+- [OpenPGP software and offline use](20-Administration/OpenPGP.md)
+
 
 - [Wi-Fi adapter assignment and fallback](20-Administration/WifiAdapters.md)
 
@@ -152,3 +157,13 @@
 - [Desktop ARM64 test Ark](20-Administration/Emulator.md)
 
 - [Integration status](20-Administration/PlannedIntegrations.md)
+
+- [Implementation and acceptance ledger](30-Developer/CodexPunchList.md)
+
+- [Compatibility acceptance and evidence](30-Developer/CompatibilityAcceptance.md)
+
+- [Configuration contract audit](30-Developer/ConfigurationAudit.md)
+
+- [Remaining punch list](30-Developer/RemainingPunchList.md)
+
+- [Portable content drive: desktop to waiting Pi](20-Administration/PortableContentDrive.md)

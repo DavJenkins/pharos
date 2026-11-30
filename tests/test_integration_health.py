@@ -31,6 +31,18 @@ class IntegrationHealthTests(unittest.TestCase):
         assert {p['id'] for p in first['problems']}=={'https.certificate','service.x11vnc.service','content.source_checks','content.source_changes'}
         assert first['source_checks']['errors']==1
 
+    def test_connection_deferrals_are_a_notice_not_attention(self):
+        path = self.root / 'sources.json'
+        outage = {'status': 'error', 'detail': 'Temporary failure in name resolution', 'consecutive_failures': 8}
+        path.write_text(json.dumps({'connection_paused': True, 'sources': {
+            'outage': outage, 'first': {'status': 'error', 'consecutive_failures': 1},
+            'changes': {'pending_change': True}}}))
+        with patch.object(health, 'public_status', return_value={}), patch.object(health, 'failed_units', return_value=[]), patch.object(health, 'REFERENCE', path):
+            value = health.collect(base())
+        self.assertEqual(value['source_checks']['errors'], 0)
+        self.assertIn('Publisher checks paused', value['source_checks']['connection_notice'])
+        self.assertEqual([p['id'] for p in value['problems']], ['content.source_changes'])
+
     def test_optional_https_and_absent_checks_are_not_failures(self):
         tmp_path=self.root
         with patch.object(health,'get_status',return_value=base()), patch.object(health,'public_status',return_value={'phase':'not_configured'}), patch.object(health,'failed_units',return_value=[]), patch.object(health,'REFERENCE',tmp_path/'missing'):

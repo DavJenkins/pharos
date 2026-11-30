@@ -77,6 +77,9 @@ def inventory():
             installed.append(item)
         elif asset.get('update_source'):
             pending.append(item)
+    from app.services.content_dependencies import assess
+    dependency_warnings=assess(data,mount,installed_ids={item['id'] for item in installed})
+    for item in installed:item['dependency_warnings']=dependency_warnings.get(item['id'],[])
     from app.services.collection_variants import groups
     variants=groups(data)
     all_items={i['id']:i for i in installed+pending+removed}

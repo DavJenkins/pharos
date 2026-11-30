@@ -55,6 +55,12 @@
     "make",
     "tcpdump",
     "exfatprogs",
-    "avahi-daemon"
+    "avahi-daemon",
+    "gnupg",
+    "gpgv",
+    "openssl",
+    "coreutils",
+    "tesseract-ocr",
+    "tesseract-ocr-eng"
   ]
 }

@@ -32,7 +32,7 @@ class SoftwareTransactions(unittest.TestCase):
             p=self.source/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw)
         for name in ('var/lib/dataark/community.db','etc/dataark/network-admin.json','mnt/storage/library/book.zim'):
             p=self.root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'private state')
-        self.updater.trust.mkdir(parents=True);shutil.copyfile(self.pub,self.updater.trust/'release.pem')
+        self.updater.trust.mkdir(parents=True);shutil.copyfile(self.pub,self.updater.trust/'release.pem');(self.updater.trust/'release.pem').chmod(0o644)
         self.updater.enroll('a'*40,'test-lan')
         self.payload=self.root/'payload';p=self.payload/'source/app/main.py';p.parent.mkdir(parents=True);p.write_bytes(b'new source')
         self.package=self.root/'package.tar.gz';self.build()

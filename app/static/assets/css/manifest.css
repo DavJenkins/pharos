@@ -379,3 +379,18 @@ body{background-image:none}
 .manifest-card.has-diagnostics{position:relative}.manifest-card:not(.diagnostics-expanded) .manifest-card-diagnostics{position:absolute;right:.65rem;top:.65rem;margin:0;padding:0;border:0;background:none;box-shadow:none}.manifest-card:not(.diagnostics-expanded) .manifest-card-diagnostics>:not(.manifest-diagnostic-icon){display:none}.manifest-diagnostic-icon{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;border-radius:50%;background:#fff4d9;color:#925b05!important;border:1px solid #ad791f;font-weight:800;text-decoration:none!important}.manifest-card.diagnostics-expanded .manifest-diagnostic-icon{display:none}.manifest-card.has-diagnostics:not(.diagnostics-expanded){border-color:#b7b9b6}
 .manifest-card:not(.diagnostics-expanded) .manifest-card-diagnostics .manifest-diagnostic-icon{margin:0}.routine-browser-reviews{font-size:.85rem;color:#526675;margin-top:1rem;padding-top:.7rem;border-top:1px solid #b9c2c8}
 .manifest-card-diagnostics .manifest-diagnostic-icon{display:inline-flex}.manifest-card.has-diagnostics:not(.diagnostics-expanded){box-shadow:none}
+
+/* Connection icons share a row that fits entirely inside the compact panel. */
+.dashboard-top .status-bar{width:240px}
+.ark-connection-line{flex-wrap:wrap;gap:4px}
+#upstream-links{gap:4px}
+#upstream-links>*,#remote-access-indicator{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 32px;min-width:32px;min-height:32px;width:32px;height:32px;margin:0;padding:6px;border:0;border-radius:4px;background:transparent;color:inherit;vertical-align:middle}
+#upstream-links svg,#remote-access-indicator img{width:20px;height:20px;display:block;object-fit:contain}
+#remote-access-indicator:hover,#remote-access-indicator:focus-visible{background:#e5edf3;outline:2px solid #075d89;outline-offset:1px}
+#remote-access-indicator[data-state]:not([data-state=connected]){background:#fff0ca;box-shadow:inset 0 0 0 1px #a96600}
+.dashboard-top .status-bar.status-condensed{display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;min-height:0;padding:8px}
+.status-condensed>.ark-settings{order:0}
+.status-condensed>.status-controls{order:1;min-height:0;padding:0;display:block}
+.status-condensed .ark-settings>summary{position:static;margin:0 auto}
+.status-condensed .ark-connection-line{padding:0;gap:4px;flex-wrap:nowrap;justify-content:center}
+@media(max-width:900px){.dashboard-top:has(.status-condensed) .site-header{width:calc(100% - 136px);min-width:0}}

@@ -14,6 +14,10 @@ def verify(path,item):
 
 def install(root,cache=None):
  config=json.loads(CATALOGUE.read_text(encoding='utf-8'))
+ if config.get('schema')==2:
+  from tools.dej_offerings import install as install_offerings
+  install_offerings(config,root,cache)
+  return config
  for item in config['files']:
   target=inside(root,item['path'])
   cached=inside(cache,item['path']) if cache else None
@@ -39,22 +43,31 @@ def install(root,cache=None):
  atomic_write(root/'communication/index.html',page.encode())
  return config
 
-def register(config,manifest_path=ROOT/'dataark.yaml'):
+def register(config,manifest_path=ROOT/'dataark.yaml',already_locked=False,preserve_removed=False):
  import fcntl
  from tools.content_lock import acquire
- with Path('/var/lib/dataark/updates/worker.lock').open('a') as lock:
-  acquire(lock);data=load_manifest(manifest_path)
+ import contextlib
+ lock_context=contextlib.nullcontext(None) if already_locked else Path('/var/lib/dataark/updates/worker.lock').open('a')
+ with lock_context as lock:
+  if lock is not None:acquire(lock)
+  data=load_manifest(manifest_path)
   repo=config.get('repository') or {'id':'communication-accessibility','category':'content_sources','title':'Communication & Accessibility','description':'Communicate browser speech tool and an offline Android installer for Communicate Keyboard. Speech requires an offline voice on the device you use.','collapse_assets':True,'artwork':{'path':'app/static/assets/icons/DEJ-hanging-sign.webp','alt':'DEJ Software hanging sign'},'update_policy':'manual','refresh_interval':'never','links':[{'title':'Open Communicate','url':'/library-files/communication/communicate/index.html'},{'title':'Android keyboard installer & setup','url':'/library-files/communication/index.html'}]}
   data['repositories']=[r for r in data['repositories'] if r['id']!=repo['id']]+[repo]
-  ids=['communicate-web','communicate-keyboard-android']
-  sources=[next(f for f in config['files'] if f['path']=='communication/communicate/index.html'),next(f for f in config['files'] if f['path']=='communication/android/'+config['keyboard']['apk'])]
-  titles=['Communicate — offline browser communication tool','Communicate Keyboard — Android development build '+config['keyboard']['versionName']]
-  entries=config.get('assets')
-  if entries is None:
-   entries=[]
-   for identifier,item,title in zip(ids,sources,titles):
-    entries.append({'id':identifier,'repository_id':repo['id'],'category':'utilities_binaries','title':title,'relative_path':item['path'],'service_endpoint':'/library-files/'+item['path'],'download_url':item['url'],'expected_hash':item['sha256'],'update_policy':'manual','refresh_interval':'never','source_note':'Pinned public publisher files. Supporting web assets are restored by the communication recipe. Original DEJ Software notices retained.'})
+  if config.get('schema')==2:
+   from tools.dej_offerings import manifest_assets
+   entries=manifest_assets(config)
+  else:
+   entries=config.get('assets')
+   if entries is None:
+    ids=['communicate-web','communicate-keyboard-android']
+    sources=[next(f for f in config['files'] if f['path']=='communication/communicate/index.html'),next(f for f in config['files'] if f['path']=='communication/android/'+config['keyboard']['apk'])]
+    titles=['Communicate — offline browser communication tool','Communicate Keyboard — Android development build '+config['keyboard']['versionName']]
+    entries=[]
+    for identifier,item,title in zip(ids,sources,titles):
+     entries.append({'id':identifier,'repository_id':repo['id'],'category':'utilities_binaries','title':title,'relative_path':item['path'],'service_endpoint':'/library-files/'+item['path'],'download_url':item['url'],'expected_hash':item['sha256'],'update_policy':'manual','refresh_interval':'never','source_note':'Pinned public publisher files. Supporting web assets are restored by the communication recipe. Original DEJ Software notices retained.'})
   previous={a['id']:a for a in data['assets']}
+  if preserve_removed:entries=[entry for entry in entries if not previous.get(entry['id'],{}).get('removed')]
+  if any(previous.get(entry['id'],{}).get('repository_id',repo['id'])!=repo['id'] for entry in entries):raise ValueError('Offering identity collides with another collection')
   changed=[a for a in entries if a['id'] not in previous or previous[a['id']].get('removed') or any(previous[a['id']].get(k)!=v for k,v in a.items())]
   for asset in entries:
    if asset['repository_id']!=repo['id']:raise ValueError('Configured software asset belongs to another collection')

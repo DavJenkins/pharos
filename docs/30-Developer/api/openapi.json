@@ -1876,6 +1876,25 @@
         ]
       }
     },
+    "/library/activity": {
+      "get": {
+        "operationId": "activity_library_activity_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Activity",
+        "tags": [
+          "Library"
+        ]
+      }
+    },
     "/library/catalogue": {
       "get": {
         "operationId": "catalogue_library_catalogue_get",
@@ -2181,6 +2200,311 @@
         "summary": "Network Action",
         "tags": [
           "Network administration"
+        ]
+      }
+    },
+    "/personal-reference": {
+      "get": {
+        "operationId": "inventory_personal_reference_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Inventory",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/approve": {
+      "post": {
+        "operationId": "approve_personal_reference_approve_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Approve",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/backup": {
+      "post": {
+        "operationId": "backup_personal_reference_backup_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Backup",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/configuration": {
+      "get": {
+        "operationId": "configuration_personal_reference_configuration_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Configuration",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/documents/{document}": {
+      "get": {
+        "operationId": "document_personal_reference_documents__document__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document",
+            "required": true,
+            "schema": {
+              "title": "Document",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Document",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      },
+      "post": {
+        "operationId": "upload_personal_reference_documents__document__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document",
+            "required": true,
+            "schema": {
+              "title": "Document",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/equipment/{product}/label": {
+      "post": {
+        "operationId": "label_photo_personal_reference_equipment__product__label_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product",
+            "required": true,
+            "schema": {
+              "title": "Product",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Label Photo",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/inspect-manual": {
+      "post": {
+        "operationId": "inspect_manual_personal_reference_inspect_manual_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Inspect Manual",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/manual-candidates": {
+      "post": {
+        "operationId": "manual_candidates_personal_reference_manual_candidates_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Manual Candidates",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/preview": {
+      "post": {
+        "operationId": "preview_personal_reference_preview_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/restore": {
+      "post": {
+        "operationId": "restore_personal_reference_restore_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Restore",
+        "tags": [
+          "Personal Reference Library"
+        ]
+      }
+    },
+    "/personal-reference/update": {
+      "post": {
+        "operationId": "update_personal_reference_update_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Update",
+        "tags": [
+          "Personal Reference Library"
         ]
       }
     },
@@ -2514,6 +2838,76 @@
         ]
       }
     },
+    "/system/logs": {
+      "get": {
+        "operationId": "logs_system_logs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "service",
+            "required": false,
+            "schema": {
+              "default": "application",
+              "title": "Service",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "default": "1h",
+              "title": "Window",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Logs",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/system/logs/capability": {
+      "get": {
+        "operationId": "capability_system_logs_capability_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Capability",
+        "tags": [
+          "System"
+        ]
+      }
+    },
     "/system/power": {
       "get": {
         "operationId": "status_system_power_get",
@@ -2545,6 +2939,113 @@
           }
         },
         "summary": "Control",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/system/remote-access": {
+      "get": {
+        "description": "Requires caretaker Basic authorization. Returns connection state, address, device-key expiry and a vendor sign-in URL only when enrollment is pending.",
+        "operationId": "status_system_remote_access_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status",
+        "tags": [
+          "System"
+        ]
+      },
+      "post": {
+        "description": "Requires caretaker Basic authorization. Queues an explicitly confirmed connect, disconnect or enrollment-removal operation; does not route the home subnet or enable an exit node.",
+        "operationId": "control_system_remote_access_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "confirmed": {
+                    "const": true,
+                    "type": "boolean"
+                  },
+                  "operation": {
+                    "enum": [
+                      "connect",
+                      "disconnect",
+                      "remove"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "confirmed"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Control",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/system/remote-access/capability": {
+      "get": {
+        "description": "Public availability only. No account or enrollment information is returned.",
+        "operationId": "capability_system_remote_access_capability_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Capability",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/system/remote-access/indicator": {
+      "get": {
+        "description": "Public compact indicator: enabled and connection state only. Enrollment URLs and addresses are omitted.",
+        "operationId": "indicator_system_remote_access_indicator_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Indicator",
         "tags": [
           "System"
         ]

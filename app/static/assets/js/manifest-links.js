@@ -59,10 +59,11 @@ setInterval(updateLocalTimes, 60000);
 })();
 
 function arkCardIssues(items,ids){
- const wanted=new Set(ids),groups={changes:new Map(),failures:new Map(),reviews:new Map()};
+ const wanted=new Set(ids),groups={changes:new Map(),failures:new Map(),reviews:new Map(),dependencies:new Map()};
  for(const item of items){
   if(!wanted.has(item.id))continue;
   const update=item.update||{},key=update.source_url||item.id;
+  if(item.dependency_warnings?.length)groups.dependencies.set(item.id,item.id);
   if(update.warning_snoozed)continue;
   if(update.pending_change)groups.changes.set(key,item.id);
   if(update.result==='error')groups.failures.set(key,item.id);
@@ -99,11 +100,11 @@ function arkCardIssues(items,ids){
    if(!notice){notice=document.createElement('aside');notice.className='manifest-card-diagnostics';card.querySelector('h3').after(notice);}
    notice.replaceChildren();const title=document.createElement('strong');title.textContent='! Needs attention';notice.append(title);
    const icon=document.createElement('a');icon.className='manifest-diagnostic-icon';icon.textContent='!';icon.title='Source needs attention';icon.setAttribute('aria-label','Source needs attention: '+count+' issue'+(count===1?'':'s'));
-   const first=issues.changes.length?'changes':issues.failures.length?'failures':'reviews';icon.href=first==='reviews'?'/capture.html':'/library.html?review='+first+'&assets='+encodeURIComponent(issues[first].join(','))+'#library-source-changes';notice.append(icon);
-   for(const [kind,label] of [['changes','publisher changes'],['failures','failed checks'],['reviews','browser reviews due']]){
+   const first=issues.changes.length?'changes':issues.failures.length?'failures':issues.dependencies.length?'dependencies':'reviews';icon.href=first==='dependencies'?'/library.html#library-installed':first==='reviews'?'/capture.html':'/library.html?review='+first+'&assets='+encodeURIComponent(issues[first].join(','))+'#library-source-changes';notice.append(icon);
+   for(const [kind,label] of [['changes','publisher changes'],['failures','failed checks'],['reviews','browser reviews due'],['dependencies','missing readers or requirements']]){
     if(!issues[kind].length)continue;
-    const link=document.createElement('a'),n=issues[kind].length;link.textContent=n+' '+(kind==='changes'?'publisher change'+(n===1?'':'s'):kind==='failures'?'failed check'+(n===1?'':'s'):'browser review'+(n===1?'':'s')+' due');
-    link.href=kind==='reviews'?'/capture.html':'/library.html?review='+kind+'&assets='+encodeURIComponent(issues[kind].join(','))+'#library-source-changes';
+    const link=document.createElement('a'),n=issues[kind].length;link.textContent=n+' '+(kind==='changes'?'publisher change'+(n===1?'':'s'):kind==='failures'?'failed check'+(n===1?'':'s'):kind==='dependencies'?'reader or dependency issue'+(n===1?'':'s'):'browser review'+(n===1?'':'s')+' due');
+    link.href=kind==='dependencies'?'/library.html#library-installed':kind==='reviews'?'/capture.html':'/library.html?review='+kind+'&assets='+encodeURIComponent(issues[kind].join(','))+'#library-source-changes';
     notice.append(link);
    }
   }

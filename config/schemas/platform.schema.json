@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Data Ark bootstrap platform",
+  "description": "Trusted public provisioning input, owned by deploy/bootstrap_platform.py. Select a complete reviewed profile; no arbitrary commands, private credentials or floating container tags. Runtime checks also enforce filename identity and compatible site settings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "label",
+    "adapter",
+    "baseline",
+    "network_mode",
+    "acceptance",
+    "pmtiles",
+    "kiwix_image"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../config/schemas/platform.schema.json",
+      "description": "Bundled schema in the complete source tree."
+    },
+    "schema": {
+      "type": "integer",
+      "description": "Format version.",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "description": "Stable identity equal to the JSON filename stem.",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "label": {
+      "type": "string",
+      "description": "Human-readable platform description.",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+    },
+    "adapter": {
+      "type": "string",
+      "description": "Fixed implementation selector; never an executable command.",
+      "const": "debian-systemd-networkmanager"
+    },
+    "baseline": {
+      "type": "object",
+      "description": "Reviewed OS, CPU and Raspberry Pi OS requirement.",
+      "additionalProperties": false,
+      "required": [
+        "os_id",
+        "version_id",
+        "architecture",
+        "require_raspberry_pi_os"
+      ],
+      "properties": {
+        "os_id": {
+          "type": "string",
+          "description": "OS-release ID.",
+          "const": "debian"
+        },
+        "version_id": {
+          "type": "string",
+          "description": "OS major version, represented as text.",
+          "const": "13"
+        },
+        "architecture": {
+          "type": "string",
+          "description": "Normalized CPU identity.",
+          "enum": [
+            "aarch64",
+            "x86_64"
+          ]
+        },
+        "require_raspberry_pi_os": {
+          "type": "boolean",
+          "description": "Require Raspberry Pi OS rather than generic Debian."
+        }
+      }
+    },
+    "network_mode": {
+      "type": "string",
+      "description": "Hotspot appliance or preserve an existing LAN installation.",
+      "enum": [
+        "hotspot",
+        "lan"
+      ]
+    },
+    "acceptance": {
+      "type": "string",
+      "description": "Recorded profile qualification label, not a runtime test result.",
+      "enum": [
+        "reference-profile",
+        "experimental-profile"
+      ]
+    },
+    "pmtiles": {
+      "type": "object",
+      "description": "Architecture-matched map extractor artifact; verify archive and extracted binary separately.",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "url",
+        "archive_sha256",
+        "binary_sha256"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "Reviewed numeric release.",
+          "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$"
+        },
+        "url": {
+          "type": "string",
+          "description": "Public HTTPS artifact URL without credentials, whitespace or fragments.",
+          "pattern": "^https://[^\\s#]+$"
+        },
+        "archive_sha256": {
+          "type": "string",
+          "description": "SHA-256 of complete archive bytes.",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "binary_sha256": {
+          "type": "string",
+          "description": "SHA-256 of extracted executable.",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "kiwix_image": {
+      "type": "string",
+      "description": "Architecture-specific image digest; reject floating tags.",
+      "pattern": "^ghcr\\.io/kiwix/kiwix-serve@sha256:[0-9a-f]{64}$"
+    }
+  }
+}

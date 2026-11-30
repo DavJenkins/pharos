@@ -225,7 +225,7 @@ function arkDefaultSystemTab(problems){
                 const systemPanel=document.createElement("div"),devicesPanel=document.createElement("div"),libraryPanel=document.createElement("div");
                 systemPanel.append(list);
                 const panels=[systemPanel,libraryPanel,devicesPanel],keys=["system","library","usage"],labels=["System","Library","Usage"],buttons=[];
-                const problems=DataArkStatus.data?.status?.health?.problems||[],tabIssues=arkSystemTabIssues(problems);
+                const dependencies=(libraryInfo?.installed||[]).filter(i=>i.dependency_warnings?.length).map(i=>({id:'content.dependencies.'+i.id,severity:'warning',message:i.title+': '+i.dependency_warnings.join(' ')}));const problems=[...(DataArkStatus.data?.status?.health?.problems||[]),...dependencies],tabIssues=arkSystemTabIssues(problems);
                 if(!systemTabChosen)systemTab=arkDefaultSystemTab(problems);
                 function selectTab(index,focus=false,chosen=false){
                     systemTab=keys[index];
@@ -244,8 +244,15 @@ function arkDefaultSystemTab(problems){
                 });
                 const systemActions=document.createElement("div"),libraryActions=document.createElement("div");
                 systemActions.className=libraryActions.className="status-dialog-actions tab-panel-actions";
-                systemActions.append(bannerButton,terminalLink,httpsLink,configurationLink,supportButton);libraryActions.append(link);
-                window.ArkPower?.addControls(systemActions);
+                const actionGroup=(label,nodes=[])=>{const group=document.createElement('fieldset'),legend=document.createElement('legend');group.className='system-action-group';legend.textContent=label;group.append(legend,...nodes);systemActions.append(group);return group;};
+                actionGroup('Maintenance',[bannerButton,configurationLink]);
+                const diagnostics=actionGroup('Diagnostics',[terminalLink,supportButton]);
+                const connectivity=actionGroup('Connectivity',[httpsLink]);
+                const power=actionGroup('Power');
+                libraryActions.append(link);
+                window.ArkPower?.addControls(power);
+                window.ArkRemoteAccess?.addControls(connectivity);
+                window.ArkServiceLogs?.addControls(diagnostics);
                 value.append(tabs,...panels);
 
                 const clientsList=document.createElement("dl");clientsList.className="status-details-list";

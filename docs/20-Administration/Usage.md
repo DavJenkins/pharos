@@ -25,3 +25,10 @@ A separate HyperLogLog sketch with 16,384 registers deduplicates client addresse
 ## Page views versus file downloads
 
 Page views (including landing-page refreshes) and file downloads have separate counters. Visitor estimates include qualifying page views, but page views never increment downloads. File requests such as PDFs, EPUBs and ZIPs count when successfully served, whether viewed or saved by the browser. Repeated requests are separate file deliveries, not unique documents or proof of a completed save. `download_counting_started_at` records when the split counters began; older request totals remain unchanged.
+
+
+## Network byte totals
+
+The existing minute usage collector keeps cumulative received/sent byte counts locally, without a separate daemon. Physical interfaces and the logical Tailscale interface are sampled from kernel counters. Two counter-only nftables forwarding rules count traffic from/to the configured hotspot interface; they do not alter forwarding decisions, NAT, routing or filtering. Counters start when enabled and are checkpointed with the usage state once a minute. A crash may lose the latest unsaved minute; interface resets and reboot are handled without subtracting accumulated totals. No packet content, address or connection history is retained.
+
+Usage shows physical interfaces, hotspot forwarding and Tailscale separately. These views overlap and must not be added: tunnel transport crosses physical interfaces. Physical totals include all applications and local traffic, not just library downloads or billable Internet use. Hotspot forwarding excludes content served by the Ark itself; Tailscale counts its logical tunnel. Collection does not recreate historical traffic. Missing interfaces or unavailable forwarding counters are omitted rather than reported as zero. Clearing the usage state clears the running totals.

@@ -86,12 +86,16 @@ def save(asset_id, value):
     os.chown(path, 0, pwd.getpwnam('admin').pw_gid)
 
 
+class PublisherBusy(ValueError):
+    pass
+
+
 @contextmanager
 def locked(blocking=False):
     STATE.mkdir(parents=True, exist_ok=True)
     with (STATE / 'worker.lock').open('a') as lock:
         try: fcntl.flock(lock, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
-        except BlockingIOError: raise ValueError('Another publisher review is running. Wait for it to finish.') from None
+        except BlockingIOError: raise PublisherBusy('Another library update is running. Its progress is shown above.') from None
         yield
 
 
@@ -109,12 +113,145 @@ def asset_record(asset_id):
     return manifest, asset, mount, path, source, record
 
 
+AUTOMATIC_SERVICE = 'dataark-publisher-auto.service'
+AUTOMATIC_SOURCES = {
+    'forms-f1040sb-2025': ('edition', 'f1040sb', r'\bSCHEDULE\s+B\b'),
+    'forms-f1040sse-2025': ('edition', 'f1040sse', r'\bSCHEDULE\s+SE\b'),
+    'callbook-callsigns-sqlite': ('callbook', None, None),
+}
+
+
+def automatic_candidate(asset_id, source, record, asset=None):
+    from urllib.parse import urlsplit
+    if asset and asset.get('category') == 'utilities_binaries': return False
+    if not source or urlsplit(source).scheme != 'https': return False
+    if not record.get('pending_change'): return False
+    candidate = (record.get('edition_discovery') or {}).get('candidate')
+    if candidate:
+        if candidate.get('kind') == 'map_extraction':
+            date = candidate.get('edition', '')
+            return (asset_id == 'osm-massachusetts' and bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', date))
+                    and candidate.get('archive_url') == 'https://build.protomaps.com/'+date.replace('-', '')+'.pmtiles')
+        rules = checks.read(ROOT/'deploy/reference/edition-discovery.json', {}).get('rules', {})
+        return asset_id in rules and bool(re.fullmatch(r'[a-f0-9]{64}', candidate.get('sha256', '')))
+    if asset_id == 'callbook-callsigns-sqlite':
+        return source == 'https://data.fcc.gov/download/pub/uls/complete/l_amat.zip' and record.get('status') == 'changed'
+    if asset_id == 'callbook-fcc-amateur-source-zip': return False  # Updated with its database.
+    return bool(asset and Path(asset.get('relative_path', '')).suffix.lower() in ('.pdf', '.html')
+                and record.get('status') == 'changed' and record.get('fingerprint'))
+
+
+def automatic_decision(value):
+    # Equal extracted text is insufficient: diagrams and layout may have changed.
+    files=value.get('files') or [{}]
+    return 'keep' if (value.get('kind')=='document' and not value.get('edition')
+                      and files[0].get('sha256')==value.get('installed_hash')
+                      and value.get('installed_hash')) else 'install'
+
+
+def scheduler_note(state,done=0,total=None):
+    folder=STATE/'scheduler';folder.mkdir(parents=True,exist_ok=True)
+    atomic_write(folder/'status.json',json.dumps({'state':state,'phase':'Checking publisher update eligibility','units_processed':done,'total_units':total,'unit':'items','observed_at':time.time()}).encode())
+
+
+@contextmanager
+def scheduler_scan():
+    scheduler_note('checking')
+    try:yield
+    finally:scheduler_note('idle')
+
+
+def automatic():
+    from app.services.publisher_review import status
+    from app.services.personal_reference import maintain as maintain_personal
+    try:maintain_personal()
+    except Exception as error:
+        # A private-reference fault must not strand unrelated public maintenance.
+        print('Private reference maintenance needs attention:',type(error).__name__,flush=True)
+    from tools.dej_offerings import maintain as maintain_offerings
+    try:
+        maintain_offerings()
+        if (ROOT/'deploy/reference/software-utilities.json').is_file():maintain_offerings(ROOT/'deploy/reference/software-utilities.json')
+    except (OSError,ValueError,RuntimeError) as error:
+        print('DEJ offering reconciliation failed; installed bundles retained:',str(error)[:300],flush=True)
+        raise
+    from tools.publisher_link_repair import process_pending
+    try:process_pending()
+    except (PublisherBusy,BlockingIOError):return
+    flush_source_profile()
+    config = checks.settings()
+    if not config.get('enabled'): return
+    try:
+        with locked(), scheduler_scan():
+            assets=load_manifest(ROOT/'dataark.yaml')['assets']
+            observed=checks.read(checks.STATE, {'sources':{}}).get('sources',{})
+            # Filter the in-memory snapshot before any per-item manifest validation.
+            # Most libraries have thousands of unchanged items and few candidates.
+            for index,entry in enumerate(assets):
+                if index%100==0:scheduler_note('checking',index,len(assets))
+                if entry.get('removed') or entry.get('update_policy')=='pin_version': continue
+                observed_source=checks.source(entry, config)
+                observed_record=observed.get(observed_source,{})
+                if checks.source_policy(config,observed_source)!='active' or not automatic_candidate(entry['id'],observed_source,observed_record,entry):continue
+                asset_id=entry['id']
+                try: _, asset, mount, path, source, record = asset_record(asset_id)
+                except ValueError: continue
+                if asset.get('removed') or asset.get('update_policy') == 'pin_version': continue
+                if checks.source_policy(config, source) != 'active' or not automatic_candidate(asset_id, source, record, asset): continue
+                old=status(asset_id)
+                if old.get('state') in ('queued','preparing','installing'): continue
+                if old.get('transaction'):
+                    recover(old)
+                    _, asset, mount, path, source, record = asset_record(asset_id)
+                current_revision=revision(record)
+                same_failure=old.get('automatic') and old.get('revision')==current_revision and old.get('state')=='failed'
+                if same_failure and time.time()-old.get('updated_at',0)<6*3600: continue
+                if old.get('state')=='ready' and old.get('revision')==current_revision and old.get('installed_version')==file_version(path):
+                    value=dict(old, automatic=True, state='installing', decision=automatic_decision(old), operation_started_at=time.time(), message='Installing a verified library update.')
+                    job=value['job']
+                else:
+                    job=uuid.uuid4().hex
+                    value={'state':'queued','job':job,'asset_id':asset_id,'title':asset['title'],
+                           'source_url':source,'revision':current_revision,'installed_version':file_version(path),
+                           'started_at':time.time(),'operation_started_at':time.time(),'automatic':True,
+                           'automatic_attempt':old.get('automatic_attempt',0)+1 if same_failure else 1,
+                           'candidate_edition':((record.get('edition_discovery') or {}).get('candidate') or {}).get('edition'),
+                           'message':'Updating library content; the installed copy remains available.'}
+                    if asset_id=='osm-massachusetts':
+                        fs=subprocess.check_output(['findmnt','-n','-o','FSTYPE','--target',str(mount)],text=True,timeout=10).strip()
+                        if fs=='exfat':
+                            if shutil.disk_usage(STATE).free < path.stat().st_size+4*1024**3: continue
+                            value['system_staging']=True
+                save(asset_id,value)
+                break
+            else: return
+    except PublisherBusy:
+        return  # Routine contention is not a failed service.
+    worker(asset_id,job)
+
+
+def retain_automatic_backup(value, mount):
+    if value['kind'] != 'callbook':
+        return
+    marker = STATE / 'automatic-callbook-backups'
+    previous = checks.read(marker, {}).get('jobs', [])
+    jobs = [value['job'], *(job for job in previous if job != value['job'])]
+    for job in jobs[2:]:
+        if not re.fullmatch(r'[a-f0-9]{32}', job):
+            continue
+        for parent in (mount / '.publisher-review-backups', STATE / 'configuration-backups'):
+            path = parent / job
+            if path.is_dir() and not path.is_symlink() and path.resolve().parent == parent.resolve():
+                shutil.rmtree(path)
+    atomic_write(marker, json.dumps({'jobs': jobs[:2]}).encode())
+
+
 def notify(value):
     from app.services.collection_changes import safe_record
     kind = {'queued': 'queued', 'preparing': 'downloading', 'ready': 'verifying',
             'installing': 'activating', 'installed': 'installed', 'kept': 'configuration_published', 'failed': 'failed'}[value['state']]
     safe_record(kind, collection_id=value['asset_id'], title=value['title'],
-                operation_id=value['job'], action='publisher_review', activity_key='publisher_review')
+                operation_id=value['job'], action='publisher_auto_update' if value.get('automatic') else 'publisher_review', activity_key='publisher_review')
 
 
 def submit(payload):
@@ -122,7 +259,7 @@ def submit(payload):
         raise ValueError('Invalid publisher review request')
     asset_id = payload['asset_id']
     if not isinstance(asset_id, str) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,160}', asset_id): raise ValueError('Invalid collection')
-    if payload['decision'] not in ('prepare', 'install', 'keep'): raise ValueError('Invalid review decision')
+    if payload['decision'] not in ('prepare', 'update', 'install', 'keep'): raise ValueError('Invalid review decision')
     from app.services.publisher_review import status
     with locked():
         old = status(asset_id)
@@ -130,12 +267,12 @@ def submit(payload):
             recover(old)
         if old.get('state') in ('queued', 'preparing', 'installing'):
             # A dead worker must not leave a permanent spinner.
-            unit = 'dataark-publisher-review-' + old['job']
+            unit = old.get('worker_unit') or (AUTOMATIC_SERVICE if old.get('automatic') else 'dataark-publisher-review-' + old['job'])
             active = subprocess.run(['systemctl', 'is-active', '--quiet', unit]).returncode == 0
             if active: raise ValueError('This review is already running')
             old.update(state='failed', message='Review was interrupted. Prepare it again.'); save(asset_id, old)
         manifest, asset, mount, path, source, record = asset_record(asset_id)
-        if payload['decision'] == 'prepare':
+        if payload['decision'] in ('prepare','update'):
             job = uuid.uuid4().hex
             value = {'state': 'queued', 'job': job, 'asset_id': asset_id, 'title': asset['title'],
                      'source_url': source, 'revision': revision(record), 'installed_version': file_version(path),
@@ -143,6 +280,10 @@ def submit(payload):
                      'message': 'Queued: preparing a verified comparison. Installed copy remains available.'}
             if old.get('installed_version') == value['installed_version'] and re.fullmatch(r'[a-f0-9]{64}',old.get('installed_hash','')):
                 value['installed_hash']=old['installed_hash']
+            if payload['decision']=='update':
+                if not automatic_candidate(asset_id, source, record, asset): raise ValueError('This source needs a supported verified update adapter or a new successful publisher check. Installed content is retained.')
+                value['automatic']=True
+                value['worker_unit']='dataark-publisher-review-'+job
             if asset_id == 'osm-massachusetts':
                 filesystem=subprocess.check_output(['findmnt','-n','-o','FSTYPE','--target',str(mount)],text=True,timeout=10).strip()
                 if filesystem == 'exfat':
@@ -227,6 +368,8 @@ def command(value, args):
 
 
 def prepare(value, asset, mount, installed, source, record, stage):
+    if asset.get('category') == 'utilities_binaries':
+        raise ValueError('Application bundles must be updated through their offering registry, not converted into reference snapshots')
     from tools.check_reference_sources import check
     candidate = (record.get('edition_discovery') or {}).get('candidate')
     result = check(source, [asset], {}, checks.settings(), mount)
@@ -258,7 +401,7 @@ def prepare(value, asset, mount, installed, source, record, stage):
             command(value, ['/usr/local/bin/pmtiles', 'extract', 'http://127.0.0.1:'+str(server.server_port)+'/source.pmtiles', str(target),
                 '--region=' + str(inside(ROOT, config['region'])), '--maxzoom=' + str(config['maxzoom']), '--download-threads=2'])
         finally:server.shutdown();server.server_close()
-        value['message'] = 'Verifying the regional map archive…'; save(asset['id'], value)
+        value['message'] = 'Verifying the regional map archiveâ€¦'; save(asset['id'], value)
         command(value, ['/usr/local/bin/pmtiles', 'verify', str(target)])
         header = json.loads(subprocess.check_output(['/usr/local/bin/pmtiles', 'show', str(target), '--header-json'], text=True))
         if header.get('maxzoom') != config['maxzoom']: raise ValueError('Map zoom verification failed')
@@ -296,6 +439,9 @@ def prepare(value, asset, mount, installed, source, record, stage):
             rules = checks.read(ROOT / 'deploy/reference/edition-discovery.json', {})['rules']
             rule = rules[asset['id']]; hosts = validate(rule)
             raw = fetch(candidate['url'], hosts, rule.get('max_bytes', 16 * 1024**2), build_opener(PublisherRedirect(hosts)).open)
+            if value.get('automatic'):
+                pattern=AUTOMATIC_SOURCES.get(asset['id'], (None,None,None))[2]
+                if pattern: rule = dict(rule, document_text_pattern=pattern)
             sha = pdf_edition(raw, rule, period_date(candidate['edition'], rule.get('period', 'year')))
             if sha != candidate['sha256']: raise ValueError('Publisher edition changed. Check sources and prepare again.')
             target.write_bytes(raw); value['edition'] = candidate
@@ -318,6 +464,10 @@ def prepare(value, asset, mount, installed, source, record, stage):
             if not raw.startswith(b'%PDF-'): raise ValueError('Publisher did not return a PDF')
             target.write_bytes(raw)
             subprocess.run(['pdfinfo', str(target)], check=True, stdout=subprocess.DEVNULL)
+            if asset['id'].startswith('curriculum-ck-'):
+                from tools.publisher_link_repair import recipe,validate_pdf
+                relocation_rule=recipe(asset,ROOT)
+                if relocation_rule:validate_pdf(raw,relocation_rule)
             rules=checks.read(ROOT/'deploy/reference/edition-discovery.json',{}).get('rules',{})
             if asset['id'] in rules:
                 from tools.edition_discovery import pdf_edition,period_date
@@ -334,6 +484,8 @@ def prepare(value, asset, mount, installed, source, record, stage):
     # Avoid acknowledging metadata for a newer rolling ZIP/map than the one prepared.
     if value['kind'] in ('map', 'callbook'):
         fresh = check(source, [asset], {}, checks.settings(), mount)
+        if value.get('automatic') and result.get('fingerprint') != record.get('fingerprint'):
+            raise ValueError('Publisher metadata changed before preparation; waiting for a new check')
         if fresh.get('fingerprint') != result.get('fingerprint'):
             raise ValueError('Publisher changed during preparation. Prepare again.')
 
@@ -387,7 +539,7 @@ def apply(value, manifest, asset, mount, installed, source, record, stage):
             stem = stem.replace(old_label, label) if old_label and old_label in stem else stem + '-' + label
             relative = str(Path(asset['relative_path']).with_name(stem + installed.suffix))
             if inside(mount, relative).exists(): raise ValueError('New edition destination already exists')
-            new.update(title=asset['title'].replace(old_label, label) if old_label else asset['title'] + ' — ' + label,
+            new.update(title=asset['title'].replace(old_label, label) if old_label else asset['title'] + ' â€” ' + label,
                        relative_path=relative, download_url=edition['url'], online_url=edition['url'], expected_hash=value['files'][0]['sha256'], service_endpoint='/library-files/' + relative)
             new['version_pin']=label; new.pop('source_check_url', None)
             manifest['assets'].append(new); value['files'][0]['relative_path'] = relative
@@ -409,6 +561,7 @@ def apply(value, manifest, asset, mount, installed, source, record, stage):
                 else:
                     records[records.index(previous)] = row
                     row.setdefault('previous_snapshots', []).append({k: previous.get(k) for k in ('url','sha256','bytes','checked_at','edition')})
+                    row['url']=source
                 row.update(filename=str(Path(value['files'][0]['relative_path']).relative_to(parent.relative_to(mount))),
                            sha256=value['files'][0]['sha256'], bytes=value['files'][0]['bytes'], status='installed',
                            checked_at=__import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat())
@@ -470,7 +623,7 @@ def apply(value, manifest, asset, mount, installed, source, record, stage):
     updated.update(baseline=value['checked'].get('fingerprint'), fingerprint=value['checked'].get('fingerprint'),
                    fingerprint_kind=value['checked'].get('fingerprint_kind'), pending_change=False, status='unchanged',
                    reviewed_at=time.time(), review_decision=value['decision'],
-                   detail='Prepared publisher candidate installed; previous copy retained.' if value['decision'] == 'install' else 'Caretaker reviewed this publisher version and kept the installed edition.')
+                   detail='Prepared publisher candidate installed; previous copy retained.' if value['decision'] == 'install' else ('Publisher checked; installed content is unchanged.' if value.get('automatic') else 'Caretaker reviewed this publisher version and kept the installed edition.'))
     state['sources'][source] = updated
     atomic_write(checks.STATE, json.dumps(state, indent=2).encode())
     value.pop('transaction', None)
@@ -493,32 +646,51 @@ def worker(asset_id, job):
             fcntl.flock(reference_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             fcntl.flock(content_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             manifest, asset, mount, path, source, record = asset_record(asset_id)
-            if revision(record) != value['revision'] or file_version(path) != value['installed_version']: raise ValueError('Source changed. Prepare a new comparison.')
+            if revision(record) != value['revision'] or file_version(path) != value['installed_version']: raise ValueError('Source changed before the update started. It will be checked again; installed content is retained.')
+            if value.get('automatic') and not automatic_candidate(asset_id, source, record, asset):
+                raise ValueError('Publisher candidate is no longer eligible for automatic installation')
             # Staging lives on the content volume, not the small system /tmp.
             stage = STATE / 'payloads' / job if value.get('system_staging') else mount / '.publisher-review' / job
             if value['state'] == 'queued':
                 stage.mkdir(parents=True, mode=0o700); stage.chmod(0o700)
-                value.update(state='preparing', message='Downloading and verifying a candidate. The installed copy remains available.')
+                value.update(state='preparing', message='Updating library content: downloading and verifying. The installed copy remains available.')
                 save(asset_id, value); notify(value)
                 if not value.get('installed_hash'): value['installed_hash'] = digest(path)
                 prepare(value, asset, mount, path, source, record, stage)
-                value.update(state='ready', message='Candidate verified. Review below and choose Install or Keep installed edition.')
+                if value.get('automatic'):
+                    value.update(state='installing', decision=automatic_decision(value), operation_started_at=time.time(),
+                                 message='Installing a verified publisher update.')
+                    save(asset_id, value); notify(value)
+                    if installed_digest(path, value, 'Checking installed file checksum') != value['installed_hash']:
+                        raise ValueError('Installed file changed during automatic preparation')
+                    apply(value, manifest, asset, mount, path, source, record, stage)
+                else:
+                    value.update(state='ready', message='Candidate verified. Review below and choose Install or Keep installed edition.')
             else:
                 if installed_digest(path,value,'Checking installed file checksum') != value['installed_hash']: raise ValueError('Installed file changed. Prepare again.')
                 apply(value, manifest, asset, mount, path, source, record, stage)
             save(asset_id, value); notify(value)
+            if value.get('automatic'):
+                try:
+                    retain_automatic_backup(value, mount)
+                    shutil.rmtree(stage)
+                except OSError as error:
+                    print(f'Automatic publisher cleanup deferred: {error}', flush=True)
+    except BlockingIOError:
+        if not value.get('automatic'):
+            raise
+        value.update(state='deferred', message='Another library task is running. This update will retry automatically.')
+        save(asset_id, value)
     except Exception as error:
         if value.get('transaction'):
             try: recover(value)
             except Exception as recovery_error:
                 error = RuntimeError(str(error) + '; recovery needs attention: ' + str(recovery_error))
         value.update(state='failed', message=str(error)[:600] + ' Installed copies are retained.'); save(asset_id, value); notify(value)
+        if value.get('automatic') and not value.get('transaction') and 'stage' in locals() and stage.is_dir():
+            shutil.rmtree(stage)
         raise
 
-
-if __name__ == '__main__':
-    if len(sys.argv) != 3 or not re.fullmatch(r'[a-zA-Z0-9_-]{1,160}', sys.argv[1]) or not re.fullmatch(r'[a-f0-9]{32}', sys.argv[2]): raise SystemExit('Invalid worker identity')
-    worker(*sys.argv[1:])
 
 
 def manage_source(payload):
@@ -533,36 +705,79 @@ def manage_source(payload):
     if not isinstance(url,str) or len(url)>1200:raise ValueError('Invalid publisher URL')
     from tools.edition_discovery import public_url
     public_url(url)
-    with locked():
-        with (checks.STATE.parent/'worker.lock').open('a') as lock, UPDATES_LOCK.open('a') as update_lock:
-            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            fcntl.flock(update_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            manifest=load_manifest(ROOT/'dataark.yaml')
-            asset=next((a for a in manifest['assets'] if a['id']==asset_id and not a.get('removed')),None)
-            if not asset or asset.get('update_source',{}).get('kind')=='kiwix_zim':raise ValueError('No supported publisher source for this collection')
-            old=checks.source(asset)
-            if not old:raise ValueError('No recorded publisher source')
-            # A shared publisher URL has one policy for all references that use it.
-            config=checks.settings()
-            if url!=old:
-                if not any(a['id']!=asset_id and checks.source(a)==old for a in manifest['assets']):
-                    config.setdefault('source_policies',{})[old]={'state':'retired','updated_at':time.time()}
-                config.setdefault('source_overrides',{})[asset_id]=url
-            config.setdefault('source_policies',{})[url]={'state':payload['state'],'updated_at':time.time(),'snoozed_until':time.time()+days*86400 if days else 0}
-            before=checks.CONFIG.read_bytes()
-            backup=STATE/'source-settings-backups';backup.mkdir(parents=True,exist_ok=True,mode=0o700)
-            atomic_write(backup/(uuid.uuid4().hex+'.json'),before)
-            atomic_write(checks.CONFIG,(json.dumps(config,indent=2)+'\n').encode())
-            try:
-                for action in ('export','mirror'):
-                    try:
-                        subprocess.run([str(ROOT/'venv/bin/python'),str(ROOT/'tools/content_profile.py'),action],cwd=ROOT,check=True,capture_output=True,text=True)
-                    except subprocess.CalledProcessError as error:
-                        lines=(error.stderr or error.stdout or '').strip().splitlines()
-                        detail=lines[-1] if lines else 'The profile exporter failed.'
-                        raise ValueError('Recovery configuration could not be saved. '+detail) from None
-            except Exception:
-                atomic_write(checks.CONFIG,before);raise
-            from app.services.collection_changes import safe_record
-            safe_record('configuration_published',action='publisher_source',collection_id=asset_id,title=asset['title']+' — '+('warnings snoozed for '+str(days)+' days' if days else 'publisher checks '+payload['state']))
-    return {'message':'Source settings saved. Installed content retained.','state':payload['state']}
+    with source_settings_lock():
+        manifest=load_manifest(ROOT/'dataark.yaml')
+        asset=next((a for a in manifest['assets'] if a['id']==asset_id and not a.get('removed')),None)
+        if not asset or asset.get('update_source',{}).get('kind')=='kiwix_zim':raise ValueError('No supported publisher source for this collection')
+        config=checks.settings()
+        old=checks.source(asset,config)
+        if not old:raise ValueError('No recorded publisher source')
+        from app.services.publisher_review import active_progress
+        active=active_progress() or {}
+        if active.get('job_state') in ('queued','preparing','installing') and (asset_id==active.get('asset_id') or active.get('source_url') in (old,url)):
+            raise ValueError('This publisher source is being updated. Other documents’ source settings remain available.')
+        if url!=old:
+            if not any(a['id']!=asset_id and checks.source(a,config)==old for a in manifest['assets']):
+                config.setdefault('source_policies',{})[old]={'state':'retired','updated_at':time.time()}
+            config.setdefault('source_overrides',{})[asset_id]=url
+        config.setdefault('source_policies',{})[url]={'state':payload['state'],'updated_at':time.time(),'snoozed_until':time.time()+days*86400 if days else 0}
+        before=checks.CONFIG.read_bytes()
+        backup=STATE/'source-settings-backups';backup.mkdir(parents=True,exist_ok=True,mode=0o700)
+        atomic_write(backup/(uuid.uuid4().hex+'.json'),before)
+        atomic_write(checks.CONFIG,(json.dumps(config,indent=2)+'\n').encode())
+        pending=False
+        try:
+            with UPDATES_LOCK.open('a') as update_lock:
+                try:fcntl.flock(update_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                except BlockingIOError:
+                    pending=True
+                    atomic_write(profile_sync_marker(),json.dumps({'pending':True,'requested_at':time.time()}).encode())
+                else:export_source_profile()
+        except Exception:
+            atomic_write(checks.CONFIG,before);raise
+        from app.services.collection_changes import safe_record
+        safe_record('configuration_published',action='publisher_source',collection_id=asset_id,title=asset['title']+' — '+('warnings snoozed for '+str(days)+' days' if days else 'publisher checks '+payload['state']))
+    return {'message':'Source settings applied. '+('The recovery copy will synchronize after the active library task finishes.' if pending else 'Recovery copy synchronized. Installed content retained.'),'state':payload['state'],'recovery_sync_pending':pending}
+
+
+@contextmanager
+def source_settings_lock():
+    STATE.mkdir(parents=True,exist_ok=True)
+    with (STATE/'source-settings.lock').open('a') as stream:
+        fcntl.flock(stream,fcntl.LOCK_EX)
+        yield
+
+
+def profile_sync_marker():
+    folder=STATE/'source-settings';folder.mkdir(exist_ok=True,mode=0o700)
+    return folder/'pending-profile.json'
+
+
+def export_source_profile():
+    for action in ('export','mirror'):
+        try:subprocess.run([str(ROOT/'venv/bin/python'),str(ROOT/'tools/content_profile.py'),action],cwd=ROOT,check=True,capture_output=True,text=True)
+        except subprocess.CalledProcessError as error:
+            lines=(error.stderr or error.stdout or '').strip().splitlines()
+            raise ValueError('Recovery configuration could not be saved. '+(lines[-1] if lines else 'The profile exporter failed.')) from None
+
+
+def flush_source_profile():
+    marker=STATE/'source-settings/pending-profile.json'
+    if not marker.exists():return
+    pending=checks.read(marker,{})
+    if pending.get('retry_at',0)>time.time():return
+    with source_settings_lock(),UPDATES_LOCK.open('a') as stream:
+        try:fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:return
+        try:export_source_profile()
+        except Exception as error:
+            atomic_write(marker,json.dumps(dict(pending,error=str(error)[:600],retry_at=time.time()+900)).encode())
+        else:marker.unlink(missing_ok=True)
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--automatic']:
+        automatic()
+        raise SystemExit(0)
+    if len(sys.argv) != 3 or not re.fullmatch(r'[a-zA-Z0-9_-]{1,160}', sys.argv[1]) or not re.fullmatch(r'[a-f0-9]{32}', sys.argv[2]): raise SystemExit('Invalid worker identity')
+    worker(*sys.argv[1:])

@@ -1,3 +1,4 @@
+from pathlib import Path
 import unittest
 from copy import deepcopy
 from app.services.personalization import validate
@@ -32,8 +33,8 @@ class PersonalizationTests(unittest.TestCase):
             bad['personalization']['destinations'][0]['viewer_url'] = value
             with self.assertRaises(ManifestError): self.check(bad)
     def test_live_profile_is_valid_and_portable(self):
-        data = load_manifest('/opt/dataark/dataark.yaml')
+        data = load_manifest(Path(__file__).resolve().parents[1]/'dataark.yaml')
         self.assertIn('personalization', PUBLIC_KEYS)
         public = {key: data[key] for key in PUBLIC_KEYS if key in data}
         self.assertEqual(public['personalization'], data['personalization'])
-        self.assertEqual(len(public['personalization']['vehicles']), 2)
+        self.assertEqual(public['personalization']['vehicles'], [], "Public defaults must not include owner vehicles")

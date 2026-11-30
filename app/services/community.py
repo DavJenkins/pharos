@@ -20,12 +20,40 @@ class BoardError(Exception):
         self.status, self.message = status, message
         super().__init__(message)
 
-def settings():
-    value = json.loads(CONFIG.read_text())
-    if value.get('schema') != 1 or not isinstance(value.get('categories'), dict):
-        raise BoardError(503, 'Board configuration needs attention from the caretaker.')
-    if not value.get('enabled'):
+def settings(require_enabled=True):
+    try:
+        value = json.loads(CONFIG.read_text())
+    except (OSError, ValueError):
+        raise BoardError(503, 'Community configuration could not be read. Check config/community.json.') from None
+    validate_settings(value)
+    if require_enabled and not value.get('enabled'):
         raise BoardError(503, 'The community board is temporarily closed.')
+    return value
+
+
+def validate_settings(value):
+    """Keep this contract aligned with config/schemas/community.schema.json."""
+    required={'schema','enabled','categories','max_messages','max_replies','body_characters',
+              'posts_per_minute_per_device','posts_per_minute_total','backup_copies'}
+    def invalid(field, rule):
+        raise BoardError(503, 'Community configuration: '+field+' '+rule+'. Check config/community.json.')
+    if not isinstance(value,dict):invalid('document','must be a JSON object')
+    unknown=set(value)-required-{'$schema'}
+    if unknown:invalid('fields','include unknown names: '+', '.join(sorted(unknown)))
+    if required-set(value):invalid('fields','are missing: '+', '.join(sorted(required-set(value))))
+    if type(value['schema']) is not int or value['schema']!=1:invalid('schema','must be integer 1')
+    if '$schema' in value and value['$schema']!='schemas/community.schema.json':invalid('$schema','must reference the bundled community schema')
+    if type(value['enabled']) is not bool:invalid('enabled','must be true or false')
+    categories=value['categories']
+    if not isinstance(categories,dict) or not categories:invalid('categories','must map category IDs to labels')
+    for key,label in categories.items():
+        if not isinstance(key,str) or not key.strip() or len(key)>80 or any(ord(c)<32 for c in key):invalid('categories','contains an invalid category ID')
+        if not isinstance(label,str) or not label.strip() or len(label)>120:invalid('categories','must have nonempty text labels of at most 120 characters')
+    for field,minimum,maximum in [('max_messages',0,5000),('max_replies',0,200),('body_characters',1,4000),
+                                    ('posts_per_minute_per_device',1,None),('posts_per_minute_total',1,None),('backup_copies',1,30)]:
+        number=value[field]
+        if type(number) is not int or number<minimum or (maximum is not None and number>maximum):
+            invalid(field,'must be an integer '+(str(minimum)+'–'+str(maximum) if maximum is not None else 'of at least '+str(minimum)))
     return value
 
 @contextmanager

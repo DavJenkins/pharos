@@ -274,3 +274,26 @@ class PublisherReviewTests(unittest.TestCase):
             payload['snooze_days']=0;review.manage_source(payload)
             self.assertEqual(json.loads(config.read_text())['source_policies'][self.source]['snoozed_until'],0)
         self.assertEqual(self.installed.read_bytes(),b'old 2025')
+
+
+    def test_relocated_document_records_new_url_and_preserves_old_provenance(self):
+        old_url=self.source
+        self.source='https://www.irs.gov/relocated-2025.pdf'
+        self.record={'fingerprint':'checked','baseline':'original','pending_change':True}
+        self.value.pop('edition');self.value['revision']=review.revision(self.record)
+        self.state.write_text(json.dumps({'sources':{self.source:self.record}}))
+        self.asset['download_url']=self.source
+        index=self.installed.parent/'sources.json'
+        index.write_text(json.dumps([{'id':'schedule','filename':self.installed.name,'url':old_url,'sha256':'old'}]))
+        self.apply()
+        records=json.loads(index.read_text())
+        self.assertEqual(records[0]['url'],self.source)
+        self.assertEqual(records[0]['previous_snapshots'][0]['url'],old_url)
+        self.assertEqual(records[0]['sha256'],self.value['files'][0]['sha256'])
+
+
+    def test_application_html_is_never_a_document_candidate(self):
+        asset=dict(self.asset,category='utilities_binaries',relative_path='communication/communicate/index.html')
+        self.assertFalse(review.automatic_candidate('communicate-web',self.source,{'pending_change':True,'status':'changed','fingerprint':'new'},asset))
+        with self.assertRaisesRegex(ValueError,'Application bundles'):
+            review.prepare(self.value,asset,self.mount,self.installed,self.source,self.record,self.stage)

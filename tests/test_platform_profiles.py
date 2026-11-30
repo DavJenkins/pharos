@@ -135,7 +135,7 @@ class PlatformTests(unittest.TestCase):
         self.assertEqual(p.architecture('armv7l'),'unsupported')
         commands=[];adapter=p.DebianAdapter(lambda args:commands.append(args))
         adapter.packages(['python3'])
-        self.assertEqual(commands,[['apt-get','update'],['apt-get','install','-y','--no-install-recommends','python3']])
+        self.assertEqual(commands,[['apt-get','update'],['apt-get','install','-y','--no-install-recommends','python3','gnupg','gpgv','openssl','ca-certificates','coreutils']])
 
 
 if __name__=='__main__':unittest.main()

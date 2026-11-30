@@ -80,6 +80,10 @@ def inspection(root=Path('/')):
             data=json.loads(path.read_text())
             if any(data.get(k) for k in ('token','url','domain','inbound_token_sha256')):
                 blockers.append('Configured integration/certificate must be removed before recipient preparation: '+name)
+    # A copied Tailscale state directory can retain the provisioner's node identity.
+    tailscale_state=root/'var/lib/tailscale'
+    if tailscale_state.exists() and any(tailscale_state.iterdir()):
+        blockers.append('Retire Tailscale access and remove owner state before handoff: /var/lib/tailscale')
     for relative in ('etc/dataark/household-secrets.json','etc/dataark/ha-outbound.json','root/.ssh/id_rsa','root/.ssh/id_ed25519','home/admin/.ssh/id_rsa','home/admin/.ssh/id_ed25519'):
         if (root/relative).exists():blockers.append('Review and remove owner-private file before handoff: /'+relative)
     def contains_secret(value):

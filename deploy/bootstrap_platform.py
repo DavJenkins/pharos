@@ -29,13 +29,38 @@ def profile(name=DEFAULT, directory=PROFILES):
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}',name):
         raise ValueError('Invalid platform profile name')
     value=json.loads((Path(directory)/(name+'.json')).read_text())
-    if value.get('schema')!=1 or value.get('id')!=name or value.get('adapter')!='debian-systemd-networkmanager':
+    fields={'schema','id','label','adapter','baseline','network_mode','acceptance','pmtiles','kiwix_image'}
+    if not isinstance(value,dict) or set(value)-fields-{'$schema'} or fields-set(value):
+        raise ValueError('Platform profile has missing or unknown fields; consult deploy/platforms/README.md')
+    if '$schema' in value and value['$schema']!='../../config/schemas/platform.schema.json':
+        raise ValueError('Platform $schema must reference the bundled schema')
+    if type(value.get('schema')) is not int or value.get('schema')!=1 or value.get('id')!=name or value.get('adapter')!='debian-systemd-networkmanager':
         raise ValueError('Unsupported platform profile or command adapter')
-    if value['baseline']['architecture'] not in {'aarch64','x86_64'} or value['baseline']['os_id']!='debian' or value['baseline']['version_id']!='13':
+    baseline=value['baseline']
+    if not isinstance(baseline,dict) or set(baseline)!={'os_id','version_id','architecture','require_raspberry_pi_os'} or type(baseline['require_raspberry_pi_os']) is not bool:
+        raise ValueError('Platform baseline requires the documented identity fields and a boolean Pi marker')
+    if not isinstance(baseline['architecture'],str) or baseline['architecture'] not in {'aarch64','x86_64'} or baseline['os_id']!='debian' or baseline['version_id']!='13':
         raise ValueError('Unreviewed operating-system baseline')
-    if value.get('network_mode') not in {'hotspot','lan'}:
+    if not isinstance(value['label'],str) or not value['label'].strip() or len(value['label'])>200:
+        raise ValueError('Platform label must contain 1–200 characters')
+    if not isinstance(value['acceptance'],str) or value['acceptance'] not in {'reference-profile','experimental-profile'}:
+        raise ValueError('Platform acceptance must state reference-profile or experimental-profile')
+    package=value['pmtiles']
+    if not isinstance(package,dict) or set(package)!={'version','url','archive_sha256','binary_sha256'}:
+        raise ValueError('PMTiles configuration requires version, URL and both hashes')
+    from urllib.parse import urlsplit
+    try:
+        if not isinstance(package['url'],str):raise ValueError()
+        address=urlsplit(package['url']);valid_url=address.scheme=='https' and bool(address.hostname) and not address.username and not address.password and not address.fragment and not any(c.isspace() for c in package['url'])
+    except (ValueError,TypeError):valid_url=False
+    if not valid_url:raise ValueError('PMTiles URL must be HTTPS without credentials, whitespace or fragments')
+    if not isinstance(package['version'],str) or not re.fullmatch(r'[0-9]+(?:\.[0-9]+){1,3}',package['version']):
+        raise ValueError('PMTiles version must be a numeric release version')
+    if any(not isinstance(package[k],str) or not re.fullmatch('[0-9a-f]{64}',package[k]) for k in ('archive_sha256','binary_sha256')):
+        raise ValueError('PMTiles archive_sha256 and binary_sha256 must be SHA-256 digests')
+    if not isinstance(value.get('network_mode'),str) or value.get('network_mode') not in {'hotspot','lan'}:
         raise ValueError('Unsupported network mode')
-    if not re.fullmatch(r'ghcr.io/kiwix/kiwix-serve@sha256:[0-9a-f]{64}',value.get('kiwix_image','')):
+    if not isinstance(value.get('kiwix_image'),str) or not re.fullmatch(r'ghcr.io/kiwix/kiwix-serve@sha256:[0-9a-f]{64}',value['kiwix_image']):
         raise ValueError('A pinned architecture-specific Kiwix image is required')
     return value
 
@@ -174,6 +199,7 @@ class DebianAdapter:
     """The reviewed command family; profile data cannot supply shell commands."""
     def __init__(self,runner):self.run=runner
     def packages(self,names):
+        names=list(dict.fromkeys([*names,'gnupg','gpgv','openssl','ca-certificates','coreutils']))
         self.run(['apt-get','update']);self.run(['apt-get','install','-y','--no-install-recommends',*names])
     def hostname(self,name):self.run(['hostnamectl','set-hostname',name])
     def country(self,country,raspberry=False,root=Path('/')):

@@ -24,7 +24,7 @@ def build(website=None):
  c=yaml.safe_load((ROOT/'config/documentation.yaml').read_text(encoding='utf-8-sig'))
  assert c['schema']==1 and c['update_policy']=='bundled-with-software'
  if c['supported_bootstrap_released']:raise ValueError('A supported bootstrap needs a reviewed release implementation, not only a flag.')
- pages=c['pages'];labels={'collection':'Collection','features':'Features','engineering':'Engineering','bootstrap':'Bootstrap','installation':'Installation','handbook':'Handbook'};sources={str((ROOT/p['source']).resolve()):p['id'] for p in pages}
+ pages=c['pages'];labels={'collection':'Knowledge Repository','features':'Features','engineering':'Engineering','bootstrap':'Bootstrap','installation':'Installation','handbook':'Handbook'};sources={str((ROOT/p['source']).resolve()):p['id'] for p in pages}
  fingerprints={}
  for p in pages:
   assert re.fullmatch('[a-z][a-z-]+',p['id'])

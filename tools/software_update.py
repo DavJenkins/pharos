@@ -47,12 +47,13 @@ def unique(pairs):
     return result
 
 # Fixed destinations; packages cannot introduce arbitrary privileged paths or hooks.
-ROOT_PAGES = frozenset(['activities.html', 'callsigns.html', 'capture.html', 'card.html', 'clone.html', 'coloring.html', 'community.html', 'container.html', 'content.html', 'external-library.html', 'learning.html', 'library.html', 'logs.html', 'make-ark.html', 'maps.html', 'pdf-forms.html', 'power.html', 'printables.html', 'radio-study.html', 'recipient.html', 'recovery.html', 'resources.html', 'setup.html', 'storage.html', 'usage.html'])
+ROOT_PAGES = frozenset(['activities.html', 'callsigns.html', 'capture.html', 'card.html', 'clone.html', 'coloring.html', 'community.html', 'container.html', 'content.html', 'external-library.html', 'learning.html', 'library.html', 'logs.html', 'make-ark.html', 'maps.html', 'pdf-forms.html', 'personal-reference.html', 'power.html', 'printables.html', 'radio-study.html', 'recipient.html', 'recovery.html', 'resources.html', 'software.html', 'setup.html', 'storage.html', 'usage.html'])
 HELPERS = frozenset({
  'dataark-library','dataark-wifi-roles','wifi_interfaces.py',
  'software_update.py','dataark-software-update','update_notifications.py','software_collection_events.py',
  'dataark-network','dataark-pass-through','dataark-recipient','dataark-support-diagnostics',
  'dataark-appliance-jobs','dataark-external-library','dataark-portal-monitor',
+ 'dataark-remote-access','dataark-service-logs',
 })
 UNITS = frozenset({
  'dataark-software-update.service','dataark-software-recover.service',
@@ -70,6 +71,17 @@ def allowed(name):
     if len(parts)==2 and parts[0]=='web':return parts[1] in ROOT_PAGES
     if len(parts)==4 and parts[:3]==('source','app','static'):return parts[3] in ROOT_PAGES
     if len(parts)<3:return False
+    # Signed, non-executable attribution and brand assets travel with their source.
+    vendor_parts=parts[4:] if parts[:4]==('source','app','static','assets') else parts[2:] if parts[:2]==('web','assets') else ()
+    if vendor_parts and vendor_parts[0]=='vendor' and len(vendor_parts)>2:
+        return (p.suffix.lower() in ('.svg','.json','.txt','.md') or re.fullmatch(r'(?:LICENSE|NOTICE|COPYING)(?:[.][A-Za-z0-9_-]+)?',p.name) is not None
+                or vendor_parts==('vendor','python','index.html'))
+    if parts in {('source','deploy','reference','communication.json'),('source','deploy','reference','software-utilities.json')}:return True
+    if parts in {('source','config','content-types.yaml'),('source','config','clone-policy.json'),('source','config','stock-pi.json'),('source','deploy','container','Dockerfile')}:return True
+    if parts in {('source','app','static','assets','schemas','personal-reference.schema.json'),('web','assets','schemas','personal-reference.schema.json')}:return True
+    if parts[:3]==('source','config','schemas') and len(parts)==4:return parts[3] in {'community.schema.json','platform.schema.json'}
+    if parts[:3]==('source','deploy','platforms') and len(parts)==4:return parts[3] in {'raspberry-pi-debian13-arm64.json','debian13-arm64-lan.json','debian13-amd64-lan.json','README.md'}
+    if parts in {('source','config','README.md'),('source','deploy','reference','README.md')}:return True
     if parts[0]=='source':
         return ((parts[1]=='app' and (p.suffix=='.py' or parts[2]=='templates' and p.suffix=='.html'
                   or len(parts)>4 and parts[2:4]==('static','config') and p.suffix=='.html'
@@ -83,12 +95,12 @@ def requires_v2(name):
     if not isinstance(name,str) or not name:return True
     parts=PurePosixPath(name).parts
     return (parts[0] in ('helpers','systemd') or parts[:2] in (('source','tools'),('source','deploy'))
-            or parts[:3]==('source','app','templates') or len(parts)==2 and parts[0]=='web'
+            or parts[:3]==('source','app','templates') or parts[:2]==('source','config') or len(parts)==2 and parts[0]=='web'
             or len(parts)==4 and parts[:3]==('source','app','static'))
 
 
 class Runtime:
-    def system(self,*args):return subprocess.run(['/usr/bin/systemctl',*args],check=True,capture_output=True,timeout=45)
+    def system(self,*args):return subprocess.run(['/usr/bin/systemctl',*args],check=True,capture_output=True,timeout=210 if args and args[0]=='stop' else 45)
     def preflight(self):
         for unit in ('dataark-update.service','dataark-configuration-publish.service','dataark-library-operation.service'):
             result=subprocess.run(['/usr/bin/systemctl','is-active',unit],capture_output=True,text=True,timeout=3)
@@ -100,6 +112,13 @@ class Runtime:
                     if db.execute("SELECT 1 FROM operations WHERE state IN ('queued','running') LIMIT 1").fetchone():raise ValueError('Wait for the active bug-out operation to finish')
             except sqlite3.Error:raise ValueError('Cannot verify bug-out activity') from None
     def publish(self):
+        # A fixed private state location, never a package-supplied migration path.
+        if Path('/opt/dataark/app/services/personal_reference.py').is_file():
+            import pwd
+            folder=Path('/var/lib/dataark/personal-reference');account=pwd.getpwnam('admin')
+            if folder.is_symlink() or folder.parent.is_symlink():raise ValueError('Private reference state cannot be a symlink')
+            folder.mkdir(exist_ok=True,mode=0o700);folder.chmod(0o700);os.chown(folder,account.pw_uid,account.pw_gid)
+            subprocess.run(['/usr/sbin/runuser','-u','admin','--','/opt/dataark/venv/bin/python','-c','from app.services.personal_reference import initialize; initialize()'],cwd='/opt/dataark',check=True,capture_output=True,timeout=30)
         try:subprocess.run(['/usr/sbin/runuser','-u','admin','--','/opt/dataark/venv/bin/python','/opt/dataark/tools/publish_software_frontend.py'],cwd='/opt/dataark',check=True,capture_output=True,timeout=180)
         except subprocess.CalledProcessError as error:
             detail=(error.stderr or b'').decode('utf-8',errors='replace').strip().splitlines()

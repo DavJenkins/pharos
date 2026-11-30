@@ -66,7 +66,7 @@ def snapshot(now=None):
 
 
 def known_block(record):
-    return record.get('status') == 'error' and 'HTTP 403' in record.get('detail', '')
+    return record.get('status') == 'error' and (record.get('failure_kind')=='browser_challenge' or 'HTTP 403' in record.get('detail', ''))
 
 
 @lru_cache(maxsize=2)
