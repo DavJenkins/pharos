@@ -79,7 +79,7 @@ def allowed(name):
     if parts in {('source','deploy','reference','communication.json'),('source','deploy','reference','software-utilities.json')}:return True
     if parts in {('source','config','content-types.yaml'),('source','config','clone-policy.json'),('source','config','stock-pi.json'),('source','deploy','container','Dockerfile')}:return True
     if parts in {('source','app','static','assets','schemas','personal-reference.schema.json'),('web','assets','schemas','personal-reference.schema.json')}:return True
-    if parts[:3]==('source','config','schemas') and len(parts)==4:return parts[3] in {'community.schema.json','platform.schema.json'}
+    if parts[:3]==('source','config','schemas') and len(parts)==4:return parts[3] in {'community.schema.json','platform.schema.json','reference-checks.schema.json'}
     if parts[:3]==('source','deploy','platforms') and len(parts)==4:return parts[3] in {'raspberry-pi-debian13-arm64.json','debian13-arm64-lan.json','debian13-amd64-lan.json','README.md'}
     if parts in {('source','config','README.md'),('source','deploy','reference','README.md')}:return True
     if parts[0]=='source':
@@ -102,7 +102,7 @@ def requires_v2(name):
 class Runtime:
     def system(self,*args):return subprocess.run(['/usr/bin/systemctl',*args],check=True,capture_output=True,timeout=210 if args and args[0]=='stop' else 45)
     def preflight(self):
-        for unit in ('dataark-update.service','dataark-configuration-publish.service','dataark-library-operation.service'):
+        for unit in ('dataark-update.service','dataark-configuration-publish.service','dataark-library-operation.service','dataark-publisher-auto.service','dataark-recovery.service','dataark-external-copy.service','dataark-external-switch.service','dataark-clone.service'):
             result=subprocess.run(['/usr/bin/systemctl','is-active',unit],capture_output=True,text=True,timeout=3)
             if result.stdout.strip() in ('active','activating','reloading'):raise ValueError('Wait for active maintenance to finish: '+unit)
         database=Path('/var/lib/dataark/bugout/state.sqlite')

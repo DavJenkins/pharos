@@ -42,3 +42,5 @@ body.library-page{max-width:none;margin:0;padding:clamp(.5rem,3vw,2rem);color:#2
 .publisher-review-progress{width:100%;height:.8rem;accent-color:#ad9149;margin:.2rem 0 .7rem}
 .publisher-review-row.has-card-progress{position:relative;padding-right:116px;min-height:110px}.publisher-review-row .manifest-card-progress{top:.75rem;right:.75rem}
 .publisher-review-dialog pre{color:#203e54}.publisher-review-dialog pre code{color:inherit;background:transparent}
+
+#maintenance-overview .maintenance-metrics{display:grid;grid-template-columns:minmax(9rem,1fr) minmax(0,2fr);gap:.4rem 1rem}#maintenance-overview dd{margin:0;overflow-wrap:anywhere}#maintenance-overview form{display:grid;gap:1rem;max-width:40rem;margin-top:1rem}#maintenance-overview label{display:grid;grid-template-columns:minmax(0,1fr) 6rem;gap:1rem;align-items:center}#maintenance-overview input{width:100%;box-sizing:border-box}#maintenance-overview button{justify-self:start}

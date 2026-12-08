@@ -106,3 +106,12 @@ Content-addressed dashboard artwork is reused when its bytes already match. Rege
 Signed software updates replace the declared application, tool, deployment and handbook source files under `/opt/dataark` as well as their published web files. The signed release revision is recorded in the installation receipt and build identity. Local edits still require explicit matching review hashes and are preserved or refused by that existing contract. Updating a library document does not change software source. The installer does not fetch a development branch or silently move Git HEAD; repository history and the installed signed-release receipt are distinct.
 
 The fixed helper allowlist includes optional remote-access and read-only service-log helpers. Signed packages can carry non-executable vendor attribution and branding assets alongside their source and web copies. Credentials, private configuration, `.git` metadata and arbitrary privileged files remain outside the software payload.
+
+
+## Restart policy
+
+Unattended host rebooting is disabled. Content maintenance never authorizes a software installation or OS upgrade. Signed application installation retains its separate caretaker authorization and restarts only the API where required. No OS installation policy or unattended reboot window has been enabled.
+
+Software installation and explicit caretaker Restart/Shut down controls defer when publisher maintenance, restoration, external-drive transfer, cloning, configuration publication or a backup operation is active. Failure to verify backup activity also defers the power action. Existing signed-update health checks, automatic rollback, durable transaction recovery before API startup and post-recovery health verification remain the update mechanism. Historical ARM64 service-boundary tests and current isolated signature/rollback/interruption tests cover their stated builds; no live destructive or forced-power-loss test is implied by those results.
+
+A future unattended application/OS update policy must specify approved release channel, maintenance window, reboot permission, health criteria and recovery/access requirements before activation. It must not bypass the critical-operation deferrals.

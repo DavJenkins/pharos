@@ -176,3 +176,11 @@ The subsequently accepted [family backup encryption/retrieval design](FamilyBack
 Owner clarified that appliance photos are not sensitive and that content on the Ark is public; anything confidential must be encrypted. Public reference GET routes no longer require caretaker credentials; changes still do. One-action registration of publisher manuals, supplied PDFs and label photos feeds the existing public library publisher, rejects stale data and preserves existing editions. Confidential backup declarations now require OpenPGP before copying. No password-only private folder migration was performed. Actual encryption of the legacy snapshot is waiting for a recipient public key. Focused backend/UI acceptance and remaining encryption work are recorded separately from the prior 928-test baseline.
 
 Acceptance of the public-or-encrypted implementation: 939 Python tests plus 343 subtests passed (one skipped); 37 JavaScript tests and phone/desktop reference UI flows passed. Final clone/shebang/recovery checks passed 28 tests/6 subtests. On the prototype, anonymous reference inventory/PDF reads and rejected anonymous writes were verified; a GE dishwasher manual was registered by the existing publisher, exact public-file hashes matched, and its desired recovery record was mirrored. The existing 372,879,360-byte manuals snapshot remained unchanged and recipient key count stayed zero. No password-only private migration, default key or signed software release was introduced.
+
+
+### Operational reliability — 2026-12-08
+
+- [x] Diagnose and complete the failed map retry: installed December 8 map, retained predecessor, real HTTP 206 PMTiles header, zero failed systemd units.
+- [x] Implement and isolate-test source failure continuation, persistent bounded retry cadence, worker restart detection, caretaker retention, journalled cleanup, storage/incident reporting and critical-operation restart guards. See [acceptance evidence](OperationalReliability.md).
+- [x] Make the activity notice collapsible without bypassing mutation locks.
+- [ ] Complete legacy retention classification, unified appliance-cycle reporting, policy approval for unattended software/OS/reboots, and physical cold-boot/soak acceptance. No encryption implementation was begun.

@@ -216,6 +216,10 @@ def run():
         raise ValueError('Staging directory cannot be a symlink')
     staging.mkdir(exist_ok=True)
     history = read_json(STATE / 'checked.json', {})
+    failures=read_json(STATE/'source-failures.json',{})
+    previous_cycle=read_json(STATE/'cycle.json',{})
+    cycle={'state':'running','started_at':time.time(),'attempted':0,'succeeded':0,'last_success_at':previous_cycle.get('last_success_at')}
+    atomic_write(STATE/'cycle.json',json.dumps(cycle).encode())
     journal = staging / 'activation.json'
     if journal.exists():
         state = read_json(journal, {})
@@ -231,29 +235,52 @@ def run():
     for asset in data['assets']:
         if asset.get('removed') or asset['repository_id'] not in enabled or not eligible(asset, history.get(asset['id'], 0), time.time()):
             continue
-        checked_any = True
-        report('checking', asset['title'])
-        item = release_info(asset)
-        if item is not None and (asset['relative_path'] != item['filename'] or not (root / item['filename']).is_file()):
-            lockpath = staging / '.lock'
-            if lockpath.is_symlink():
-                raise ValueError('Download lock cannot be a symlink')
-            with lockpath.open('a') as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                download(item, staging, asset['title'])
-            plan = STATE / 'pending-plan.json'
-            atomic_write(plan, json.dumps({'archives':[item]}).encode())
-            if (ROOT / 'dataark.yaml').read_text(encoding='utf-8') != manifest_snapshot[0]:
-                raise RuntimeError('Manifest changed during the download; retrying with fresh configuration next run.')
-            child([sys.executable, str(ROOT / 'tools/activate_content_updates.py'), '--plan', str(plan)], 'activating', asset['title'])
-            emit('archive_activated',asset_id=asset['id'],title=asset['title'])
-            manifest_snapshot[0] = (ROOT / 'dataark.yaml').read_text(encoding='utf-8')
+        prior=failures.get(asset['id'],{})
+        if (prior.get('next_retry_at') or 0)>time.time():continue
+        checked_any=True
+        cycle['attempted']+=1
+        item=None
+        try:
+            report('checking', asset['title'])
+            item = release_info(asset)
+            if item and failures.get(asset['id'],{}).get('requires_caretaker') and failures[asset['id']].get('fingerprint')==item.get('sha256'):continue
+            if item is not None and (asset['relative_path'] != item['filename'] or not (root / item['filename']).is_file()):
+                lockpath = staging / '.lock'
+                if lockpath.is_symlink():
+                    raise ValueError('Download lock cannot be a symlink')
+                with lockpath.open('a') as lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    download(item, staging, asset['title'])
+                plan = STATE / 'pending-plan.json'
+                atomic_write(plan, json.dumps({'archives':[item]}).encode())
+                if (ROOT / 'dataark.yaml').read_text(encoding='utf-8') != manifest_snapshot[0]:
+                    raise RuntimeError('Manifest changed during the download; retrying with fresh configuration next run.')
+                child([sys.executable, str(ROOT / 'tools/activate_content_updates.py'), '--plan', str(plan)], 'activating', asset['title'])
+                emit('archive_activated',asset_id=asset['id'],title=asset['title'])
+                manifest_snapshot[0] = (ROOT / 'dataark.yaml').read_text(encoding='utf-8')
+        except Exception as error:
+            # An activation journal is a library-wide recovery boundary.
+            if journal.exists():raise
+            from tools.maintenance_policy import retry_outcome
+            attempt=prior.get('attempt',0)+1
+            failures[asset['id']]=dict(retry_outcome(error,attempt,time.time()),attempt=attempt,
+                fingerprint=item.get('sha256') if item else None,source_url=(asset.get('update_source') or {}).get('directory'),
+                message=str(error)[:300])
+            atomic_write(STATE/'source-failures.json',json.dumps(failures).encode())
+            emit('update_progress',phase='waiting',title=asset['title'],reason='Source update deferred; installed archive retained.')
+            continue
+        failures.pop(asset['id'],None)
+        atomic_write(STATE/'source-failures.json',json.dumps(failures).encode())
+        cycle['succeeded']+=1
         history[asset['id']] = time.time()
         atomic_write(STATE / 'checked.json', json.dumps(history).encode())
     if checked_any:
         child([sys.executable, str(ROOT / 'tools/check_upstream.py')], 'checking', 'Online source status')
         child(['bash', str(ROOT / 'deploy/deploy-web.sh')], 'publishing', 'Dashboard')
-    report('idle')
+    cycle.update(state='partial' if failures else 'successful',completed_at=time.time(),outstanding=len(failures))
+    if not failures:cycle['last_success_at']=cycle['completed_at']
+    atomic_write(STATE/'cycle.json',json.dumps(cycle).encode())
+    report('waiting' if failures else 'idle',detail=f'{len(failures)} archive source updates deferred; installed copies retained.' if failures else None)
 
 
 manifest_snapshot = [None]

@@ -21,8 +21,10 @@ def disposable(directory):
                for p in directory.iterdir())
 
 
-def prune_map_caches(mount, selected, *, apply=True):
+def prune_map_caches(mount, selected, *, apply=True, keep_editions=2):
     date.fromisoformat(selected)
+    if type(keep_editions) is not int or not 1<=keep_editions<=10:
+        raise ValueError('Map cache retention must be between 1 and 10 editions')
     parent = Path(mount) / '.publisher-review-cache'
     if parent.is_symlink():
         raise ValueError('Map cache directory cannot be a symlink')
@@ -30,10 +32,11 @@ def prune_map_caches(mount, selected, *, apply=True):
         return []
     candidates = sorted((p for p in parent.iterdir() if disposable(p)),
                         key=lambda p: p.name, reverse=True)
-    other = next((p.name for p in candidates if p.name != selected), None)
+    others=[p.name for p in candidates if p.name!=selected]
+    keep={selected,*others[:keep_editions-1]}
     removed = []
     for path in candidates:
-        if path.name in (selected, other):
+        if path.name in keep:
             continue
         removed.append(path.name)
         if apply:

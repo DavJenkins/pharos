@@ -74,6 +74,9 @@ if __name__=='__main__':
         elif isinstance(payload,dict) and payload.get('action') == 'publisher_review':
             from tools.publisher_review import submit
             result=submit(payload)
+        elif isinstance(payload,dict) and payload.get('action')=='retention_policy':
+            from tools.publisher_review import manage_retention
+            result=manage_retention(payload)
         elif isinstance(payload,dict) and payload.get('action')=='source_settings':
             from tools.publisher_review import manage_source
             result=manage_source(payload)

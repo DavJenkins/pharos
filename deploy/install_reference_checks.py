@@ -72,6 +72,7 @@ OnCalendar=*-*-* 04:00:00
 Persistent=true
 RandomizedDelaySec=10min
 Unit=dataark-publisher-auto.service
+OnUnitInactiveSec=1h
 
 [Install]
 WantedBy=timers.target

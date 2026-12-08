@@ -40,3 +40,9 @@ class PowerTests(unittest.TestCase):
    run.assert_not_called()
   with patch.object(helper.Path,'is_dir',return_value=True),patch.object(helper.Path,'exists',return_value=False),patch.object(helper.subprocess,'run',return_value=SimpleNamespace(returncode=1)):
    with self.assertRaises(helper.NetworkError):helper.execute({'action':'power','operation':'restart','confirmed':True})
+
+ def test_active_restoration_defers_reboot(self):
+  with patch.object(helper.Path,'is_dir',return_value=True),patch.object(helper.Path,'exists',return_value=False),patch.object(helper.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout='active')) as run:
+   with self.assertRaisesRegex(helper.NetworkError,'deferred'):
+    helper.execute({'action':'power','operation':'restart','confirmed':True})
+   self.assertFalse(any('systemd-run' in str(call.args) for call in run.call_args_list))

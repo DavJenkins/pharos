@@ -161,35 +161,63 @@ def scheduler_scan():
     finally:scheduler_note('idle')
 
 
-def automatic():
+def automatic_one(excluded=(), issues=None):
     from app.services.publisher_review import status
-    from app.services.personal_reference import maintain as maintain_personal
-    try:maintain_personal()
-    except Exception as error:
-        # A private-reference fault must not strand unrelated public maintenance.
-        print('Private reference maintenance needs attention:',type(error).__name__,flush=True)
-    from tools.dej_offerings import maintain as maintain_offerings
-    try:
-        maintain_offerings()
-        if (ROOT/'deploy/reference/software-utilities.json').is_file():maintain_offerings(ROOT/'deploy/reference/software-utilities.json')
-    except (OSError,ValueError,RuntimeError) as error:
-        print('DEJ offering reconciliation failed; installed bundles retained:',str(error)[:300],flush=True)
-        raise
-    from tools.publisher_link_repair import process_pending
-    try:process_pending()
-    except (PublisherBusy,BlockingIOError):return
-    flush_source_profile()
+    if not excluded:
+        from app.services.personal_reference import maintain as maintain_personal
+        try:maintain_personal()
+        except Exception as error:
+            # A private-reference fault must not strand unrelated public maintenance.
+            if issues is not None:issues.append('equipment-references')
+            print('Private reference maintenance needs attention:',type(error).__name__,flush=True)
+        from tools.dej_offerings import maintain as maintain_offerings
+        try:
+            maintain_offerings()
+            if (ROOT/'deploy/reference/software-utilities.json').is_file():maintain_offerings(ROOT/'deploy/reference/software-utilities.json')
+        except (OSError,ValueError,RuntimeError) as error:
+            if issues is not None:issues.append('local-software')
+            print('DEJ offering reconciliation failed; installed bundles retained:',str(error)[:300],flush=True)
+        from tools.publisher_link_repair import process_pending
+        try:process_pending()
+        except (PublisherBusy,BlockingIOError):return {'deferred':'busy'}
+        flush_source_profile()
     config = checks.settings()
-    if not config.get('enabled'): return
+    if not config.get('enabled'): return {'deferred':'disabled'}
     try:
         with locked(), scheduler_scan():
-            assets=load_manifest(ROOT/'dataark.yaml')['assets']
+            manifest=load_manifest(ROOT/'dataark.yaml')
+            assets=manifest['assets']
+            if not excluded and manifest.get('system',{}).get('base_mount'):
+                mounted=Path(manifest['system']['base_mount'])
+                if mounted.is_mount():
+                    with UPDATES_LOCK.open('a') as housekeeping_lock:
+                        try:fcntl.flock(housekeeping_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                        except BlockingIOError:pass
+                        else:
+                            from tools.edition_retention import cleanup_staging, resume_cleanup
+                            from tools.maintenance_policy import storage_snapshot
+                            reclaimed=cleanup_staging(mounted,STATE,config)
+                            resume_cleanup(mounted,STATE,config)
+                            try:storage_snapshot(STATE,mounted,force=bool(reclaimed))
+                            except (OSError,ValueError,subprocess.SubprocessError):
+                                if issues is not None:issues.append('storage-reporting')
+
             observed=checks.read(checks.STATE, {'sources':{}}).get('sources',{})
+            asset_ids={entry['id'] for entry in assets}
+            for saved in STATE.glob('*.json'):
+                if saved.stem not in asset_ids:continue
+                prior=checks.read(saved,{})
+                current=observed.get(prior.get('source_url'),{})
+                if (prior.get('automatic') and prior.get('state')=='failed' and not prior.get('transaction') and
+                    current.get('status')=='unchanged' and not current.get('pending_change') and
+                    not (current.get('edition_discovery') or {}).get('candidate')):
+                    prior.update(state='superseded',message='No publisher candidate remains pending; installed content retained.')
+                    save(prior['asset_id'],prior)
             # Filter the in-memory snapshot before any per-item manifest validation.
             # Most libraries have thousands of unchanged items and few candidates.
             for index,entry in enumerate(assets):
                 if index%100==0:scheduler_note('checking',index,len(assets))
-                if entry.get('removed') or entry.get('update_policy')=='pin_version': continue
+                if entry['id'] in excluded or entry.get('removed') or entry.get('update_policy')=='pin_version': continue
                 observed_source=checks.source(entry, config)
                 observed_record=observed.get(observed_source,{})
                 if checks.source_policy(config,observed_source)!='active' or not automatic_candidate(entry['id'],observed_source,observed_record,entry):continue
@@ -203,9 +231,15 @@ def automatic():
                 if old.get('transaction'):
                     recover(old)
                     _, asset, mount, path, source, record = asset_record(asset_id)
+                if old.get('automatic') and old.get('state')=='interrupted':
+                    from tools.maintenance_policy import retry_outcome
+                    old.update(retry_outcome(TimeoutError('Interrupted maintenance'),old.get('automatic_attempt',1),time.time()))
+                    old.update(state='failed',message='Interrupted maintenance will retry after backoff; installed content is retained.')
+                    save(asset_id,old)
                 current_revision=revision(record)
-                same_failure=old.get('automatic') and old.get('revision')==current_revision and old.get('state')=='failed'
-                if same_failure and time.time()-old.get('updated_at',0)<6*3600: continue
+                if old.get('revision')==revision(record) and (old.get('requires_caretaker') or (old.get('next_retry_at') or 0)>time.time()): continue
+                same_failure=old.get('automatic') and old.get('revision')==current_revision and old.get('state') in ('failed','interrupted','deferred')
+                if same_failure and 'next_retry_at' not in old and time.time()-old.get('updated_at',0)<6*3600: continue
                 if old.get('state')=='ready' and old.get('revision')==current_revision and old.get('installed_version')==file_version(path):
                     value=dict(old, automatic=True, state='installing', decision=automatic_decision(old), operation_started_at=time.time(), message='Installing a verified library update.')
                     job=value['job']
@@ -215,6 +249,8 @@ def automatic():
                            'source_url':source,'revision':current_revision,'installed_version':file_version(path),
                            'started_at':time.time(),'operation_started_at':time.time(),'automatic':True,
                            'automatic_attempt':old.get('automatic_attempt',0)+1 if same_failure else 1,
+                           'worker_pid':os.getpid(), 'worker_boot':Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                           'worker_birth':Path('/proc/self/stat').read_text().rpartition(')')[2].split()[19],
                            'candidate_edition':((record.get('edition_discovery') or {}).get('candidate') or {}).get('edition'),
                            'message':'Updating library content; the installed copy remains available.'}
                     if asset_id=='osm-massachusetts':
@@ -226,8 +262,34 @@ def automatic():
                 break
             else: return
     except PublisherBusy:
-        return  # Routine contention is not a failed service.
-    worker(asset_id,job)
+        return {'deferred':'busy'}  # Routine contention is not a failed service.
+    try:
+        worker(asset_id,job)
+    except Exception:
+        pass  # Worker persisted the failure; unrelated sources must continue.
+    return asset_id
+
+
+def automatic():
+    from tools.maintenance_policy import cycle_begin, cycle_finish
+    from app.services.publisher_review import status
+    cycle = cycle_begin(STATE)
+    attempted = []
+    cycle['auxiliary_failures']=[]
+    try:
+        for _ in range(32):
+            asset_id = automatic_one(attempted, cycle['auxiliary_failures'])
+            if isinstance(asset_id,dict):
+                cycle['deferral']=asset_id['deferred']
+                break
+            if asset_id is None: break
+            attempted.append(asset_id)
+            cycle['results'][asset_id] = status(asset_id).get('state', 'unknown')
+        cycle_finish(STATE, cycle, limited=len(attempted)==32)
+    except Exception as error:
+        cycle['error'] = type(error).__name__
+        cycle_finish(STATE, cycle, limited=True)
+        raise
 
 
 def retain_automatic_backup(value, mount):
@@ -375,8 +437,18 @@ def prepare(value, asset, mount, installed, source, record, stage):
     result = check(source, [asset], {}, checks.settings(), mount)
     # Keep the exact review baseline even when a date-family candidate is present.
     if value.get('automatic') and result.get('fingerprint') != record.get('fingerprint'):
+        state=checks.read(checks.STATE, {'sources':{}})
+        refreshed=dict(record, **result, attempted_at=time.time(), checked_at=time.time())
+        state['sources'][source]=refreshed
+        atomic_write(checks.STATE,json.dumps(state).encode())
         raise ValueError('Publisher metadata changed before preparation; waiting for a new check')
     value['checked'] = result
+    if not value.get('installed_hash'):
+        def hash_progress(done,total):
+            value['telemetry']={'phase':'Checking installed file checksum','bytes_processed':done,'total_bytes':total,'percent':round(done*100/total) if total else 100}
+            if done==total or time.time()-value.get('hash_reported_at',0)>=3:
+                value['hash_reported_at']=time.time();save(asset['id'],value)
+        value['installed_hash'] = digest(installed,hash_progress)
     value['files'] = []
     def add(path, relative):
         value['files'].append({'file': path.name, 'relative_path': relative, 'sha256': digest(path), 'bytes': path.stat().st_size})
@@ -384,8 +456,13 @@ def prepare(value, asset, mount, installed, source, record, stage):
         config = checks.read(ROOT / 'deploy/reference/osm-usa.json', {})
         if asset['id'] != 'osm-massachusetts' or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',candidate.get('edition','')) or candidate['archive_url']!='https://build.protomaps.com/'+candidate['edition'].replace('-','')+'.pmtiles':
             raise ValueError('Unsupported map build')
-        if shutil.disk_usage(mount).free < config['reserve_gib'] * 1024**3: raise ValueError('Insufficient map staging space')
-        if shutil.disk_usage(mount).free < installed.stat().st_size*3+1024**3: raise ValueError('Insufficient space for resumable source ranges, the candidate, and a retained previous map')
+        from tools.edition_retention import policy
+        reserve=max(config['reserve_gib'],policy(checks.settings())['reserve_gib'])*1024**3
+        value['temporary_storage']={'content_required_bytes':installed.stat().st_size*3+reserve,'staging_required_bytes':int(installed.stat().st_size*1.25)+reserve}
+        save(asset['id'],value)
+        if shutil.disk_usage(stage.parent).free < value['temporary_storage']['staging_required_bytes']:raise ValueError('Insufficient temporary staging space; installed map retained')
+        if shutil.disk_usage(mount).free < reserve: raise ValueError('Insufficient map staging space')
+        if shutil.disk_usage(mount).free < installed.stat().st_size*3+reserve: raise ValueError('Insufficient space for resumable source ranges, the candidate, and a retained previous map')
         target = stage / 'usa.pmtiles'
         # Use the tested HTTP/1.1 retry/cache adapter instead of letting a single
         # long upstream range request strand the Go extractor. It is loopback only.
@@ -396,7 +473,8 @@ def prepare(value, asset, mount, installed, source, record, stage):
         ranges.CACHE=mount/'.publisher-review-cache'/candidate['edition']
         ranges.META=None
         from tools.map_cache_retention import prune_map_caches
-        prune_map_caches(mount, candidate['edition'])
+        from tools.edition_retention import policy
+        prune_map_caches(mount, candidate['edition'], keep_editions=policy(checks.settings())['map_cache_editions'])
         value['cache_directory']=str(ranges.CACHE)
         server=ThreadingHTTPServer(('127.0.0.1',0),ranges.Handler)
         server.daemon_threads=True
@@ -654,12 +732,13 @@ def worker(asset_id, job):
             if value.get('automatic') and not automatic_candidate(asset_id, source, record, asset):
                 raise ValueError('Publisher candidate is no longer eligible for automatic installation')
             # Staging lives on the content volume, not the small system /tmp.
+            from tools.edition_retention import cleanup_staging
+            cleanup_staging(mount, STATE, checks.settings())
             stage = STATE / 'payloads' / job if value.get('system_staging') else mount / '.publisher-review' / job
             if value['state'] == 'queued':
                 stage.mkdir(parents=True, mode=0o700); stage.chmod(0o700)
                 value.update(state='preparing', message='Updating library content: downloading and verifying. The installed copy remains available.')
                 save(asset_id, value); notify(value)
-                if not value.get('installed_hash'): value['installed_hash'] = digest(path)
                 prepare(value, asset, mount, path, source, record, stage)
                 if value.get('automatic'):
                     value.update(state='installing', decision=automatic_decision(value), operation_started_at=time.time(),
@@ -676,9 +755,11 @@ def worker(asset_id, job):
             save(asset_id, value); notify(value)
             if value.get('automatic'):
                 try:
-                    retain_automatic_backup(value, mount)
+                    from tools.edition_retention import retain_completed
+                    retain_completed(value, mount, STATE, checks.settings())
                     shutil.rmtree(stage)
-                except OSError as error:
+                except (OSError,ValueError) as error:
+                    value['cleanup_warning']=str(error)[:300];save(asset_id,value)
                     print(f'Automatic publisher cleanup deferred: {error}', flush=True)
     except BlockingIOError:
         if not value.get('automatic'):
@@ -690,6 +771,8 @@ def worker(asset_id, job):
             try: recover(value)
             except Exception as recovery_error:
                 error = RuntimeError(str(error) + '; recovery needs attention: ' + str(recovery_error))
+        from tools.maintenance_policy import retry_outcome
+        value.update(retry_outcome(error, value.get('automatic_attempt',1), time.time()))
         value.update(state='failed', message=str(error)[:600] + ' Installed copies are retained.'); save(asset_id, value); notify(value)
         if value.get('automatic') and not value.get('transaction') and 'stage' in locals() and stage.is_dir():
             shutil.rmtree(stage)
@@ -778,6 +861,19 @@ def flush_source_profile():
             atomic_write(marker,json.dumps(dict(pending,error=str(error)[:600],retry_at=time.time()+900)).encode())
         else:marker.unlink(missing_ok=True)
 
+
+
+def manage_retention(payload):
+    if not isinstance(payload,dict) or set(payload)!={'action','retention'} or payload['action']!='retention_policy':
+        raise ValueError('Invalid retention policy request')
+    from tools.edition_retention import policy
+    value=policy({'retention':payload['retention']})
+    with source_settings_lock():
+        config=checks.settings()
+        config['retention']=value
+        atomic_write(checks.CONFIG,json.dumps(config,indent=2).encode())
+        atomic_write(profile_sync_marker(),json.dumps({'retry_at':0}).encode())
+    return {'retention':value,'message':'Retention policy saved. Recovery settings will synchronize after active maintenance.'}
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--automatic']:

@@ -280,6 +280,17 @@ def discover_editions(manifest, root, state, config, retry_errors=False, failed_
     return False
 
 
+def retire_unreferenced(state, registered):
+    changed=0
+    for url,record in state.get('sources',{}).items():
+        if url in registered or record.get('status')=='superseded':continue
+        record['retired_observation']={key:record.get(key) for key in ('status','detail','pending_change','edition_discovery')}
+        record.update(status='superseded',pending_change=False,detail='This source URL is no longer registered; its previous observation is retained.')
+        record['edition_discovery']={}
+        changed+=1
+    return changed
+
+
 def run(retry_errors=False, failed_only=False):
     config = settings()
     if not config.get('enabled'): return
@@ -293,6 +304,8 @@ def run(retry_errors=False, failed_only=False):
         if url and not asset.get('removed') and asset['repository_id'] in enabled and inside(root, asset['relative_path']).is_file():
             groups.setdefault(url, []).append(asset)
     state = read(STATE, {'sources': {}})
+    if retire_unreferenced(state,set(groups)):
+        atomic_write(STATE,json.dumps(state).encode())
     if discover_editions(manifest,root,state,config,retry_errors,failed_only):
         return
     records = state.setdefault('sources', {})
@@ -335,6 +348,7 @@ def run(retry_errors=False, failed_only=False):
         else:
             result['consecutive_failures'] = 0
         attempts += 1
+        result['asset_ids']=[asset['id'] for asset in assets]
         result['attempted_at'] = attempted
         records[url] = result
         if save_progress(state, result):

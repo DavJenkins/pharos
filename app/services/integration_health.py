@@ -8,6 +8,7 @@ from pathlib import Path
 from app.services.https_setup import public_status
 from app.services.status_service import get_status
 from app.services import browser_reviews
+from app.services.maintenance import snapshot as maintenance_snapshot
 
 REFERENCE = Path('/var/lib/dataark/reference-checks/state.json')
 
@@ -94,5 +95,6 @@ def collect(status=None):
     return {'schema_version':1, 'state':'error' if any(p['severity']=='error' for p in problems) else 'warning' if problems else 'ok',
             'problem_count':len(problems), 'fingerprint':fingerprint, 'problems':problems,
             'certificate':certificate, 'source_checks':reference,
+            'maintenance':maintenance_snapshot(),
             'services':status['services'], 'update':update, 'software_update':software,
             'observed_at':datetime.now(timezone.utc).isoformat(timespec='seconds')}

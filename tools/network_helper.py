@@ -130,6 +130,18 @@ def execute(data):
     if action == 'power':
         if not Path('/run/systemd/system').is_dir() or Path('/.dockerenv').exists() or Path('/run/.containerenv').exists():
             raise NetworkError('Power controls are unavailable in this environment. Use the host controls.')
+        for unit in ('dataark-update.service','dataark-publisher-auto.service','dataark-configuration-publish.service','dataark-library-operation.service','dataark-recovery.service','dataark-external-copy.service','dataark-external-switch.service','dataark-clone.service','dataark-software-update.service'):
+            activity=subprocess.run(['/usr/bin/systemctl','is-active',unit],capture_output=True,text=True,timeout=3,check=False)
+            if getattr(activity,'stdout','').strip() in ('active','activating','reloading'):
+                raise NetworkError('Power action deferred until active maintenance finishes: '+unit)
+        import sqlite3
+        database=Path('/var/lib/dataark/bugout/state.sqlite')
+        if database.exists():
+            try:
+                with sqlite3.connect('file:'+str(database)+'?mode=ro',uri=True,timeout=2) as db:
+                    if db.execute("SELECT 1 FROM operations WHERE state IN ('queued','running') LIMIT 1").fetchone():
+                        raise NetworkError('Power action deferred until the active backup or restoration finishes.')
+            except sqlite3.Error:raise NetworkError('Cannot verify backup activity; power action deferred.') from None
         command={'restart':'reboot','shutdown':'poweroff'}[data['operation']]
         result=subprocess.run(['/usr/bin/systemd-run','--unit=dataark-caretaker-power','--on-active=5s','/usr/bin/systemctl',command],capture_output=True,text=True,timeout=10,check=False,env=ENV)
         if result.returncode:raise NetworkError('Could not schedule the power action. It may already be pending.')

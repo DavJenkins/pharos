@@ -56,3 +56,8 @@ Live prototype: daily source checks, automatic verified publisher updates and ar
 Next autonomy work: bound review payload/retained-edition storage while preserving rollback and historical-document access; recover stale observations without waiting for a daily cycle; isolate per-source failures so one source cannot abort a maintenance pass; choose and qualify signed application/OS maintenance and reboot policies. A signed public release and the physical recovery matrix remain open. Existing monitoring reports OS updates but does not install them.
 
 Prototype acceptance: cleanup removed four recognized obsolete cache editions, reclaimed 82.43 GiB and reduced SSD use from 86% to 78% (219 GiB free). Dashboard HTTP 200 and API/web services active afterward. Fixed deployed shell-help CRLF shebang separately, preserving its original in the deployment backup. Installed content, review payloads and retained editions were not deleted.
+
+
+## Reliability pass — December 8, 2026
+
+See [Operational reliability acceptance](OperationalReliability.md) for implemented, tested and live retry evidence. December 8 map retry installed successfully at 10:50:57 Eastern; its real range endpoint passed and no systemd units failed. The new scheduler/retention/reporting increment passed 956 tests and 346 subtests, plus 36 Node tests and browser checks. Deployment verification is recorded with the source checkpoint. Outstanding: classification of legacy retained/staged files, a unified all-component cycle timestamp, unattended software/OS/reboot policy approval, physical cold-boot/soak acceptance. Family encryption and session decryption remain open and excluded from this work.

@@ -33,6 +33,7 @@ Description=Check Data Ark content update queue
 [Timer]
 OnCalendar=*-*-* 05:00:00
 Persistent=true
+OnUnitInactiveSec=1h
 RandomizedDelaySec=10min
 AccuracySec=30s
 Unit=dataark-update.service

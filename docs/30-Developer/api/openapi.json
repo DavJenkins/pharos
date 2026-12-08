@@ -1952,6 +1952,25 @@
         ]
       }
     },
+    "/library/maintenance": {
+      "get": {
+        "operationId": "maintenance_status_library_maintenance_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Maintenance Status",
+        "tags": [
+          "Library"
+        ]
+      }
+    },
     "/library/prefer": {
       "post": {
         "operationId": "prefer_library_prefer_post",
@@ -2063,6 +2082,25 @@
           }
         },
         "summary": "Restore",
+        "tags": [
+          "Library"
+        ]
+      }
+    },
+    "/library/retention": {
+      "post": {
+        "operationId": "retention_settings_library_retention_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Retention Settings",
         "tags": [
           "Library"
         ]
@@ -3089,10 +3127,5 @@
         ]
       }
     }
-  },
-  "servers": [
-    {
-      "url": "/api"
-    }
-  ]
+  }
 }

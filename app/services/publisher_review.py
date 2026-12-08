@@ -36,6 +36,13 @@ def status(asset_id):
                     if observed.get('job')==job and 0<=__import__('time').time()-observed.get('observed_at',0)<15:
                         value['install_telemetry' if value.get('state')=='installing' else 'telemetry']=observed['telemetry']
             except (OSError,ValueError,KeyError,TypeError):pass
+        if value.get('automatic') and value.get('worker_pid') and value.get('state') in ('queued','preparing','installing'):
+            try:
+                same_boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip()==value.get('worker_boot')
+                birth=(Path('/proc')/str(int(value['worker_pid']))/'stat').read_text().rpartition(')')[2].split()[19]
+                alive=same_boot and birth==value.get('worker_birth')
+            except (OSError,ValueError,IndexError):alive=False
+            if not alive:value.update(state='interrupted',message='Maintenance worker was interrupted; automatic recovery is scheduled.')
         if value.get('state') in ('queued', 'preparing', 'installing') and __import__('time').time() - value.get('updated_at', 0) > 15:
             import subprocess
             unit = value.get('worker_unit') or ('dataark-publisher-auto.service' if value.get('automatic') else 'dataark-publisher-review-' + value['job'])

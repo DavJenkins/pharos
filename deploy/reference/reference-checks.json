@@ -9,6 +9,14 @@
     "Changes are reported for review; fixed editions, generated files and extracted packages are not silently overwritten.",
     "PDF and Word responses are validated. HTML is checked for meaningful text changes; archive packages use publisher metadata only.",
     "An initial HTML or archive check establishes a baseline, not proof that the saved snapshot is current.",
-    "Curriculum PDFs use bounded publisher metadata checks instead of re-downloading the teaching library each week. An initial metadata baseline is not a content-freshness guarantee."
-  ]
+    "Curriculum PDFs use bounded publisher metadata checks instead of re-downloading the teaching library each week. An initial metadata baseline is not a content-freshness guarantee.",
+    "Retention preserves installed and registered historical publications; counts apply only to completed rollback copies and disposable range caches. Staging age applies only to terminal jobs without recovery journals."
+  ],
+  "retention": {
+    "rollback_editions": 2,
+    "map_cache_editions": 2,
+    "staging_max_age_days": 7,
+    "reserve_gib": 20
+  },
+  "$schema": "../../config/schemas/reference-checks.schema.json"
 }

@@ -7,6 +7,27 @@ from app.services.library_events import emit
 
 router = APIRouter(prefix='/library', tags=['Library'])
 
+@router.get('/maintenance')
+def maintenance_status():
+    from app.services.maintenance import snapshot
+    return snapshot()
+
+@router.post('/retention')
+async def retention_settings(request: Request):
+    await check_password(request)
+    if request.headers.get('content-type','').split(';')[0]!='application/json':raise HTTPException(415,'JSON required')
+    raw=bytearray()
+    async for chunk in request.stream():
+        raw.extend(chunk)
+        if len(raw)>2048:raise HTTPException(413,'Request too large')
+    try:
+        payload=json.loads(raw)
+        from tools.edition_retention import policy
+        value=policy({'retention':payload})
+        from app.services.publisher_review import invoke
+        return await run_in_threadpool(invoke,{'action':'retention_policy','retention':value})
+    except (ValueError,OSError) as error:raise HTTPException(400,str(error)) from None
+
 @router.get('/activity')
 def activity():
     from app.services.library_activity import snapshot

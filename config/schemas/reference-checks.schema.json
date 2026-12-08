@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Data Ark reference maintenance policy",
+  "description": "Caretaker-controlled publisher checking and storage retention. Installed content and registered historical publications are never removed by rollback retention.",
+  "type": "object",
+  "properties": {
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rollback_editions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 2,
+          "description": "Completed rollback copies per collection; minimum one. Registered historical documents are separate."
+        },
+        "map_cache_editions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 2,
+          "description": "Selected map range cache plus recent resumable editions."
+        },
+        "staging_max_age_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365,
+          "default": 7,
+          "description": "Age before terminal, unreferenced job staging is eligible. Ready candidates and recovery journals are preserved."
+        },
+        "reserve_gib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024,
+          "default": 20,
+          "description": "Free-space reserve used by map extraction preflight, in GiB."
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}
