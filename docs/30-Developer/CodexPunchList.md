@@ -1,5 +1,15 @@
 # Codex punch list
 
+## 2026-12-08 — Home Assistant caretaker controls
+
+Implemented: existing private integration can be configured and disabled from the System Connectivity group, with an explicit read-only connection test. Disabling preserves credentials and delivery queues; no changes to ordinary Ark functions or public health data. Legacy configuration remains enabled by default. Saved credentials are never returned. Current HA package templates gate their actions on the switch; independently installed older HA packages require updating or disabling on HA. No live HA configuration is changed by saving Ark settings.
+
+Tested and deployed on 2026-12-08: 985 Python tests and 347 subtests pass (one existing skip); phone/desktop HA dialog tests pass, including explicit-only writes/tests, offline behavior and credential cleanup on lock. Live caretaker GET and read-only connection-test responses pass; the System Connectivity button and local guide are available. API health is `ok`, problem count is zero, and no services are failed. The private HA file is byte-for-byte unchanged by deployment. Rollback copies: `/home/admin/ark-ha-backup-bzat9qmb`. No Pi reboot or HA-server configuration change was performed.
+
+A broader Node run passes 64 of 70 tests. All six failures reproduce from the pre-change commit: five stale `library-auth.test.js` DOM/timer harness failures and one `ark-connectivity.test.js` missing mocked dataset. They are not reported as passing or attributed to this increment. Test evidence: `output/ark-ha-full-tests.log`, `output/ark-ha-node-tests.log`, `output/ark-ha-node-baseline.log`, `output/ha-settings-live.png` in the development workspace.
+
+Outstanding: current HA-side package templates must be installed/validated on HA before their persistent enable/disable preference gates notifications. Older independent HA polling remains unchanged; Ark-side delivery and HA-token commands already obey the switch. Browser installers and family-backup encryption are separate outstanding work.
+
 Consolidated implementation ledger, reconciled 2026-11-29. Source: the requirements in this chat and the existing repository. The original consolidated handoff was recovered on 2026-11-29 from the related “Chat Usage Status” chat. The earlier reconciliation missed its additional workstreams; sections 8–14 are preserved in [Software & Utilities requirements](SoftwareUtilitiesRequirements.md). Those requirements are not complete merely because the DEJ bundles are installed. A recorded requirement is not a completed implementation. Tests and runtime evidence are required for completion.
 
 Current open work is consolidated in [Remaining punch list](RemainingPunchList.md), with [compatibility evidence](CompatibilityAcceptance.md) and [configuration contract audit](ConfigurationAudit.md).

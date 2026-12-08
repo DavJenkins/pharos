@@ -252,6 +252,7 @@ function arkDefaultSystemTab(problems){
                 libraryActions.append(link);
                 window.ArkPower?.addControls(power);
                 window.ArkRemoteAccess?.addControls(connectivity);
+                window.ArkHomeAssistant?.addControls(connectivity);
                 window.ArkServiceLogs?.addControls(diagnostics);
                 value.append(tabs,...panels);
 

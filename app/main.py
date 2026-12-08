@@ -20,6 +20,8 @@ app = FastAPI(
 app.include_router(power_router)
 from app.routers.remote_access import router as remote_access_router
 app.include_router(remote_access_router)
+from app.routers.home_assistant import router as home_assistant_router
+app.include_router(home_assistant_router)
 
 from app.routers.documentation import router as documentation_router
 app.include_router(documentation_router)

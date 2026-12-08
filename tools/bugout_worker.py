@@ -28,7 +28,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 def deliver_event():
     cfg = b.integration()
-    if not cfg.get('url') or not cfg.get('token'):
+    if cfg.get('enabled', True) is not True or not cfg.get('url') or not cfg.get('token'):
         return
     target = cfg['url'].rstrip('/')
     parsed = urlsplit(target)

@@ -1,3 +1,4 @@
+# Requires the current bugout package and its persistent integration preference helper.
 # Install alongside the existing Data Ark package. Replace http://dataark with
 # the Ark address reachable from HA. No credential or inbound control is added.
 recorder:
@@ -46,6 +47,9 @@ automation:
       - trigger: homeassistant
         event: start
     actions:
+      - condition: state
+        entity_id: input_boolean.dataark_ha_enabled
+        state: "on"
       - wait_template: "{{ states('sensor.data_ark_collection_changes') not in ['unknown', 'unavailable'] }}"
         timeout: '00:02:00'
         continue_on_timeout: false

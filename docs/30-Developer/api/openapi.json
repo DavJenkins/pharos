@@ -2914,6 +2914,80 @@
         ]
       }
     },
+    "/system/home-assistant": {
+      "get": {
+        "operationId": "settings_system_home_assistant_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Settings",
+        "tags": [
+          "System"
+        ]
+      },
+      "post": {
+        "operationId": "configure_system_home_assistant_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Configure",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/system/home-assistant/status": {
+      "get": {
+        "operationId": "status_system_home_assistant_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/system/home-assistant/test": {
+      "post": {
+        "operationId": "test_system_home_assistant_test_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Test",
+        "tags": [
+          "System"
+        ]
+      }
+    },
     "/system/logs": {
       "get": {
         "operationId": "logs_system_logs_get",
@@ -3127,5 +3201,10 @@
         ]
       }
     }
-  }
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ]
 }

@@ -1,5 +1,11 @@
 # Remaining punch list
 
+## 2026-12-08 integration follow-up
+
+Home Assistant caretaker configuration, disable controls and explicit connection testing are implemented, tested and deployed on the prototype. Current private settings and credentials were preserved. To make existing HA-originated notifications follow the same switch, validate and install the updated Data Ark HA package set; existing unrelated HA configuration is unchanged. The main package persists the last known enable choice so an offline Ark does not suppress an enabled loss-of-contact alert.
+
+Six older JavaScript harness failures reproduce on the pre-change checkpoint and need a separate harness repair; the full current Python suite passes. Browser distribution remains a separate inventory/licensing decision, and family encryption/decryption remains outside the reliability pass.
+
 Reconciled November 29, 2026 after the independent implementation/test pass. This is the current open list; historical failures and completed work remain in CodexPunchList.md and the dated acceptance reports.
 
 ## Software and release work

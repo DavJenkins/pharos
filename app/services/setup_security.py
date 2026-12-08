@@ -51,7 +51,9 @@ class NoRedirect(HTTPRedirectHandler):
 def deliver(event_id=None):
  if not (STATE/'events.sqlite3').exists():return
  with database():pass  # Expire old messages even while HA is unconfigured/offline.
- cfg=integration();url=cfg.get('url','').rstrip('/');token=cfg.get('token');u=urlsplit(url)
+ cfg=integration()
+ if cfg.get('enabled',True) is not True:return
+ url=cfg.get('url','').rstrip('/');token=cfg.get('token');u=urlsplit(url)
  if u.scheme not in ('http','https') or not u.hostname or u.username or u.password or u.query or u.fragment or not token:return
  with database() as db:
   db.execute('BEGIN IMMEDIATE')

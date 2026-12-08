@@ -16,6 +16,11 @@ rest_command:
     payload: '{{ {"operation_id": operation_id, "continue_updates": continue_updates
       | default(false) | bool} | to_json }}'
     timeout: 15
+# This helper restores its last value across HA restarts. Do not set initial:
+# an unavailable Ark must not erase the last deliberate enable/disable choice.
+input_boolean:
+  dataark_ha_enabled:
+    name: Data Ark integration enabled
 input_text:
   dataark_last_bugout:
     name: Last Ark bugout operation
@@ -30,6 +35,9 @@ script:
         selector:
           text: null
     sequence:
+    - condition: state
+      entity_id: input_boolean.dataark_ha_enabled
+      state: "on"
     - variables:
         request_id: '{{ operation_id | default(now().strftime(''%Y%m%d%H%M%S%f'')
           ~ ''-'' ~ (range(100000, 999999) | random), true) }}'
@@ -53,6 +61,29 @@ script:
           message: Ark did not start a new operation. Review its readiness or active-operation
             status.
 automation:
+- id: dataark_sync_integration_switch
+  alias: Follow Data Ark integration preference
+  mode: restart
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.data_ark_ha_integration
+  - trigger: homeassistant
+    event: start
+  actions:
+  - condition: template
+    value_template: "{{ states('binary_sensor.data_ark_ha_integration') in ['on', 'off'] }}"
+  - if:
+    - condition: state
+      entity_id: binary_sensor.data_ark_ha_integration
+      state: "on"
+    then:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.dataark_ha_enabled
+    else:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.dataark_ha_enabled
 - id: dataark_bugout_from_ark
   alias: Receive Ark-originated bugout
   mode: queued
@@ -66,6 +97,9 @@ automation:
     entity_id: sensor.data_ark_bugout
     attribute: operation
   actions:
+  - condition: state
+    entity_id: input_boolean.dataark_ha_enabled
+    state: "on"
   - variables:
       ark_operation: '{{ trigger.event.data if trigger.platform == ''event'' else
         (state_attr(''sensor.data_ark_bugout'', ''operation'') or {}) }}'
@@ -97,6 +131,9 @@ automation:
   - trigger: homeassistant
     event: start
   actions:
+  - condition: state
+    entity_id: input_boolean.dataark_ha_enabled
+    state: "on"
   - wait_template: '{{ states(''sensor.data_ark_health'') not in [''unknown'', ''unavailable'']
       }}'
     timeout: 00:02:00
@@ -135,6 +172,9 @@ automation:
     to: unavailable
     for: 00:02:00
   actions:
+  - condition: state
+    entity_id: input_boolean.dataark_ha_enabled
+    state: "on"
   - action: persistent_notification.create
     data:
       notification_id: dataark_connection
@@ -156,6 +196,9 @@ automation:
     value_template: '{{ states(''sensor.data_ark_health'') not in [''unknown'', ''unavailable'']
       }}'
   actions:
+  - condition: state
+    entity_id: input_boolean.dataark_ha_enabled
+    state: "on"
   - action: persistent_notification.dismiss
     data:
       notification_id: dataark_connection
@@ -173,6 +216,9 @@ automation:
     value_template: '{{ states(''sensor.data_ark_bugout'') not in [''unknown'', ''unavailable'']
       }}'
   actions:
+  - condition: state
+    entity_id: input_boolean.dataark_ha_enabled
+    state: "on"
   - action: logbook.log
     data:
       name: Data Ark bugout
@@ -182,6 +228,13 @@ automation:
       state: '{{ states(''sensor.data_ark_bugout'') }}'
       operation: '{{ state_attr(''sensor.data_ark_bugout'', ''operation'') }}'
 rest:
+- resource: http://dataark/api/system/home-assistant/status
+  scan_interval: 30
+  timeout: 10
+  binary_sensor:
+  - name: Data Ark HA integration
+    unique_id: dataark_ha_integration
+    value_template: "{{ value_json.enabled }}"
 - resource: http://dataark/api/health
   scan_interval: 30
   timeout: 15

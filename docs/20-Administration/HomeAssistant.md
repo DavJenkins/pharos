@@ -2,6 +2,27 @@
 
 The Ark remains usable without Home Assistant or an internet connection. Home Assistant is an optional local supervisor: it can display health, record changes, notify people, and run caretaker-selected responses.
 
+## Caretaker settings
+
+Open **Settings → System → System → Connectivity → Home Assistant…** and unlock with the caretaker password. Opening the dialog makes no configuration changes.
+
+- **Enable Home Assistant integration** controls Ark-to-HA event delivery and HA integration-token commands. Turning it off preserves saved credentials and queued events. Local browsing, maintenance, backups and caretaker controls remain available.
+- **Home Assistant address** and **Long-lived access token** configure optional direct delivery. Use a base address such as `http://homeassistant.local:8123`; do not include `/api/`, a query or embedded credentials. Create the long-lived access token in the intended Home Assistant user's profile. Leaving the token blank keeps the saved token; disabling the integration does not erase it. Clearing the address stops direct delivery while retaining the credential.
+- **Test saved connection** performs an explicit read-only request to Home Assistant's `/api/` endpoint. It does not trigger an automation, send an event or prove that the HA packages are installed. Save edited settings before testing. An offline Home Assistant does not prevent saving settings or using the Ark.
+- **Create integration token** appears only when no inbound token exists. It creates the restricted token used by the HA packages and displays `Bearer …` once for the private HA `dataark_authorization` secret. Existing tokens are never displayed or replaced by this dialog. Advanced token rotation remains available through the Linux installer.
+
+Settings remain in `/etc/dataark/bugout-ha.json`, root-owned and readable by the existing administrator group (0640), outside public content and recovery-profile exports. Saved tokens and token hashes are never returned by the settings GET endpoint. A blank token field is intentional. Closing the dialog or locking caretaker access clears any unsaved token and any newly displayed integration token from the page.
+
+The private file's fields, defaults and restrictions are documented in `config/schemas/home-assistant.schema.json`. A container installation uses the same fixed private file and mode, owned by its existing unprivileged runtime account; it does not require sudo or host network configuration.
+
+Existing installations without an `enabled` field retain their previous enabled behavior. The only new persistent field is the boolean `enabled`. Setting it to `false` pauses delivery without changing existing retry deadlines or retention: setup-security events still expire after 30 days. Re-enabling resumes delivery under existing retry rules. A request already in flight may finish when the switch is turned off.
+
+### Home Assistant side of disabling
+
+The Ark cannot disable packages already installed on another computer. Public health and collection endpoints remain truthful and readable. Older HA packages can therefore continue polling and generating their own notifications even when Ark-side integration is disabled. Disable those specific Data Ark automations in Home Assistant, or install the current package set after HA configuration validation. This does not require changing unrelated HA automations.
+
+The current `home-assistant-bugout.example.yaml` adds `binary_sensor.data_ark_ha_integration`, polling only `/api/system/home-assistant/status` every 30 seconds. A small HA helper (`input_boolean.dataark_ha_enabled`) remembers the last valid switch value across HA restarts; unavailable polls do not erase it. The current Data Ark package actions and notifications require this helper to be `on`; the collections, browser-review and setup-security packages depend on that main package. Public polling continues while disabled. Allow one polling interval for the HA-side switch to update. On a fresh package installation actions wait for the first valid switch reading. On subsequent outages the previous preference is preserved, so enabled loss-of-contact alerts still work. Installing or reloading the HA package set is a separate operation; saving the Ark dialog does not install it.
+
 Install `deploy/home-assistant-bugout.example.yaml` as a Home Assistant package, customize every `http://dataark` URL to an address reachable from the HA host, and configure the integration token using the existing bugout installer. The source repository is `/opt/dataark` on the Ark and https://github.com/DavJenkins/pharos on GitHub. Integration credentials belong on each system's private storage, never in the downloadable seed or content profile. Reload/restart Home Assistant and verify the entities before relying on them.
 
 ## Health reporting

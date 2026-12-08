@@ -74,6 +74,9 @@ if __name__=='__main__':
         elif isinstance(payload,dict) and payload.get('action') == 'publisher_review':
             from tools.publisher_review import submit
             result=submit(payload)
+        elif isinstance(payload,dict) and payload.get('action')=='home_assistant_settings':
+            from tools.home_assistant_config import save
+            result=save(payload)
         elif isinstance(payload,dict) and payload.get('action')=='retention_policy':
             from tools.publisher_review import manage_retention
             result=manage_retention(payload)

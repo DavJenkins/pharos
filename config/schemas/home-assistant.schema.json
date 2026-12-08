@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private Data Ark Home Assistant integration",
+  "description": "Contract for /etc/dataark/bugout-ha.json. Never publish this file or include it in content configuration exports. Unknown existing extension fields are preserved by caretaker saves.",
+  "type": "object",
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Pause direct outbound event delivery and inbound HA-token commands when false. Preserve credentials, queues, existing retry deadlines, and retention. Does not disable public HTTP status endpoints. Missing retains legacy enabled behavior."
+    },
+    "url": {
+      "type": "string",
+      "maxLength": 512,
+      "description": "Optional HTTP(S) Home Assistant base URL, without path, query, fragment or embedded credentials. Empty disables direct delivery."
+    },
+    "token": {
+      "type": "string",
+      "maxLength": 1024,
+      "writeOnly": true,
+      "description": "Optional Home Assistant long-lived access token for outbound events. The caretaker form's blank value preserves a saved token. Never returned by the settings API."
+    },
+    "inbound_token_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "writeOnly": true,
+      "description": "SHA-256 of the distinct token accepted for restricted HA commands. Generated only on explicit initial creation; existing hash is preserved. Never returned by the settings API."
+    }
+  },
+  "additionalProperties": true
+}

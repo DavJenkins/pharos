@@ -385,7 +385,7 @@ def readiness():
     operation = None
     cached = {}
     prefetch_active = None
-    ha = {'pending':0, 'error':None}
+    ha = {'pending':0, 'error':None, 'enabled':integration().get('enabled', True) is True}
     if STATE.is_dir():
         with database() as db:
             operation = latest(db)
@@ -403,7 +403,7 @@ def readiness():
                     prefetch_active = active
             ha['pending'] = db.execute('SELECT count(*) FROM events WHERE sent=0').fetchone()[0]
             row = db.execute('SELECT error FROM events WHERE sent=0 AND error IS NOT NULL ORDER BY rowid DESC LIMIT 1').fetchone()
-            ha['error'] = row[0] if row else None
+            ha['error'] = row[0] if row and ha['enabled'] else None
     for task in tasks:
         cache = cached.get(task['id'])
         if cache and cache.get('file'):
@@ -433,7 +433,10 @@ def integration():
 
 def ha_authorized(header):
     try:
-        saved = integration().get('inbound_token_sha256', '')
+        config = integration()
+        if config.get('enabled', True) is not True:
+            return False
+        saved = config.get('inbound_token_sha256', '')
         if not header.startswith('Bearer ') or len(header) > 1024 or not saved:
             return False
         return hmac.compare_digest(hashlib.sha256(header[7:].encode()).hexdigest(), saved)

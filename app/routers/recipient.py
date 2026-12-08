@@ -48,7 +48,7 @@ async def setup(request:Request):
 @router.get('/security')
 def security():
     data=setup_security.snapshot();cfg=setup_security.integration()
-    return {**data,'outbound_configured':bool(cfg.get('url') and cfg.get('token'))}
+    return {**data,'outbound_configured':bool(cfg.get('url') and cfg.get('token')), 'integration_enabled':cfg.get('enabled',True) is True}
 
 @router.post('/security/acknowledge')
 async def acknowledge(request:Request):

@@ -1,3 +1,4 @@
+# Requires the current bugout package and its persistent integration preference helper.
 template:
   - sensor:
       - name: Data Ark browser reviews
@@ -26,6 +27,9 @@ automation:
       - condition: template
         value_template: "{{ states('sensor.data_ark_browser_reviews') not in ['unknown', 'unavailable'] }}"
     actions:
+      - condition: state
+        entity_id: input_boolean.dataark_ha_enabled
+        state: "on"
       - event: dataark_browser_reviews_changed
         event_data:
           reviews: "{{ state_attr('sensor.data_ark_browser_reviews', 'review_status') }}"
