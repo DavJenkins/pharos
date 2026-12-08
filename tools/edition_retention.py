@@ -11,7 +11,7 @@ from app.services.manifest import atomic_write
 from tools.maintenance_policy import read
 
 DEFAULTS={'rollback_editions':2, 'map_cache_editions':2, 'staging_max_age_days':7,
-          'reserve_gib':20}
+          'reserve_gib':20,'archive_previous_editions':0}
 
 
 def policy(config):
@@ -23,6 +23,8 @@ def policy(config):
                         ('staging_max_age_days',365),('reserve_gib',1024)]:
         if type(value[key]) is not int or not 1<=value[key]<=maximum:
             raise ValueError('Retention '+key+' must be a positive bounded whole number')
+    if type(value['archive_previous_editions']) is not int or value['archive_previous_editions']!=0:
+        raise ValueError('Large archives currently support retiring the predecessor after verified activation only')
     return value
 
 
@@ -108,3 +110,42 @@ def reclaimable_bytes(mount, state, config):
         for parent in (mount/'.publisher-review',state/'payloads'):
             size+=safe_tree(parent/job,parent)
     return size
+
+
+def cleanup_abandoned_maps(mount, state, config, registered_paths=()):
+    """Expire recognisable, unreferenced map builder output, never map backups."""
+    parent=mount/'.publisher-review'
+    if parent.is_symlink():raise ValueError('Map staging parent cannot be a symlink')
+    if not parent.is_dir():return 0
+    marker=state/'abandoned-map-cleanup.json'
+    journal=read(marker,{'pending':[],'reclaimed_bytes':0})
+    records=[read(p,{}) for p in state.glob('*.json')]
+    referenced={v.get('job') for v in records if v.get('asset_id') or v.get('transaction')}
+    cutoff=time.time()-policy(config)['staging_max_age_days']*86400
+    allowed={'usa.pmtiles','builder.log','source.json'}
+    pending=set(journal['pending'])
+    for path in parent.iterdir():
+        if not re.fullmatch(r'[a-f0-9]{32}',path.name) or path.name in referenced:continue
+        prefix='.publisher-review/'+path.name+'/'
+        if any(str(name)==prefix.rstrip('/') or str(name).startswith(prefix) for name in registered_paths):continue
+        if path.is_symlink() or not path.is_dir():continue
+        children=list(path.iterdir())
+        if (not children or any(p.is_symlink() or not p.is_file() or p.name not in allowed for p in children)
+            or max([path.stat().st_mtime]+[p.stat().st_mtime for p in children])>cutoff):continue
+        if {'usa.pmtiles','builder.log'} <= {p.name for p in children}:pending.add(path.name)
+    journal['pending']=sorted(pending)
+    atomic_write(marker,json.dumps(journal).encode())
+    reclaimed=0
+    for job in list(journal['pending']):
+        if not re.fullmatch(r'[a-f0-9]{32}',job):raise ValueError('Invalid abandoned-map job')
+        if job in referenced:continue
+        prefix='.publisher-review/'+job+'/'
+        if any(str(name)==prefix.rstrip('/') or str(name).startswith(prefix) for name in registered_paths):continue
+        path=parent/job
+        if path.is_symlink():raise ValueError('Abandoned map staging cannot be a symlink')
+        if path.exists() and any(p.name not in allowed for p in path.iterdir()):raise ValueError('Unrecognised file in abandoned map staging')
+        size=safe_tree(path,parent)
+        if path.exists():shutil.rmtree(path)
+        reclaimed+=size;journal['reclaimed_bytes']+=size;journal['pending'].remove(job)
+        atomic_write(marker,json.dumps(journal).encode())
+    return reclaimed

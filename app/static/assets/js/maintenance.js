@@ -13,7 +13,7 @@
  }
  const save=document.createElement('button');save.type='submit';save.textContent='Save retention settings';
  const feedback=document.createElement('p');feedback.setAttribute('role','status');
- const note=document.createElement('p');note.textContent='The installed edition is always preserved. Registered historical documents and unclassified legacy files are kept. These settings govern recorded rollback copies, completed staging and disposable caches.';
+ const note=document.createElement('p');note.textContent='The installed edition is always preserved. Rollback counts apply to maps and callsign databases. Large archives retire their predecessor after verified activation. Registered historical documents and unclassified legacy files are kept. These settings govern recorded rollback copies, completed staging and disposable caches.';
  form.append(note,save,feedback);details.append(legend,form);section.append(heading,summary,metrics,incidents,details);
  document.getElementById('library-status')?.after(section);
  const date=n=>n?new Date(n*1000).toLocaleString():'Not yet recorded';
@@ -26,7 +26,7 @@
    if(data.active?.job_state&&['preparing','installing','queued'].includes(data.active.job_state))summary.textContent=`Maintenance running: ${data.active.phase||data.active.asset}. ${Number.isFinite(data.active.percent)?Math.round(data.active.percent)+'%':''}`;
    if(data.policy_error)summary.textContent+=' Retention configuration needs attention: '+data.policy_error;
    metrics.replaceChildren();
-   const values=[['Last fully successful publisher pass',date(cycle.last_success_at)],['Last pass finished',date(cycle.completed_at)],['Storage measured',date(storage.observed_at)],['Free storage',bytes(storage.free_bytes)],['Reclaimed by edition retention',bytes(storage.reclaimed_bytes)],['Known reclaimable staging and editions',bytes(storage.reclaimable_bytes)]];
+   const values=[['Last fully successful publisher pass',date(cycle.last_success_at)],['Last pass finished',date(cycle.completed_at)],['Archive maintenance pass',data.archive_cycle?.state||'Not yet recorded'],['Last successful archive pass',date(data.archive_cycle?.last_success_at)],['Storage measured',date(storage.observed_at)],['Free storage',bytes(storage.free_bytes)],['Reclaimed by maintenance',bytes(storage.reclaimed_bytes)],['Known reclaimable staging and editions',bytes(storage.reclaimable_bytes)]];
    for(const [key,value] of Object.entries(data.temporary_storage||{}))values.push([key.replaceAll('_',' '),bytes(value)]);
    for(const [key,value] of Object.entries(storage.categories||{}))values.push([key.replaceAll('_',' '),bytes(value)]);
    for(const [label,value] of values){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;metrics.append(dt,dd);}

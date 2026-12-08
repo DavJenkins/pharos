@@ -35,8 +35,14 @@ def snapshot():
     active=active_progress()
     from app.services import reference_checks as checks
     source_state=checks.read(checks.STATE,{}).get('sources',{})
+    from app.services import browser_reviews
+    scheduled={r['source_url']:r for r in browser_reviews.cached_snapshot()['reviews'] if not r.get('review_due',True)}
+    informational=[]
     for url,item in source_state.items():
         if item.get('status')!='error' or checks.source_policy(checks.settings(),url)!='active' or checks.warning_snoozed(checks.settings(),url):continue
+        if url in scheduled and browser_reviews.known_block(item):
+            informational.append({'source_url':url,'next_review_at':scheduled[url]['next_due'],'reason':'Automated access blocked; existing verified review remains current.'})
+            continue
         host=urlsplit(url).hostname or 'publisher'
         cause=item.get('failure_kind') or ('HTTP '+str(item['http_status']) if item.get('http_status') else 'source unavailable')
         key=host
@@ -57,6 +63,6 @@ def snapshot():
     for incident in incidents.values():
         incident['resources']=sorted(set(incident['resources']))
         incident['cause']=', '.join(sorted(set(incident['causes'])))
-    return {'archive_cycle':read(Path('/var/lib/dataark/updates/cycle.json'),{}),'archive_updates':read(Path('/var/lib/dataark/updates/status.json'),{}),'active':active,'cycle':cycle,'incidents':list(incidents.values()),
+    return {'archive_cycle':read(Path('/var/lib/dataark/updates/cycle.json'),{}),'archive_updates':read(Path('/var/lib/dataark/updates/status.json'),{}),'active':active,'cycle':cycle,'informational':informational,'incidents':list(incidents.values()),
             'temporary_storage':temporary,'storage':read(STATE/'storage.json',{}),'retention':limits,'policy_error':policy_error,
             'reboot_policy':{'unattended':'disabled','reason':'No approved unattended OS/reboot policy; explicit caretaker restart remains available.'}}

@@ -28,7 +28,7 @@ Baseline: aa02df8. This pass preserves ordinary public content and the outstandi
 | HA unavailable | Isolated test network disabled; lifecycle writes are optional and local. Existing integration failure tests remain in the suite. |
 | Caretaker control boundaries | Unauthorized retention mutation rejected; invalid bounds rejected; grouped incident resource reporting tested. |
 | Browser notice and maintenance UI | Phone 390px and desktop 1280px; expand/collapse preserves mutation lock; retention form authorization/save tested. |
-| Full Python regression | 956 passed, 346 subtests passed, one existing skip; three existing warnings. |
+| Full Python regression | 962 passed, 347 subtests passed, one existing skip; three existing warnings. |
 | JavaScript regression | 36 Node tests passed, plus the two browser acceptance scripts. |
 
 ## Live retry acceptance
@@ -45,3 +45,15 @@ The live source checker currently records 16 failed checks across five publisher
 - Owner approval of an unattended software/OS release channel, maintenance window and reboot permission is still required before enabling that behavior. No unconditional reboot service or automatic OS installation was added.
 - Physical media/power-loss, cold reboot with the entire new increment, and extended unattended soak remain separate acceptance work. Current isolated tests do not certify those.
 - Family recipient management and session-only decryption remain outstanding and were excluded from this pass.
+
+
+## Subsequent warning resolution
+
+Both SS-4 replacements installed successfully. Truthful DataArk user-agent identification restores automated access to five CDC PDFs; two official relocated URLs match the installed full SHA-256 values. Source observations for unregistered replaced URLs are retained as historical rather than active warnings. Existing not-yet-due browser-review exceptions remain informational; their verification dates and review intervals were not reset. Two recognised, unreferenced November map-build staging directories were reclaimed through the repeatable cleanup journal: 41,979,074,232 bytes (39.1 GiB), leaving 238 GiB free. Installed maps and rollback copies were preserved.
+
+A further eligibility defect excluded verified new dated editions whenever their previous-year source was unchanged. The scheduler now considers the independent dated candidate; unprocessed candidates also prevent a falsely successful pass outcome. Separate-year registration and preservation of earlier links are covered by regression tests. Final live installation status is recorded in the handoff evidence.
+
+
+Final publisher-warning acceptance: all eight pending documents installed (two SS-4 resources and six 2026 tax-year additions); older tax-year entries retained. `/api/health` reports an empty problems list and zero pending publisher changes. Seven blocked automatic sources remain informational under their original current browser-review schedules, with no due reviews and no fabricated successful fetches. An obsolete job for a no-longer-registered resource is preserved as historical, while unresolved recovery journals remain actionable.
+
+The owner approved the existing large-ZIM policy: retire the predecessor only after verified activation and reader confirmation; insufficient staging space defers the update. `archive_previous_editions: 0` documents this supported policy explicitly. It does not authorize removing installed content to make space or discarding separately registered historical documents.

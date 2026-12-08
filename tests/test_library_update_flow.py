@@ -84,3 +84,13 @@ class AutomaticUpdateFlow(unittest.TestCase):
         with patch.object(worker.checks,'settings',return_value={'enabled':True}),patch.object(worker.checks,'read',return_value={'sources':{}}) as read,patch.object(worker,'locked',return_value=contextlib.nullcontext()),patch.object(worker,'load_manifest',return_value={'assets':assets}) as load,patch.object(worker,'asset_record') as record:
             worker.automatic()
             load.assert_called_once();record.assert_not_called();read.assert_called_once()
+
+
+    def test_new_dated_edition_is_eligible_when_previous_year_is_unchanged(self):
+        record={'status':'unchanged','pending_change':False,'fingerprint':'old-year',
+                'edition_discovery':{'candidate':{'edition':'2026','sha256':'a'*64}}}
+        asset={'id':'forms-f1040-2025','relative_path':'forms/f1040--2025.pdf'}
+        with patch.object(worker.checks,'read',return_value={'rules':{'forms-f1040-2025':{}}}):
+            self.assertTrue(worker.automatic_candidate(asset['id'],'https://www.irs.gov/pub/irs-prior/f1040--2025.pdf',record,asset))
+        record['edition_discovery']={}
+        self.assertFalse(worker.automatic_candidate(asset['id'],'https://www.irs.gov/pub/irs-prior/f1040--2025.pdf',record,asset))

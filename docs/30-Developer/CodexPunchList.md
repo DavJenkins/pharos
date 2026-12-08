@@ -184,3 +184,5 @@ Acceptance of the public-or-encrypted implementation: 939 Python tests plus 343 
 - [x] Implement and isolate-test source failure continuation, persistent bounded retry cadence, worker restart detection, caretaker retention, journalled cleanup, storage/incident reporting and critical-operation restart guards. See [acceptance evidence](OperationalReliability.md).
 - [x] Make the activity notice collapsible without bypassing mutation locks.
 - [ ] Complete legacy retention classification, unified appliance-cycle reporting, policy approval for unattended software/OS/reboots, and physical cold-boot/soak acceptance. No encryption implementation was begun.
+
+- [x] Final warning resolution: SS-4 pair and six 2026 tax editions installed with previous years retained; truthful source identification restores five CDC checks; obsolete source/job observations retained as history; zero live health warnings. Final regression: 962 tests/347 subtests, plus browser/Node checks. Approved large-ZIM retirement policy preserved.

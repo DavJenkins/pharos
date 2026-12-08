@@ -73,7 +73,7 @@ class MaintenanceReliability(unittest.TestCase):
             self.assertEqual(len(list((mount/'.publisher-review').iterdir())),2)
 
     def test_invalid_policy_is_rejected_before_cleanup(self):
-        for config in ({'rollback_editions':0},{'reserve_gib':True},{'unknown':3}):
+        for config in ({'rollback_editions':0},{'reserve_gib':True},{'unknown':3},{'archive_previous_editions':1}):
             with self.subTest(config=config),self.assertRaises(ValueError):
                 retention.policy({'retention':config})
 
@@ -171,3 +171,60 @@ class MaintenanceReliability(unittest.TestCase):
         self.assertEqual(state['sources']['old']['attempted_at'],123)
         self.assertEqual(state['sources']['current']['status'],'error')
         self.assertEqual(retire_unreferenced(state,{'current'}),0)
+
+
+    def test_abandoned_map_staging_is_bounded_and_interruption_safe(self):
+        import os
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);mount=root/'media';state=root/'state';state.mkdir();mount.mkdir()
+            jobs=[f'{n:032x}' for n in range(3)]
+            for job in jobs:
+                folder=mount/'.publisher-review'/job;folder.mkdir(parents=True)
+                for name in ('usa.pmtiles','builder.log'):
+                    file=folder/name;file.write_bytes(b'builder output');os.utime(file,(0,0))
+                os.utime(folder,(0,0))
+            (state/'live.json').write_text(json.dumps({'asset_id':'live','job':jobs[1],'state':'ready'}))
+            registered=['.publisher-review/'+jobs[2]+'/usa.pmtiles']
+            with patch.object(retention.shutil,'rmtree',side_effect=OSError('interrupted')):
+                with self.assertRaises(OSError):retention.cleanup_abandoned_maps(mount,state,{},registered)
+            (mount/'.publisher-review'/jobs[0]/'builder.log').unlink()
+            retention.cleanup_abandoned_maps(mount,state,{},registered)
+            self.assertFalse((mount/'.publisher-review'/jobs[0]).exists())
+            self.assertTrue((mount/'.publisher-review'/jobs[1]).exists())
+            self.assertTrue((mount/'.publisher-review'/jobs[2]).exists())
+
+
+    def test_unprocessed_edition_prevents_a_false_successful_cycle(self):
+        from app.services import reference_checks
+        with tempfile.TemporaryDirectory() as temp,patch('app.services.collection_changes.safe_record'):
+            root=Path(temp);source=root/'sources.json'
+            source.write_text(json.dumps({'sources':{'https://publisher.example/year':{'status':'unchanged','edition_discovery':{'candidate':{'edition':'2026'}}}}}))
+            with patch.object(reference_checks,'STATE',source):
+                cycle=maintenance.cycle_begin(root);maintenance.cycle_finish(root,cycle)
+            self.assertEqual(cycle['state'],'partial')
+            self.assertIsNone(cycle['last_success_at'])
+            self.assertEqual(cycle['outstanding'][0]['failure_class'],'pending_update')
+
+
+    def test_obsolete_job_is_historical_but_recovery_journal_remains_actionable(self):
+        from tools import publisher_review as worker
+        import contextlib
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            old={'asset_id':'removed','state':'failed','message':'old failure','updated_at':10}
+            protected={'asset_id':'protected','state':'failed','transaction':{'mount':'/media'}}
+            for name,value in [('removed',old),('protected',protected)]:
+                (root/(name+'.json')).write_text(json.dumps(value))
+            with patch.object(worker,'STATE',root),patch('tools.dej_offerings.maintain'),patch('tools.publisher_link_repair.process_pending'),patch('app.services.personal_reference.maintain'),patch.object(worker,'flush_source_profile'),patch.object(worker,'scheduler_note'),patch.object(worker.checks,'settings',return_value={'enabled':True}),patch.object(worker.checks,'read',return_value={'sources':{}}),patch.object(worker,'locked',return_value=contextlib.nullcontext()),patch.object(worker,'load_manifest',return_value={'assets':[]}),patch.object(worker,'save',side_effect=lambda key,value:(root/(key+'.json')).write_text(json.dumps(value))):
+                worker.automatic_one()
+            retired=json.loads((root/'removed.json').read_text())
+            self.assertEqual(retired['state'],'superseded')
+            self.assertEqual(retired['previous_outcome']['message'],'old failure')
+            self.assertEqual(json.loads((root/'protected.json').read_text()),protected)
+
+
+    def test_bounded_source_batches_cannot_starve_older_checks(self):
+        from tools.check_reference_sources import ordered_sources
+        groups={'recent':[],'oldest':[],'never-checked':[]}
+        records={'recent':{'attempted_at':500},'oldest':{'attempted_at':10}}
+        self.assertEqual(ordered_sources(groups,records),['never-checked','oldest','recent'])

@@ -35,6 +35,12 @@
           "maximum": 1024,
           "default": 20,
           "description": "Free-space reserve used by map extraction preflight, in GiB."
+        },
+        "archive_previous_editions": {
+          "type": "integer",
+          "const": 0,
+          "default": 0,
+          "description": "Approved policy for large ZIM archives: retire predecessor only after verified activation and reader health. Insufficient staging space defers the update."
         }
       }
     }

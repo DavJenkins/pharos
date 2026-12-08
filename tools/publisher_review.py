@@ -125,8 +125,8 @@ def automatic_candidate(asset_id, source, record, asset=None):
     from urllib.parse import urlsplit
     if asset and asset.get('category') == 'utilities_binaries': return False
     if not source or urlsplit(source).scheme != 'https': return False
-    if not record.get('pending_change'): return False
     candidate = (record.get('edition_discovery') or {}).get('candidate')
+    if not record.get('pending_change') and not candidate: return False
     if candidate:
         if candidate.get('kind') == 'map_extraction':
             date = candidate.get('edition', '')
@@ -194,9 +194,10 @@ def automatic_one(excluded=(), issues=None):
                         try:fcntl.flock(housekeeping_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
                         except BlockingIOError:pass
                         else:
-                            from tools.edition_retention import cleanup_staging, resume_cleanup
+                            from tools.edition_retention import cleanup_staging, resume_cleanup, cleanup_abandoned_maps
                             from tools.maintenance_policy import storage_snapshot
                             reclaimed=cleanup_staging(mounted,STATE,config)
+                            reclaimed+=cleanup_abandoned_maps(mounted,STATE,config,[a['relative_path'] for a in assets])
                             resume_cleanup(mounted,STATE,config)
                             try:storage_snapshot(STATE,mounted,force=bool(reclaimed))
                             except (OSError,ValueError,subprocess.SubprocessError):
@@ -205,7 +206,14 @@ def automatic_one(excluded=(), issues=None):
             observed=checks.read(checks.STATE, {'sources':{}}).get('sources',{})
             asset_ids={entry['id'] for entry in assets}
             for saved in STATE.glob('*.json'):
-                if saved.stem not in asset_ids:continue
+                if saved.stem not in asset_ids:
+                    try:obsolete=json.loads(saved.read_text())
+                    except (OSError,ValueError):continue
+                    if obsolete.get('asset_id') and not obsolete.get('transaction') and obsolete.get('state') in ('failed','interrupted','deferred'):
+                        obsolete['previous_outcome']={key:obsolete.get(key) for key in ('state','message','updated_at')}
+                        obsolete.update(state='superseded',message='This resource is no longer registered; its previous outcome is retained.')
+                        save(obsolete['asset_id'],obsolete)
+                    continue
                 prior=checks.read(saved,{})
                 current=observed.get(prior.get('source_url'),{})
                 if (prior.get('automatic') and prior.get('state')=='failed' and not prior.get('transaction') and

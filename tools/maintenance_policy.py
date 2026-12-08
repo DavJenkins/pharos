@@ -54,9 +54,16 @@ def cycle_finish(folder, cycle, *, limited=False):
         if value.get('asset_id') and value.get('state') in ('failed','interrupted','deferred','queued','preparing','installing'):
             outstanding.append({k:value.get(k) for k in ('asset_id','source_url','failure_class','requires_caretaker','next_retry_at')})
     from app.services import reference_checks as checks
+    from app.services import browser_reviews
+    scheduled={r['source_url'] for r in browser_reviews.cached_snapshot()['reviews'] if not r.get('review_due',True)}
     for url, record in read(checks.STATE,{}).get('sources',{}).items():
+        if url in scheduled and browser_reviews.known_block(record):continue
         if record.get('status')=='error' and checks.source_policy(checks.settings(),url)=='active' and not any(v.get('source_url')==url for v in outstanding):
             outstanding.append({'source_url':url,'asset_ids':record.get('asset_ids',[]),'failure_class':record.get('failure_kind') or 'publisher_check','requires_caretaker':record.get('http_status') in (401,403,404,410)})
+    for url, record in read(checks.STATE,{}).get('sources',{}).items():
+        pending=record.get('pending_change') or (record.get('edition_discovery') or {}).get('candidate')
+        if pending and checks.source_policy(checks.settings(),url)=='active' and not any(v.get('source_url')==url for v in outstanding):
+            outstanding.append({'source_url':url,'failure_class':'pending_update','requires_caretaker':False})
     succeeded = sum(state in ('installed','kept') for state in cycle['results'].values())
     cycle.update(completed_at=time.time(), outstanding=outstanding, succeeded=succeeded,
                  attempted=len(cycle['results']), limited=limited,
@@ -93,7 +100,7 @@ def storage_snapshot(folder, mount, *, force=False):
     from app.services.reference_checks import settings
     reclaimable=reclaimable_bytes(Path(mount),folder,settings())
     value={'observed_at':time.time(),'total_bytes':usage.total,'free_bytes':usage.free,
-           'categories':categories,'reclaimed_bytes':read(folder/'retention.json',{}).get('reclaimed_bytes',0),
+           'categories':categories,'reclaimed_bytes':read(folder/'retention.json',{}).get('reclaimed_bytes',0)+read(folder/'abandoned-map-cleanup.json',{}).get('reclaimed_bytes',0),
            'reclaimable_bytes':reclaimable,'reclaimable_note':'Only policy-eligible recorded editions and terminal staging are automatically reclaimable; legacy directories are preserved.'}
     atomic_write(path,json.dumps(value).encode())
     return value

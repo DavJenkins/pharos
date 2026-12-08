@@ -144,7 +144,7 @@ def check(url, assets, previous, config, root, opener=urlopen):
     # HTTP without changing existing escapes, separators or the state key.
     request_url = quote(url, safe=":/?#[]@!$&'()*+,;=%")
     metadata_only = any(urlsplit(url).path.lower().endswith(ext) for ext in ('.zip', '.pmtiles')) or any(a.get('repository_id') == 'curriculum' for a in assets)
-    headers = {'User-Agent': 'Mozilla/5.0 (DataArk offline reference source check)'}
+    headers = {'User-Agent': 'DataArk/1.0 (+https://www.dejsoftware.com/data-ark/)'}
     semantic_hosts = {'50constitutions.org', 'www.energy.gov', 'malegislature.gov', 'www.leg.state.fl.us', 'cnmilaw.gov', 'law.lis.virginia.gov'}
     migrate_text = urlsplit(url).hostname in semantic_hosts and previous.get('fingerprint_kind') not in {'constitutional-text-v1', 'publisher-body-v1'}
     if previous.get('etag') and not migrate_text: headers['If-None-Match'] = previous['etag']
@@ -280,6 +280,10 @@ def discover_editions(manifest, root, state, config, retry_errors=False, failed_
     return False
 
 
+def ordered_sources(groups, records):
+    return sorted(groups,key=lambda url:(not connection_deferred(records.get(url,{})),records.get(url,{}).get('attempted_at',0)))
+
+
 def retire_unreferenced(state, registered):
     changed=0
     for url,record in state.get('sources',{}).items():
@@ -310,7 +314,7 @@ def run(retry_errors=False, failed_only=False):
         return
     records = state.setdefault('sources', {})
     attempts = 0
-    for url in sorted(groups, key=lambda url: not connection_deferred(records.get(url, {}))):
+    for url in ordered_sources(groups,records):
         assets = groups[url]
         if source_policy(config,url)!='active':continue
         previous = records.get(url, {})
