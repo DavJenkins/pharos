@@ -65,3 +65,8 @@ The unprivileged checker records a proposal. The root updater independently repe
 Publisher source checks run daily at 03:00, verified publisher updates at 04:00, and archive updates at 05:00 in the host's local time, each staggered by up to ten minutes. Persistent timers catch up missed daily runs after boot. Publisher sources use a one-day default interval; asset-specific archive refresh policies still apply. An hourly retry-only pass skips healthy sources and honors failed-source backoff. Temporary HTTP failures start with a one-hour delay, doubling up to 24 hours; a longer publisher Retry-After is honored up to seven days. Manual checks remain immediate.
 
 The browser reads library activity every 60 seconds while idle and every three seconds during active work or reconnection. Returning to a visible tab refreshes activity immediately. Activity does not force the dashboard body to move.
+
+
+## Map cache retention
+
+Automatic map preparation keeps resumable range caches for the selected edition and one most recent other edition. Older recognized dated range caches are discarded under the existing publisher/content worker locks. Unknown files and symbolic links are preserved for inspection. Installed maps, prepared review payloads, retained editions and personal backups are outside this cleanup. Publisher metadata is checked before candidate acquisition so a stale observation does not trigger hours of avoidable extraction.

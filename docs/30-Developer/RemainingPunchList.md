@@ -47,3 +47,12 @@ Implement [the bounded optional encryption/decryption design](FamilyBackupEncryp
 ## Owner clarification: public or encrypted
 
 Supersedes the earlier private-appliance/private-plaintext proposal: all library content is publicly accessible; confidential material must be encrypted before storage. Appliance photos/manuals need no privacy questionnaire. Public appliance reading and ordinary-library registration, plus rejection of unencrypted confidential backup jobs, are implemented with focused tests. There is deliberately no default recipient key. Actual confidential encryption/migration requires an owner-selected public key; ordinary public content needs none. Session decryption, recipient/policy UI, full encryption acceptance and physical checks remain open.
+
+
+## Autonomous-operation assessment — December 8, 2026
+
+Live prototype: daily source checks, automatic verified publisher updates and archive updates are enabled; 11-day uptime. SSD was 819 GiB used / 136 GiB available, with 124 GiB in six dated disposable map range caches plus 40 GiB review payloads, 41 GiB retained review backups and 23 GiB original map-source cache. The daily publisher worker failed after extraction because its observed metadata was already stale. Early metadata validation and bounded range-cache retention are implemented; 39 focused tests and four subtests pass.
+
+Next autonomy work: bound review payload/retained-edition storage while preserving rollback and historical-document access; recover stale observations without waiting for a daily cycle; isolate per-source failures so one source cannot abort a maintenance pass; choose and qualify signed application/OS maintenance and reboot policies. A signed public release and the physical recovery matrix remain open. Existing monitoring reports OS updates but does not install them.
+
+Prototype acceptance: cleanup removed four recognized obsolete cache editions, reclaimed 82.43 GiB and reduced SSD use from 86% to 78% (219 GiB free). Dashboard HTTP 200 and API/web services active afterward. Fixed deployed shell-help CRLF shebang separately, preserving its original in the deployment backup. Installed content, review payloads and retained editions were not deleted.

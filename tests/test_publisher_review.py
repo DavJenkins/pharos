@@ -297,3 +297,12 @@ class PublisherReviewTests(unittest.TestCase):
         self.assertFalse(review.automatic_candidate('communicate-web',self.source,{'pending_change':True,'status':'changed','fingerprint':'new'},asset))
         with self.assertRaisesRegex(ValueError,'Application bundles'):
             review.prepare(self.value,asset,self.mount,self.installed,self.source,self.record,self.stage)
+
+
+    def test_changed_publisher_is_rejected_before_any_candidate_download(self):
+        value = dict(self.value, automatic=True)
+        with patch('tools.check_reference_sources.check', return_value={'fingerprint':'newer'}), patch.object(review, 'command') as command:
+            with self.assertRaisesRegex(ValueError, 'changed before preparation'):
+                review.prepare(value,self.asset,self.mount,self.installed,self.source,self.record,self.stage)
+        command.assert_not_called()
+        self.assertEqual(self.installed.read_bytes(), b'old 2025')

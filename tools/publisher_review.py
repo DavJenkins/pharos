@@ -374,6 +374,8 @@ def prepare(value, asset, mount, installed, source, record, stage):
     candidate = (record.get('edition_discovery') or {}).get('candidate')
     result = check(source, [asset], {}, checks.settings(), mount)
     # Keep the exact review baseline even when a date-family candidate is present.
+    if value.get('automatic') and result.get('fingerprint') != record.get('fingerprint'):
+        raise ValueError('Publisher metadata changed before preparation; waiting for a new check')
     value['checked'] = result
     value['files'] = []
     def add(path, relative):
@@ -393,6 +395,8 @@ def prepare(value, asset, mount, installed, source, record, stage):
         ranges.SOURCE=candidate['archive_url']
         ranges.CACHE=mount/'.publisher-review-cache'/candidate['edition']
         ranges.META=None
+        from tools.map_cache_retention import prune_map_caches
+        prune_map_caches(mount, candidate['edition'])
         value['cache_directory']=str(ranges.CACHE)
         server=ThreadingHTTPServer(('127.0.0.1',0),ranges.Handler)
         server.daemon_threads=True
