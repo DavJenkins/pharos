@@ -64,4 +64,8 @@ body dialog.ark-window{resize:both;overflow:auto!important;min-width:min(20rem,c
 #status-dialog .system-action-group:not(:has(button:not([hidden]),a:not([hidden]))){display:none}
 #status-dialog .system-action-group a{display:inline-flex;align-items:center;min-height:44px;padding:.65rem .85rem;box-sizing:border-box}
 #status-dialog .system-action-group [hidden]{display:none!important}
+#status-dialog .system-status-section>h3,#status-dialog .system-settings-section>h3{font-size:1.05rem;line-height:1.35;margin:0 0 .85rem;color:#294761}
+#status-dialog .system-status-section>.status-details-list{margin-left:0}
+#status-dialog .system-settings-section{margin-top:1.25rem;padding-top:1rem;border-top:2px solid #b29348}
+#status-dialog .system-settings-section>.tab-panel-actions{margin-top:0}
 @media(max-width:520px){#status-dialog .tab-panel-actions:has(.system-action-group){grid-template-columns:1fr}}

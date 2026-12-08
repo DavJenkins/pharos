@@ -223,7 +223,9 @@ function arkDefaultSystemTab(problems){
                 for(const [label,text] of [["Build",window.ArkSupportEmail?.summary()||"—"],["Published",window.ArkSupportEmail?.published()||"—"]]){const term=document.createElement("dt"),detail=document.createElement("dd");term.textContent=label;detail.textContent=text;list.append(term,detail);}
                 const tabs=document.createElement("div");tabs.className="system-tabs";tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","System information");
                 const systemPanel=document.createElement("div"),devicesPanel=document.createElement("div"),libraryPanel=document.createElement("div");
-                systemPanel.append(list);
+                const systemStatus=document.createElement('section'),statusHeading=document.createElement('h3');
+                systemStatus.className='system-status-section';statusHeading.id='system-status-heading';statusHeading.textContent='Status';
+                systemStatus.setAttribute('aria-labelledby',statusHeading.id);systemStatus.append(statusHeading,list);systemPanel.append(systemStatus);
                 const panels=[systemPanel,libraryPanel,devicesPanel],keys=["system","library","usage"],labels=["System","Library","Usage"],buttons=[];
                 const dependencies=(libraryInfo?.installed||[]).filter(i=>i.dependency_warnings?.length).map(i=>({id:'content.dependencies.'+i.id,severity:'warning',message:i.title+': '+i.dependency_warnings.join(' ')}));const problems=[...(DataArkStatus.data?.status?.health?.problems||[]),...dependencies],tabIssues=arkSystemTabIssues(problems);
                 if(!systemTabChosen)systemTab=arkDefaultSystemTab(problems);
@@ -289,7 +291,10 @@ function arkDefaultSystemTab(problems){
                 libraryPanel.append(summary);
                 const review=DataArkStatus.data?.status?.health?.source_checks?.browser_review;
                 if(review?.required){const p=document.createElement('p'),a=document.createElement('a');p.className='routine-browser-reviews';a.href='/capture.html';a.textContent='Routine browser-review schedule: '+review.required+' sources';p.append(a,document.createElement('br'),Number.isInteger(review.overdue)?(review.overdue===0?'None due. This is separate from the issues listed above.':review.overdue+' due for review.'):'Review status unavailable.');libraryPanel.append(p);}
-                systemPanel.append(systemActions);libraryPanel.append(libraryActions);
+                const systemSettings=document.createElement('section'),settingsHeading=document.createElement('h3');
+                systemSettings.className='system-settings-section';settingsHeading.id='system-settings-heading';settingsHeading.textContent='System settings';
+                systemSettings.setAttribute('aria-labelledby',settingsHeading.id);systemSettings.append(settingsHeading,systemActions);
+                systemPanel.append(systemSettings);libraryPanel.append(libraryActions);
                 selectTab(Math.max(0,keys.indexOf(systemTab)));
                 document.getElementById("system-panel-"+systemTab).scrollTop=previousTab===systemTab?panelScroll:0;
                 if(focusedTab)document.getElementById(focusedTab)?.focus({preventScroll:true});
