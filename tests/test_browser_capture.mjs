@@ -7,6 +7,9 @@ const chrome={storage:{local:{async get(key){return {[key]:structuredClone(state
 const context=vm.createContext({chrome,URL,Map,Set,Date,fetch:async()=>({json:async()=>[{id:'ss5',url:'https://www.ssa.gov/online/ss-5.pdf'}]})});
 vm.runInContext(fs.readFileSync(new URL('../tools/browser-capture/background.js',import.meta.url),'utf8'),context);
 const send=(message,url='http://dataark/capture.html')=>new Promise(resolve=>chrome.runtime.onMessage.listeners[0](message,{url},resolve));
+assert.equal((await send({action:'status'},'http://dataark/library.html')).error,undefined);
+assert.match((await send({action:'start',id:'ss5'},'http://dataark/library.html')).error,/capture page/);
+assert.match((await send({action:'arm',id:'ss5',url:'https://unrelated.example/file.pdf'},'http://dataark/library.html')).error,/link changed/);
 assert.match((await send({action:'start',id:'ss5'},'https://evil.example/capture.html')).error,/capture page/);assert.equal(downloads,0);
 assert.match((await send({action:'start',id:'other'})).error,/approved/);assert.equal(downloads,0);
 assert.equal((await send({action:'status'},'http://192.168.40.70/capture.html')).error,undefined);
@@ -17,5 +20,12 @@ assert.equal(captures,1);assert.equal(state.status.ss5.state,'installed');assert
 await send({action:'arm',id:'ss5'});
 await chrome.downloads.onCreated.listeners[0]({id:10,url:'https://unrelated.example/private.pdf'});
 assert.equal(captures,1);assert.equal(Object.keys(state.downloads).length,0);
+chrome.downloads.search=async()=>[{id:7,state:'complete',exists:true,url:'https://www.ssa.gov/online/ss-5.pdf',filename:'C:\\Users\\Dave\\Downloads\\ss5.pdf',endTime:new Date().toISOString()}];
+assert.equal((await send({action:'arm',id:'ss5',url:'https://www.ssa.gov/online/ss-5.pdf'},'http://dataark/library.html')).ok,true);
+await new Promise(resolve=>setImmediate(resolve));assert.equal(captures,2,'Only a matching recent completed download is adopted');
+const existing=await send({action:'existing',id:'ss5'});assert.equal(existing.files.length,1);assert.equal(existing.files[0].name,'ss5.pdf');
+assert.equal((await send({action:'adopt',id:'ss5',download_id:7})).ok,true);await new Promise(resolve=>setImmediate(resolve));assert.equal(captures,3);
+chrome.downloads.search=async()=>[{id:8,state:'complete',url:'https://unrelated.example/personal.pdf',filename:'unrelated.pdf'}];
+assert.match((await send({action:'adopt',id:'ss5',download_id:8})).error,/does not match/);assert.equal(captures,3);
 assert.equal((await send({action:'check_updates'})).ok,true);assert.equal(state.status.__updates__.state,'checked');
 console.log('Browser capture: wrong origin/target rejected; selected download imported; unrelated download ignored.');

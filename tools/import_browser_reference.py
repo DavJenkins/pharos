@@ -19,7 +19,9 @@ IDENTITY={
  'ss5':['ss5','socialsecurity'], 'usfs-before-you-go':['before','go'],
  'usfs-outdoor-safety':['outdoor','safety'], 'ma-electrical':['527','1200'],
  'ma-fire':['527','100'], 'ma-building-preamble':['780','preamble'],
- 'ma-building-toc':['10th edition','table of contents','massachusetts residential code','scope and administration'], 'colorado-microhydro':['colorado','hydropower']}
+ 'ma-building-toc':['10th edition','table of contents','massachusetts residential code','scope and administration'], 'colorado-microhydro':['colorado','hydropower'],
+ 'recovery-workers':['workers','disaster','cleanup','OSHA'],
+ 'colorado':['Colorado','constitutional','convention','1907']}
 
 def validate_pdf(data,identifier):
  if identifier not in IDENTITY:raise ValueError('Item is not approved for browser capture.')
@@ -42,6 +44,13 @@ def validate_pdf(data,identifier):
  return pages
 
 def target(identifier):
+ if identifier=='colorado':
+  path=MOUNT/'civic-reference/jurisdictions/sources.json';records=json.loads(path.read_text())
+  old=next((r for r in records if r.get('id')=='colorado' and r.get('format')=='pdf'),None)
+  source=json.loads((ROOT/'deploy/reference/capture-sources.json').read_text())['sources']['colorado']
+  if not old or old.get('source_url')!=source['current_download_url']:raise ValueError('Colorado capture source changed; review its registration first.')
+  item={**old,'url':source['current_download_url'],'title':'Colorado — historical constitutional convention proceedings (1907)','edition':'Historical proceedings published in 1907; not a current consolidated constitution.'}
+  return 'jurisdictions','civic-reference/jurisdictions',item,path,records
  specs=[('family','family-resources'),('forms','forms'),('resilience',None)]
  for catalogue,folder in specs:
   for item in json.loads((ROOT/('deploy/reference/'+catalogue+'-catalogue.json')).read_text()):
@@ -123,8 +132,8 @@ def install(payload):
  identifier=payload.get('id');catalogue,collection,item,records_path,records=target(identifier)
  if payload.get('source_url')!=item['url']:raise ValueError('Publisher URL does not match the current recipe. Refresh the extension target list.')
  data=base64.b64decode(payload['data'],validate=True);pages=validate_pdf(data,identifier)
- from tools import install_family_resources as family,install_forms as forms,install_resilience as resilience
- module={'family':family,'forms':forms,'resilience':resilience}[catalogue]
+ from tools import install_family_resources as family,install_forms as forms,install_resilience as resilience,install_jurisdictions as jurisdictions
+ module={'family':family,'forms':forms,'resilience':resilience,'jurisdictions':jurisdictions}[catalogue]
  class Response(io.BytesIO):
   url=item['url']
  old=next(x for x in records if x.get('id')==identifier)
@@ -132,24 +141,32 @@ def install(payload):
  backup=preserve_previous(old,collection,payload,data) if old['status']=='installed' else None
  if old['status']=='installed' and not replacing:
   record=old  # Re-publish after a lost acknowledgement/deploy failure; never rewrite the PDF.
+ elif catalogue=='jurisdictions':
+  destination=MOUNT/collection/old['filename']
+  if destination.is_symlink() or not destination.resolve().is_relative_to((MOUNT/collection).resolve()):raise ValueError('Unsafe registered destination.')
+  family.atomic(destination,data)
+  record=dict(old,status='installed',bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),pages=pages,checked_at=now())
  else:
   with contextlib.redirect_stdout(sys.stderr),patch('urllib.request.urlopen',return_value=Response(data)):
    record=module.download(item)
  if record['status']!='installed' or record['sha256']!=hashlib.sha256(data).hexdigest():raise ValueError('Installer validation failed.')
+ if catalogue=='jurisdictions':
+  record.update(title=item['title'],url=item['url'],document_kind='historical constitutional convention proceedings (1907)',scope=item['edition'])
  record['acquisition']={**old.get('acquisition',{}),'method':'user-selected browser download via paired SSH helper','verified_at':now(),'captured_url':str(payload.get('captured_url',''))[:2048], 'checks':'PDF parser, identity/year checks, SHA-256; not a publisher digital signature'}
  if replacing:
   record['acquisition'].update(previous_sha256=old['sha256'],previous_copy=backup)
   record['edition']='Browser-verified replacement captured '+now()[:10]+'. Pinned catalogue reference: '+item.get('edition','unspecified')+'. Consult the PDF for its revision; changed bytes alone do not establish a newer edition.'
  records=[record if x.get('id')==identifier else x for x in records]
- module.atomic(records_path,(json.dumps(records,ensure_ascii=False,indent=2)+'\n').encode())
+ family.atomic(records_path,(json.dumps(records,ensure_ascii=False,indent=2)+'\n').encode())
  with contextlib.redirect_stdout(sys.stderr):
   if catalogue=='family':module.write_index(records)
   elif catalogue=='forms':module.index(records)
+  elif catalogue=='jurisdictions':module.publish(records)
   else:module.index(collection,records)
   # Older resilience registration reconstructs its repository; preserve all preexisting artwork/order.
   from app.services.manifest import load_manifest,atomic_write
   from tools.library_removal import serialize
-  before=load_manifest(ROOT/'dataark.yaml');module.register(records);after=load_manifest(ROOT/'dataark.yaml')
+  before=load_manifest(ROOT/'dataark.yaml');module.register([record] if catalogue=='jurisdictions' else records);after=load_manifest(ROOT/'dataark.yaml')
   for key in ['repositories','assets']:
    rank={x['id']:i for i,x in enumerate(before[key])};after[key].sort(key=lambda x:rank.get(x['id'],len(rank)))
   for repo in after['repositories']:
@@ -171,6 +188,8 @@ def main():
   raw=sys.stdin.buffer.read(MAX*4//3+16385)
   if len(raw)>MAX*4//3+16384:raise ValueError('Request too large.')
   payload=json.loads(raw)
+  if payload.get('operation')=='ping':
+   print(json.dumps({'ok':True,'message':'Paired Ark capture helper is available.'}));return
   if not Path('/mnt/storage').is_mount():raise ValueError('Content drive is not mounted.')
   with Path('/var/lib/dataark/updates/browser-capture.lock').open('a') as lock:
    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

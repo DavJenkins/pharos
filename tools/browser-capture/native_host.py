@@ -5,6 +5,8 @@ MAX = 30 * 1024 * 1024
 ROOT = Path(__file__).resolve().parent
 
 def import_file(message, config):
+    if message.get('operation') == 'ping':
+        return run_ark({'operation':'ping'},config)
     if message.get('operation') == 'check_updates':
         return run_ark({'operation':'check_updates'},config)
     targets = json.loads((ROOT / 'targets.json').read_text(encoding='utf-8'))

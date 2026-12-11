@@ -2,6 +2,18 @@
 
 [Open capture page](/capture.html). This provides the missing last mile when a public reference downloads in a normal browser but automated retrieval fails. It is limited to explicitly selected public PDFs and verified replacements; it does not collect unrelated downloads or completed personal forms.
 
+## Following a blocked Publisher link
+
+With capture extension **1.3.0** and its paired desktop helper connected, the ordinary **Publisher** link in Manage Library arms capture for that selected registered reference. Downloading the publisher's PDF within ten minutes hands it to the existing validation/import workflow. If the same publisher file was already downloaded in the last ten minutes, the extension can adopt that completed download after the explicit Publisher click. It does not search arbitrary folders or collect unrelated downloads. Browser history matching is exact to the registered original URL; a different URL or a blob download is not silently accepted.
+
+For an older completed download, use **Use an existing download** on that reference's capture card and select the matching browser download. The list is limited to completed, still-existing files recorded for that exact publisher URL. If Chrome no longer has the matching download in its history, download it again. Selection does not bypass PDF, document identity, installed-baseline or permitted-download-folder checks.
+
+A missing extension and an unavailable paired helper are shown beside the Publisher link. The link still opens normally, but the page does not claim that an unpaired download reached the Ark. Installed extensions must be reloaded after updating the package; refresh Manage Library afterward. Only the documented Ark hostnames/LAN origins are supported by this package. A numeric Tailscale URL is not automatically granted extension access; use the paired `dataark` hostname or a listed LAN address. Existing SSH host-key verification and authorization remain required.
+
+Access-blocked source details link to `/capture.html?asset=…`, which selects the affected resource even when it was previously in the collapsed installed section. The OSHA disaster-cleanup fact sheet and Colorado archival proceedings are supported. The latter is a 1907 historical publication containing convention proceedings and the constitution as adopted; successful capture is not evidence of a current consolidated Colorado constitution.
+
+The helper probe tests the existing fixed import connection without importing content. A same-byte capture verifies the installed file; a changed file must match the selected document's identity and the currently installed baseline hash before replacement. The previous verified copy is retained.
+
 ## On the Ark Pi / Chromium
 
 From the Pi terminal:

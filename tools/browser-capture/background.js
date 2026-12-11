@@ -16,8 +16,22 @@ async function setStatus(id, state, message) {
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   (async () => {
     const u = new URL(sender.url);
-    if (!['dataark','dataark.lan','dataark.local','192.168.40.123','192.168.40.70','192.168.8.112','192.168.4.1'].includes(u.hostname) || !['http:','https:'].includes(u.protocol) || u.pathname !== '/capture.html') throw Error('Use the Ark capture page.');
+    if (!['dataark','dataark.lan','dataark.local','192.168.40.123','192.168.40.70','192.168.8.112','192.168.4.1'].includes(u.hostname) || !['http:','https:'].includes(u.protocol) || !['/capture.html','/library.html'].includes(u.pathname)) throw Error('Use the Ark capture page or Manage Library.');
+    if(u.pathname==='/library.html'&&!['status','ping','arm'].includes(message.action))throw Error('Use the Ark capture page for this action.');
+    if(message.action==='ping')return nativeRequest({operation:'ping'});
     if (message.action === 'status') return (await chrome.storage.local.get('status')).status || {};
+    if(['existing','adopt'].includes(message.action)){
+      const targets=await (await fetch(chrome.runtime.getURL('targets.json'))).json(),target=targets.find(x=>x.id===message.id);
+      if(!target)throw Error('Unknown capture target.');
+      if(message.action==='existing'){
+        const found=await chrome.downloads.search({url:target.url,state:'complete',exists:true,orderBy:['-startTime'],limit:10});
+        return {ok:true,files:found.filter(x=>x.url?.split('#')[0]===target.url.split('#')[0]&&x.state==='complete'&&x.exists!==false).map(x=>({id:x.id,name:x.filename.split(/[\\/]/).pop(),date:x.endTime||x.startTime}))};
+      }
+      if(!Number.isSafeInteger(message.download_id)||message.download_id<0)throw Error('Invalid selected download.');
+      const [file]=await chrome.downloads.search({id:message.download_id});
+      if(!file||file.state!=='complete'||file.exists===false||file.url?.split('#')[0]!==target.url.split('#')[0])throw Error('Selected download does not match this publisher reference.');
+      const downloads=(await chrome.storage.local.get('downloads')).downloads||{};downloads[file.id]={...target,expected_sha256:message.expected_sha256};await chrome.storage.local.set({downloads});await inspect(file.id);return {ok:true};
+    }
     if (message.action === 'check_updates') {
       await setStatus('__updates__','checking','Checking installed captures against their pinned publisher URLs…');
       let result;
@@ -34,9 +48,13 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     if (message.action === 'arm') {
       const targets=await (await fetch(chrome.runtime.getURL('targets.json'))).json();
       const target=targets.find(x=>x.id===message.id); if (!target) throw Error('Unknown capture target.');
+      if(message.url && message.url.split('#')[0]!==target.url.split('#')[0])throw Error('The publisher link changed. Update the capture extension before importing it.');
       const armed=(await chrome.storage.local.get('armed')).armed||{};
       armed[target.id]={...target,expected_sha256:message.expected_sha256,expires:Date.now()+10*60*1000}; await chrome.storage.local.set({armed});
       await setStatus(target.id,'armed','Publisher opened. Click its PDF download/save control; that download will be imported. Capture expires in ten minutes.');
+      const recent=await chrome.downloads.search({url:target.url,state:'complete',exists:true,orderBy:['-startTime'],limit:5});
+      const completed=recent.find(x=>x.url?.split('#')[0]===target.url.split('#')[0]&&x.state==='complete'&&x.exists!==false&&Date.parse(x.endTime||x.startTime)>Date.now()-10*60*1000);
+      if(completed){const downloads=(await chrome.storage.local.get('downloads')).downloads||{};downloads[completed.id]=armed[target.id];await chrome.storage.local.set({downloads});delete armed[target.id];await chrome.storage.local.set({armed});await inspect(completed.id);}
       return {ok:true};
     }
     if (message.action !== 'start') throw Error('Unknown capture action.');

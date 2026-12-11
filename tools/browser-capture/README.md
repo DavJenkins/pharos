@@ -44,3 +44,5 @@ Organization-enforced Group Policy can still prevent execution; ask that compute
 ## Extension enabled but page says not connected
 
 Reload the extension in `chrome://extensions`, then reload the capture page in that same Chrome profile. Version 1.2.1 recognizes `dataark`, `dataark.lan`, `dataark.local` and the registered Ark IP addresses over HTTP or HTTPS. Older versions did not recognize the `.lan` or `.local` aliases or HTTPS. A service worker marked Inactive is normal while idle. The page indicator confirms that the extension loaded on this page; import errors separately report native-helper or SSH pairing failures.
+
+Version 1.3 arms supported Publisher links in Manage Library before opening them. A matching completed download from the last ten minutes can be reused automatically; the capture page also offers **Use an existing download** for an older matching Chrome download. A read-only helper probe distinguishes a missing extension from an unavailable paired helper. Reload the extension after updating it. General new-resource intake is not included.

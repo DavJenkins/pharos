@@ -5,7 +5,8 @@
   "collections": [
     "family-resources",
     "forms",
-    "civic-reference"
+    "civic-reference",
+    "civic-reference/jurisdictions"
   ],
   "review_intervals_days": {
     "cdc-wrigley-en": 365,
@@ -19,7 +20,9 @@
     "ma-fire": 90,
     "ss5": 365,
     "ma-building-toc": 90,
-    "ma-building-preamble": 90
+    "ma-building-preamble": 90,
+    "recovery-workers": 365,
+    "colorado": 365
   },
   "note": "Verified browser imports use source-specific caretaker review schedules. Weekly publisher retries continue. An HTTP 403 is informational for these installed copies; overdue reviews and validated changes need attention. Tax-year editions remain pinned; a new tax year needs its own catalogue entry.",
   "webpage_reviews": [

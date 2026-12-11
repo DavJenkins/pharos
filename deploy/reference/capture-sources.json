@@ -141,6 +141,18 @@
       "discovery_rule": null,
       "note": "CSU PDF returns 404; historical Colorado.gov URL cited by a 2025 federal report returned 502. Exact handbook remains unlocated. Installed NCAT micro-hydro guide provides related coverage.",
       "disposition": "retired"
+    },
+    "recovery-workers": {
+      "current_download_url": "https://www.osha.gov/sites/default/files/publications/OSHA_FS-3698.pdf",
+      "failure_kind": "access_blocked",
+      "publication_page": "https://www.osha.gov/publications/bytopic/flood-cleanup",
+      "note": "The publisher permits browser access but may refuse automated requests. Capture compares the downloaded PDF with the installed worker-safety reference."
+    },
+    "colorado": {
+      "current_download_url": "https://archives.colorado.gov/sites/archives/files/documents/PROCEEDINGS%20OF%20THE%20CONSTITUTIONAL%20CONVENTION-tagged_0.pdf",
+      "failure_kind": "access_blocked",
+      "publication_page": "https://archives.colorado.gov/collections/laws-and-legal",
+      "note": "Historical constitutional convention proceedings published in 1907, including the constitution as adopted. This is not a current consolidated Colorado constitution."
     }
   }
 }

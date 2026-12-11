@@ -1,5 +1,11 @@
 # Remaining punch list
 
+## 2026-12-11 — Approved browser collection intake
+
+Registered Publisher-link capture is implemented and deployed on the prototype. Extension 1.3.0 arms exact approved URLs, reuses matching recent downloads, offers explicit older-download selection, and distinguishes missing extension/helper support. Acceptance: 989 Python tests, 347 subtests, one existing skip; JavaScript capture tests pass. Existing paired Windows native helper ping passes. Prototype rollback files: `/home/admin/capture-handoff-kzpauau_`. Actual Chrome extension reload and the two publisher-download comparisons remain outstanding: desktop control returned Access denied. Neither blocked reference was falsely marked verified.
+
+The user approved browser capture as the core collection workflow: explicitly choose **Add to Data Ark** for a newly found resource, capture the downloaded file plus source URL, title and retrieval date, then review its identity and destination before publication. Reuse the registered-resource update/capture path rather than adding an unrelated importer. Preserve previous verified editions, existing privacy rules, and clear missing-extension/helper guidance. Do not silently collect unrelated downloads. Registered Publisher-link capture is implemented separately; general new-resource intake is not yet implemented and must not be represented as available merely because its requirement is recorded here.
+
 ## 2026-12-08 integration follow-up
 
 Home Assistant caretaker configuration, disable controls and explicit connection testing are implemented, tested and deployed on the prototype. Current private settings and credentials were preserved. To make existing HA-originated notifications follow the same switch, validate and install the updated Data Ark HA package set; existing unrelated HA configuration is unchanged. The main package persists the last known enable choice so an offline Ark does not suppress an enabled loss-of-contact alert.

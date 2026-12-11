@@ -1,7 +1,24 @@
 // Only our exact Ark capture page is matched; passwords and SSH keys never enter this script.
 document.documentElement.dataset.arkCapture = 'ready';
+chrome.runtime.sendMessage({action:'ping'}).then(result=>{
+ document.documentElement.dataset.arkCaptureHelper=result.ok?'ready':'missing';
+ document.documentElement.dataset.arkCaptureHelperMessage=result.error||'';
+}).catch(()=>{document.documentElement.dataset.arkCaptureHelper='missing';});
 const delivered = new Map();
 document.addEventListener('click', async event => {
+  const existing=event.target.closest('button[data-existing-id]');
+  if(existing&&event.isTrusted){
+    const output=existing.parentElement.querySelector('[role=status]');
+    try{
+      const result=await chrome.runtime.sendMessage({action:'existing',id:existing.dataset.existingId});
+      if(result.error)throw Error(result.error);
+      output.replaceChildren();
+      if(!result.files?.length){output.textContent='No matching completed download was found in this browser. Open the publisher and download its PDF again.';return;}
+      output.append('Choose the downloaded file to verify: ');
+      for(const file of result.files){const choose=document.createElement('button');choose.type='button';choose.textContent=file.name+(file.date?' — '+new Date(file.date).toLocaleString():'');choose.onclick=async()=>{choose.disabled=true;try{const answer=await chrome.runtime.sendMessage({action:'adopt',id:existing.dataset.existingId,download_id:file.id,expected_sha256:existing.dataset.expectedHash});output.textContent=answer.error||'Selected download is being verified and imported.';}catch(e){output.textContent='Capture unavailable: '+e.message;}};output.append(choose);}
+    }catch(e){output.textContent='Could not use the existing download: '+e.message;}
+    return;
+  }
   if (event.target.closest('#check-updates') && event.isTrusted) {
     const button=event.target.closest('#check-updates');button.disabled=true;
     try { await chrome.runtime.sendMessage({action:'check_updates'}); }
@@ -11,8 +28,11 @@ document.addEventListener('click', async event => {
   const publisher=event.target.closest('a[data-arm-id]');
   if (publisher && event.isTrusted) {
     event.preventDefault();
-    const result=await chrome.runtime.sendMessage({action:'arm',id:publisher.dataset.armId,expected_sha256:publisher.dataset.expectedHash});
-    if (!result.error) window.open(publisher.href,'_blank','noopener');
+    const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;
+    let result;try{result=await chrome.runtime.sendMessage({action:'arm',id:publisher.dataset.armId,url:publisher.href,expected_sha256:publisher.dataset.expectedHash});}catch(e){result={error:e.message};}
+    const status=publisher.closest('section,li')?.querySelector('[data-capture-link-status],[role=status]');
+    if(status){status.dataset.active='true';status.textContent=result.error?'Publisher opened, but capture is unavailable: '+result.error:'Browser capture armed. Download this PDF within ten minutes; it will be verified and imported.';}
+    if(tab)tab.location.href=publisher.href;else if(status)status.textContent+=' Allow the publisher tab to open, or follow the link again.';
     return;
   }
   if (event.target.closest('#retry-capture') && event.isTrusted) {
@@ -33,6 +53,7 @@ document.addEventListener('click', async event => {
 async function refresh() {
   try {
     const result = await chrome.runtime.sendMessage({action:'status'});
+    for(const link of document.querySelectorAll('a[data-arm-id]')){const row=result[link.dataset.armId],output=link.closest('li')?.querySelector('[data-capture-link-status]');if(row&&output){output.dataset.active='true';output.textContent=row.message;if(row.state==='installed'&&delivered.get(link.dataset.armId)!==row.message){delivered.set(link.dataset.armId,row.message);document.dispatchEvent(new Event('ark-capture-refresh'));}}}
     const updates=result.__updates__;
     if(updates && document.querySelector('#update-status'))document.querySelector('#update-status').textContent=updates.message;
     for (const button of document.querySelectorAll('button[data-capture-id]')) {

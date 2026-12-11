@@ -9,6 +9,33 @@ server=load('capture_server',ROOT/'tools/import_browser_reference.py')
 host=load('capture_host',ROOT/'tools/browser-capture/native_host.py')
 
 class CaptureTests(unittest.TestCase):
+ def test_historical_jurisdiction_comparison_preserves_pdf_and_other_registrations(self):
+  from tools import install_jurisdictions as jurisdictions, library_removal as removal
+  from copy import deepcopy
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);collection='civic-reference/jurisdictions';folder=root/collection;folder.mkdir(parents=True)
+   data=b'%PDF-historical fixture';pdf=folder/'colorado.pdf';pdf.write_bytes(data);before=pdf.stat().st_mtime_ns
+   old={'id':'colorado','name':'Colorado','status':'installed','format':'pdf','filename':'colorado.pdf','sha256':hashlib.sha256(data).hexdigest()}
+   item={'id':'colorado','title':'Colorado historical proceedings (1907)','url':'https://archives.colorado.gov/approved.pdf','edition':'Historical proceedings, not a current constitution.'}
+   source=folder/'sources.json';source.write_text(json.dumps([old]));(root/'deploy/reference').mkdir(parents=True);(root/'deploy/reference/content-gaps.json').write_text('{"unavailable_entries":[]}');(root/'dataark.yaml').write_text('{}')
+   manifest={'assets':[{'id':'jurisdiction-colorado'},{'id':'another-resource'}],'repositories':[{'id':'civic-reference'}]}
+   with patch.object(server,'ROOT',root),patch.object(server,'MOUNT',root),patch.object(server,'target',return_value=('jurisdictions',collection,item,source,[old])),patch.object(server,'validate_pdf',return_value=770),patch.object(server,'save_status') as status,patch.object(jurisdictions,'publish'),patch.object(jurisdictions,'register') as register,patch.object(removal,'serialize',side_effect=json.dumps),patch('app.services.manifest.load_manifest',side_effect=lambda *a:deepcopy(manifest)),patch.object(server.subprocess,'run'):
+    answer=server.install({'id':'colorado','source_url':item['url'],'data':__import__('base64').b64encode(data).decode(),'captured_url':item['url'],'expected_sha256':old['sha256']})
+   self.assertTrue(answer['ok']);self.assertEqual(pdf.read_bytes(),data);self.assertEqual(pdf.stat().st_mtime_ns,before)
+   selected=register.call_args.args[0];self.assertEqual(len(selected),1);self.assertEqual(selected[0]['id'],'colorado')
+   self.assertIn('1907',selected[0]['document_kind']);self.assertIn('not a current',selected[0]['scope'])
+   self.assertEqual(status.call_args.args[1]['state'],'current')
+ def test_helper_probe_does_not_import_a_file(self):
+  with patch.object(host,'run_ark',return_value={'ok':True}) as run:
+   self.assertTrue(host.import_file({'operation':'ping'},{} )['ok'])
+   run.assert_called_once_with({'operation':'ping'},{})
+ def test_osha_and_historical_colorado_have_distinct_identity_checks(self):
+  with patch.object(server.subprocess,'check_output',side_effect=['Pages: 2\nEncrypted: no\n','OSHA Keeping Workers Safe During Disaster Cleanup']):
+   self.assertEqual(server.validate_pdf(b'%PDF-test','recovery-workers'),2)
+  with patch.object(server.subprocess,'check_output',side_effect=['Pages: 770\nEncrypted: no\n','Colorado Constitutional Convention 1907']):
+   self.assertEqual(server.validate_pdf(b'%PDF-test','colorado'),770)
+  with patch.object(server.subprocess,'check_output',side_effect=['Pages: 30\nEncrypted: no\n','Colorado current constitution']):
+   with self.assertRaises(ValueError):server.validate_pdf(b'%PDF-test','colorado')
  def test_comparison_distinguishes_bytes_from_edition(self):
   data=b'%PDF-original';old={'sha256':hashlib.sha256(data).hexdigest()}
   with patch.object(server,'validate_pdf',return_value=4):
