@@ -118,7 +118,12 @@ def projection(asset, repository, config, state, now):
     from app.services import browser_reviews
     manual = next((r for r in browser_reviews.cached_snapshot()['reviews'] if r['source_url'] == url), None)
     manual = manual if manual and browser_reviews.known_block(record) else None
+    from tools.publisher_review import automatic_candidate
+    can_update = policy_state == 'active' and automatic_candidate(asset['id'], url, record, asset)
+    blocked_reason = ('The latest publisher check did not provide a verified update. '+record.get('detail','')+' Automatic checks will retry; use Source settings to correct the link. The installed copy remains available.' if record.get('status') == 'error' else
+                      'No verified publisher change is waiting to install. The installed copy remains available.')
     return {'policy': 'source_check', 'interval': interval, 'enabled': enabled,
+            'can_update': bool(can_update), 'update_blocked_reason': None if can_update else blocked_reason,
             'warning_snoozed':warning_snoozed(config,url,now), 'warning_snoozed_until':date(config.get('source_policies',{}).get(url,{}).get('snoozed_until')), 'source_state':policy_state, 'consecutive_failures':record.get('consecutive_failures',0), 'failure_category':failure_category(record), 'browser_review': manual,
             'last_checked': last, 'last_success': date(record.get('checked_at')),
             'next_due': due, 'due_now': enabled and (not last or attempt + seconds <= now),

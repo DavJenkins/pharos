@@ -1,5 +1,11 @@
 # Codex punch list
 
+## 2026-12-11 — Blocked publisher update action
+
+The recovery field guide's HUD URL returned an empty HTML response to the Ark. The saved PDF remained intact, but the dialog offered an ineligible update action. Source projections now expose eligibility using the same verified-candidate predicate as the updater; the dialog explains blocked checks and offers Source settings instead of an update that the backend will reject. A prepared verified candidate remains installable. Isolated verification: 986 Python tests and 347 subtests pass (one existing skip), plus all seven publisher-dialog JavaScript tests.
+
+The original co-publisher's official download supplies the September 2019 revised *A Field Guide for Flooded Home Cleanup*. Its PDF structure and SHA-256 were verified, and the existing updater installed it while retaining the previous file and source provenance. Catalogue title and edition metadata identify the revised guide; other resources and private integration settings are unchanged.
+
 ## 2026-12-08 — Home Assistant caretaker controls
 
 Implemented: existing private integration can be configured and disabled from the System Connectivity group, with an explicit read-only connection test. Disabling preserves credentials and delivery queues; no changes to ordinary Ark functions or public health data. Legacy configuration remains enabled by default. Saved credentials are never returned. Current HA package templates gate their actions on the switch; independently installed older HA packages require updating or disabling on HA. No live HA configuration is changed by saving Ark settings.

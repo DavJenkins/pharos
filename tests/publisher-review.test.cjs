@@ -15,6 +15,16 @@ test('ready is a confirmation state; only installed or kept is success',()=>{
  h.run("renderPublisherReview({state:'installed'})");
  assert.match(h.nodes.get('[data-review-status]').className,/state-success/);
 });
+
+test('a failed publisher check offers source settings instead of an impossible update',()=>{
+ const h=harness();h.run("publisherReviewItem={id:'guide',update:{can_update:false,update_blocked_reason:'Publisher did not return a PDF. Installed copy remains available.'}};renderPublisherReview({state:'idle'})");
+ assert.equal(h.nodes.get('[data-review-prepare]').hidden,true);
+ assert.match(h.nodes.get('[data-review-status]').textContent,/did not return a PDF/);
+ assert.equal(h.nodes.get('[data-review-source]').hidden,false);
+ h.run("renderPublisherReview({state:'ready'})");
+ assert.equal(h.nodes.get('[data-review-source]').hidden,true);
+ assert.equal(h.nodes.get('[data-review-install]').hidden,false);
+});
 test('a rejected action remains visible after successful progress polling',async()=>{
  const h=harness();await h.run("openPublisherReview({id:'map',title:'Map'})");
  h.context.request=async(path,options)=>{if(options)throw new Error('Source changed. Prepare again.');return {state:'ready',job:'a',message:'Candidate verified. Choose Install.'};};

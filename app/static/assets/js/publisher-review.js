@@ -35,7 +35,8 @@ publisherDialog.addEventListener('close',()=>refresh());
 function renderPublisherReview(job){
  publisherReviewJob=job;
  const loading=job.state==='loading',active=loading||['queued','preparing','installing'].includes(job.state),ready=job.state==='ready';
- reviewEl('status').textContent=job.message||'Prepare a candidate on the Ark. Downloaded files are verified before you choose what to install. Existing copies remain available.';
+ const blocked=publisherReviewItem?.update?.can_update===false;
+ reviewEl('status').textContent=job.message||(!active&&!ready&&blocked?publisherReviewItem.update.update_blocked_reason:null)||'Updates are downloaded and verified before installation. Existing copies remain available.';
  reviewEl('status').className='operation-state state-'+(job.state==='failed'?'error':['installed','kept'].includes(job.state)?'success':active?'working':'confirm');
  reviewEl('summary').textContent=job.summary||'';
  let metrics=publisherDialog.querySelector('.publisher-review-metrics');
@@ -50,7 +51,10 @@ function renderPublisherReview(job){
  let bar=publisherDialog.querySelector('.publisher-review-progress');
  if(!bar){bar=document.createElement('progress');bar.className='publisher-review-progress';bar.max=100;bar.setAttribute('aria-label','Current installation phase progress');metrics.after(bar);}
  bar.hidden=!active||percent===null;bar.value=percent||0;
- reviewEl('prepare').hidden=active||ready;reviewEl('prepare').textContent=job.state==='idle'?'Update now':'Retry update';
+ reviewEl('prepare').hidden=active||ready||blocked;reviewEl('prepare').textContent=job.state==='idle'?'Update now':'Retry update';
+ let sourceButton=reviewEl('source');
+ if(!sourceButton){sourceButton=document.createElement('button');sourceButton.type='button';sourceButton.setAttribute('data-review-source','');sourceButton.textContent='Source settings…';reviewEl('error').after(sourceButton);sourceButton.onclick=()=>{const item=publisherReviewItem;publisherDialog.close();openSourceSettings(item);};}
+ sourceButton.hidden=active||ready||!blocked;
  reviewEl('install').hidden=!ready;reviewEl('install').textContent=job.edition&&job.kind==='document'?'Add '+job.edition.edition+' edition':'Install verified candidate';
  reviewEl('keep').hidden=!ready;
  reviewEl('comparison').hidden=!ready||!('diff' in job);

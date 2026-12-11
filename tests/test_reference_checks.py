@@ -16,6 +16,19 @@ class Response(io.BytesIO):
         super().__init__(data); self.headers = headers or {}; self.url = 'https://publisher.test/file'
 
 class ReferenceChecksTests(unittest.TestCase):
+    def test_projection_blocks_failed_checks_but_allows_a_verified_changed_pdf(self):
+        asset={'id':'guide','relative_path':'guide.pdf','download_url':'https://publisher.example/guide.pdf'}
+        config={'enabled':True,'interval':'7d'}
+        record={'status':'error','detail':'Publisher did not return a PDF','pending_change':False}
+        with patch.object(view,'settings',return_value=config),patch('app.services.browser_reviews.cached_snapshot',return_value={'reviews':[]}):
+            result=view.projection(asset,{'enabled':True},config,{'sources':{asset['download_url']:record}},100)
+            self.assertFalse(result['can_update'])
+            self.assertIn('did not return a PDF',result['update_blocked_reason'])
+            record.update(status='changed',pending_change=True,fingerprint='a'*64)
+            result=view.projection(asset,{'enabled':True},config,{'sources':{asset['download_url']:record}},100)
+            self.assertTrue(result['can_update'])
+            self.assertIsNone(result['update_blocked_reason'])
+
     def test_retired_map_discovers_bounded_header_without_touching_map(self):
         url='https://build.protomaps.com/20261022.pmtiles'
         asset=dict(self.asset,relative_path='maps/usa.pmtiles')
