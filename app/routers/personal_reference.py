@@ -185,3 +185,39 @@ async def restore(request:Request):
             await run_in_threadpool(file.write,chunk)
         file.flush()
         return await call(library.restore,Path(file.name))
+
+
+@router.get('/intake')
+async def intake(request:Request):
+    await caretaker(request)
+    from app.services import browser_intake
+    return JSONResponse(await call(browser_intake.snapshot),headers={'Cache-Control':'no-store'})
+
+
+@router.get('/intake/{token}/file')
+async def intake_file(token:str,request:Request):
+    await caretaker(request)
+    from app.services import browser_intake
+    path=await call(browser_intake.document,token)
+    if not path.is_file():raise HTTPException(404,'Intake file is unavailable')
+    return FileResponse(path,media_type='application/pdf',filename='captured-reference.pdf',headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+
+
+@router.post('/intake/{token}/preview')
+async def intake_preview(token:str,request:Request):
+    await caretaker(request)
+    raw=await body(request,2048,'application/json')
+    try:
+        value=json.loads(raw)
+        if not isinstance(value,dict) or set(value)!={'title','collection'}:raise ValueError()
+    except (ValueError,TypeError):raise HTTPException(400,'Review the title and collection') from None
+    from app.services import browser_intake
+    return JSONResponse(await call(browser_intake.preview,token,value['title'],value['collection']),headers={'Cache-Control':'no-store'})
+
+
+@router.post('/intake/{token}/discard')
+async def intake_discard(token:str,request:Request):
+    await caretaker(request)
+    if await body(request,32,'application/json')!=b'{}':raise HTTPException(400,'Unexpected discard options')
+    from app.services import browser_intake
+    return await call(browser_intake.discard,token)

@@ -20,7 +20,7 @@ def main():
  targets.append({'id':'colorado','asset_id':'jurisdiction-colorado','format':'pdf','title':'Colorado — historical constitutional convention proceedings (1907)','url':colorado['current_download_url'],'collection':'civic-reference/jurisdictions','source':colorado})
  source=ROOT/'tools/browser-capture';data=(json.dumps(targets,ensure_ascii=False,indent=2)+'\n').encode();(source/'targets.json').write_bytes(data)
  output=ROOT/'app/static/assets/downloads';output.mkdir(parents=True,exist_ok=True);(output/'capture-targets.json').write_bytes(data)
- names=['README.md','background.js','content.js','install.ps1','install.cmd','manifest.json','native_host.py','targets.json']
+ names=['popup.html','popup.js','README.md','background.js','content.js','install.ps1','install.cmd','manifest.json','native_host.py','targets.json']
  with zipfile.ZipFile(output/'dataark-browser-capture.zip','w',compression=zipfile.ZIP_DEFLATED) as archive:
   for name in names:
    entry=zipfile.ZipInfo(name,(2026,10,24,0,0,0));entry.compress_type=zipfile.ZIP_DEFLATED;entry.external_attr=0o644<<16;archive.writestr(entry,(source/name).read_bytes())

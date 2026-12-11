@@ -9,9 +9,14 @@ def import_file(message, config):
         return run_ark({'operation':'ping'},config)
     if message.get('operation') == 'check_updates':
         return run_ark({'operation':'check_updates'},config)
+    intake=message.get('operation')=='intake'
+    if intake:
+        from urllib.parse import urlsplit
+        url=urlsplit(message.get('url',''))
+        if url.scheme!='https' or not url.hostname or url.username or url.password:raise ValueError('Choose a public HTTPS source URL')
     targets = json.loads((ROOT / 'targets.json').read_text(encoding='utf-8'))
     item = next((x for x in targets if x['id'] == message.get('id')), None)
-    if not item or message.get('url') != item['url']:
+    if not intake and (not item or message.get('url') != item['url']):
         raise ValueError('Download does not match an approved publisher request.')
     file = Path(message['filename']).resolve(strict=True)
     allowed = [Path(x).resolve(strict=True) for x in config['download_directories']]
@@ -20,6 +25,8 @@ def import_file(message, config):
     with file.open('rb') as stream: data = stream.read(MAX+1)
     if len(data) > MAX or not data.startswith(b'%PDF-'):
         raise ValueError('Downloaded response is not a PDF, or exceeds 30 MiB. Nothing was installed.')
+    if intake:
+        return run_ark({'operation':'intake','source_url':message['url'],'title':message.get('title',''),'data':base64.b64encode(data).decode()},config)
     payload = {'id':item['id'],'source_url':item['url'],'captured_url':message.get('final_url',item['url']), 'data':base64.b64encode(data).decode(), 'expected_sha256':message.get('expected_sha256')}
     return run_ark(payload,config)
 
@@ -51,6 +58,7 @@ def run_ark(payload,config):
             if result.returncode == 255: continue
             raise ValueError(errors[-1]) from None
         if not isinstance(answer,dict) or 'ok' not in answer: raise ValueError('Invalid Ark response.')
+        if payload.get('operation')=='intake' and answer.get('ok'):answer['review_url']='http://'+host+'/add-to-ark.html'
         return answer
     raise ValueError('Cannot reach the paired Ark. '+ ' / '.join(errors))
 

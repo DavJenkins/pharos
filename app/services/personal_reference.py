@@ -262,7 +262,18 @@ def claim_public_preview(token):
         plan=db.execute('SELECT * FROM public_previews WHERE token=?',(token,)).fetchone();now=time.time()
         if not plan or plan['expires']<now:raise ValueError('Preview expired; review this reference again')
         if plan['claimed'] and now-plan['claimed']<360:raise ValueError('Reference publication is already running; wait before retrying')
-        value=json.loads(plan['value']);row=db.execute('SELECT * FROM documents WHERE id=?',(value['document'],)).fetchone()
+        value=json.loads(plan['value'])
+        if 'intake' in value:
+            from app.services import browser_intake
+            row=db.execute('SELECT value,created FROM browser_intake WHERE id=?',(value['intake'],)).fetchone()
+            if not row or row['created']<now-browser_intake.TTL:raise ValueError('Intake expired; capture it again')
+            path=browser_intake.path(value['intake'])
+            data=path.read_bytes()
+            if hashlib.sha256(data).hexdigest()!=value['hash']:raise ValueError('Captured PDF changed; capture it again')
+            validate_pdf(data,[])
+            db.execute('UPDATE public_previews SET claimed=? WHERE token=?',(now,token))
+            return value,path
+        row=db.execute('SELECT * FROM documents WHERE id=?',(value['document'],)).fetchone()
         if not row or row['hash']!=value['hash'] or row['generation']!=value['generation']:raise ValueError('The private document changed; review its current edition again')
         spec=json.loads(row['value'])
         source=spec.get('url') if spec['mode']=='managed' else None

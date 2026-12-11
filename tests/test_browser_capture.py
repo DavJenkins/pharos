@@ -9,6 +9,17 @@ server=load('capture_server',ROOT/'tools/import_browser_reference.py')
 host=load('capture_host',ROOT/'tools/browser-capture/native_host.py')
 
 class CaptureTests(unittest.TestCase):
+ def test_general_intake_helper_accepts_only_selected_download_folder(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);downloads=root/'Downloads';downloads.mkdir();file=downloads/'selected.pdf';file.write_bytes(b'%PDF-selected')
+   config={'download_directories':[str(downloads)]}
+   message={'operation':'intake','filename':str(file),'url':'https://publisher.example/guide.pdf','title':'A guide'}
+   with patch.object(host,'run_ark',return_value={'ok':True}) as run:
+    self.assertTrue(host.import_file(message,config)['ok']);self.assertEqual(run.call_args.args[0]['operation'],'intake');self.assertEqual(run.call_args.args[0]['source_url'],message['url'])
+   other=root/'unselected.pdf';other.write_bytes(b'%PDF-other');message['filename']=str(other)
+   with patch.object(host,'run_ark') as run:
+    with self.assertRaises(ValueError):host.import_file(message,config)
+    run.assert_not_called()
  def test_historical_jurisdiction_comparison_preserves_pdf_and_other_registrations(self):
   from tools import install_jurisdictions as jurisdictions, library_removal as removal
   from copy import deepcopy

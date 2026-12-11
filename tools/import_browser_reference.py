@@ -190,6 +190,13 @@ def main():
   payload=json.loads(raw)
   if payload.get('operation')=='ping':
    print(json.dumps({'ok':True,'message':'Paired Ark capture helper is available.'}));return
+  if payload.get('operation')=='intake':
+   from tools.publish_reference import private_account
+   from app.services import browser_intake
+   data=base64.b64decode(payload['data'],validate=True)
+   if len(data)>MAX:raise ValueError('PDF exceeds the browser capture limit')
+   with private_account():answer=browser_intake.stage(data,payload['source_url'],payload['title'])
+   print(json.dumps(answer));return
   if not Path('/mnt/storage').is_mount():raise ValueError('Content drive is not mounted.')
   with Path('/var/lib/dataark/updates/browser-capture.lock').open('a') as lock:
    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

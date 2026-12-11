@@ -47,7 +47,7 @@ def unique(pairs):
     return result
 
 # Fixed destinations; packages cannot introduce arbitrary privileged paths or hooks.
-ROOT_PAGES = frozenset(['activities.html', 'callsigns.html', 'capture.html', 'card.html', 'clone.html', 'coloring.html', 'community.html', 'container.html', 'content.html', 'external-library.html', 'learning.html', 'library.html', 'logs.html', 'make-ark.html', 'maps.html', 'pdf-forms.html', 'personal-reference.html', 'power.html', 'printables.html', 'radio-study.html', 'recipient.html', 'recovery.html', 'resources.html', 'software.html', 'setup.html', 'storage.html', 'usage.html'])
+ROOT_PAGES = frozenset(['add-to-ark.html', 'activities.html', 'callsigns.html', 'capture.html', 'card.html', 'clone.html', 'coloring.html', 'community.html', 'container.html', 'content.html', 'external-library.html', 'learning.html', 'library.html', 'logs.html', 'make-ark.html', 'maps.html', 'pdf-forms.html', 'personal-reference.html', 'power.html', 'printables.html', 'radio-study.html', 'recipient.html', 'recovery.html', 'resources.html', 'software.html', 'setup.html', 'storage.html', 'usage.html'])
 HELPERS = frozenset({
  'dataark-library','dataark-wifi-roles','wifi_interfaces.py',
  'software_update.py','dataark-software-update','update_notifications.py','software_collection_events.py',

@@ -15,6 +15,19 @@ async function setStatus(id, state, message) {
 }
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   (async () => {
+    if(sender.url===chrome.runtime.getURL('popup.html')){
+      if(message.action==='intake-list'){
+        const files=await chrome.downloads.search({state:'complete',exists:true,orderBy:['-startTime'],limit:50});
+        return {files:files.filter(x=>x.mime==='application/pdf'||/\.pdf$/i.test(x.filename)).slice(0,20).map(x=>({id:x.id,name:x.filename.split(/[\\/]/).pop(),url:x.url,date:x.endTime||x.startTime}))};
+      }
+      if(message.action==='intake'){
+        if(!Number.isSafeInteger(message.download_id))throw Error('Choose a completed PDF download.');
+        const [file]=await chrome.downloads.search({id:message.download_id});
+        if(!file||file.state!=='complete'||file.exists===false)throw Error('Download is no longer available.');
+        return nativeRequest({operation:'intake',filename:file.filename,url:message.url,title:message.title});
+      }
+      throw Error('Unknown intake action.');
+    }
     const u = new URL(sender.url);
     if (!['dataark','dataark.lan','dataark.local','192.168.40.123','192.168.40.70','192.168.8.112','192.168.4.1'].includes(u.hostname) || !['http:','https:'].includes(u.protocol) || !['/capture.html','/library.html'].includes(u.pathname)) throw Error('Use the Ark capture page or Manage Library.');
     if(u.pathname==='/library.html'&&!['status','ping','arm'].includes(message.action))throw Error('Use the Ark capture page for this action.');
@@ -33,7 +46,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
       const downloads=(await chrome.storage.local.get('downloads')).downloads||{};downloads[file.id]={...target,expected_sha256:message.expected_sha256};await chrome.storage.local.set({downloads});await inspect(file.id);return {ok:true};
     }
     if (message.action === 'check_updates') {
-      await setStatus('__updates__','checking','Checking installed captures against their pinned publisher URLs…');
+      await setStatus('__updates__','checking','Checking installed captures against their pinned publisher URLsâ€¦');
       let result;
       try{result=await nativeRequest({operation:'check_updates'});}
       catch(e){await setStatus('__updates__','failed',e.message);throw e;}
@@ -66,7 +79,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     const downloadId = await chrome.downloads.download({url:item.url, filename:'DataArk/'+item.id+'.pdf', saveAs:false, conflictAction:'uniquify'});
     const downloads = (await chrome.storage.local.get('downloads')).downloads || {};
     downloads[downloadId] = {...item,expected_sha256:message.expected_sha256}; await chrome.storage.local.set({downloads});
-    await setStatus(item.id, 'downloading', 'Downloading in Chrome…');
+    await setStatus(item.id, 'downloading', 'Downloading in Chromeâ€¦');
     await inspect(downloadId); return {ok:true};
   })().then(reply).catch(e => reply({error:e.message})); return true;
 });
@@ -80,7 +93,7 @@ async function inspect(downloadId) {
   }
   if (item.state !== 'complete') return;
   jobs.set(downloadId,true);
-  await setStatus(target.id,'importing','Downloaded; validating and importing into the Ark…');
+  await setStatus(target.id,'importing','Downloaded; validating and importing into the Arkâ€¦');
   const port = chrome.runtime.connectNative(HOST); activePorts.add(port);
   let answered = false;
   port.onMessage.addListener(async result => {

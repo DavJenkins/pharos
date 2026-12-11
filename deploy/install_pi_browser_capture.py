@@ -28,7 +28,7 @@ def main():
  for directory in [EXTENSION,HOST]:
   if directory.is_symlink():raise SystemExit('Refusing symlink directory')
   directory.mkdir(parents=True,exist_ok=True);os.chown(directory,0,0);directory.chmod(0o755)
- for name in ['manifest.json','background.js','content.js','targets.json']:
+ for name in ['manifest.json','background.js','content.js','popup.html','popup.js','targets.json']:
   put(EXTENSION/name,(source/name).read_bytes())
  for name in ['native_host.py','targets.json']:
   put(HOST/name,(source/name).read_bytes())

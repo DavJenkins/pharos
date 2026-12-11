@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const events=()=>({listeners:[],addListener(fn){this.listeners.push(fn);}});
 const state={};let captures=0;let downloads=0;
-const chrome={storage:{local:{async get(key){return {[key]:structuredClone(state[key])};},async set(value){Object.assign(state,structuredClone(value));}}},runtime:{onMessage:events(),onStartup:events(),getURL:x=>'extension://'+x,connectNative(){captures++;const p={onMessage:events(),onDisconnect:events(),postMessage(message){if(message.operation!=='check_updates')assert.equal(message.id,'ss5');queueMicrotask(()=>p.onMessage.listeners.forEach(fn=>fn({ok:true,message:message.operation==='check_updates'?'Checks complete.':'Installed.'})));},disconnect(){p.onDisconnect.listeners.forEach(fn=>fn());}};return p;}},downloads:{onChanged:events(),onCreated:events(),async download(options){downloads++;assert.equal(options.saveAs,false);return 7;},async search(){return [{id:7,state:'complete',url:'https://www.ssa.gov/online/ss-5.pdf',filename:'C:\\Users\\Dave\\Downloads\\DataArk\\ss5.pdf'}];}}};
+const chrome={storage:{local:{async get(key){return {[key]:structuredClone(state[key])};},async set(value){Object.assign(state,structuredClone(value));}}},runtime:{onMessage:events(),onStartup:events(),getURL:x=>'extension://'+x,connectNative(){captures++;const p={onMessage:events(),onDisconnect:events(),postMessage(message){if(!['check_updates','intake'].includes(message.operation))assert.equal(message.id,'ss5');queueMicrotask(()=>p.onMessage.listeners.forEach(fn=>fn({ok:true,message:message.operation==='check_updates'?'Checks complete.':'Installed.'})));},disconnect(){p.onDisconnect.listeners.forEach(fn=>fn());}};return p;}},downloads:{onChanged:events(),onCreated:events(),async download(options){downloads++;assert.equal(options.saveAs,false);return 7;},async search(){return [{id:7,state:'complete',url:'https://www.ssa.gov/online/ss-5.pdf',filename:'C:\\Users\\Dave\\Downloads\\DataArk\\ss5.pdf'}];}}};
 const context=vm.createContext({chrome,URL,Map,Set,Date,fetch:async()=>({json:async()=>[{id:'ss5',url:'https://www.ssa.gov/online/ss-5.pdf'}]})});
 vm.runInContext(fs.readFileSync(new URL('../tools/browser-capture/background.js',import.meta.url),'utf8'),context);
 const send=(message,url='http://dataark/capture.html')=>new Promise(resolve=>chrome.runtime.onMessage.listeners[0](message,{url},resolve));
@@ -29,3 +29,10 @@ chrome.downloads.search=async()=>[{id:8,state:'complete',url:'https://unrelated.
 assert.match((await send({action:'adopt',id:'ss5',download_id:8})).error,/does not match/);assert.equal(captures,3);
 assert.equal((await send({action:'check_updates'})).ok,true);assert.equal(state.status.__updates__.state,'checked');
 console.log('Browser capture: wrong origin/target rejected; selected download imported; unrelated download ignored.');
+
+assert.match((await send({action:'intake',download_id:8,url:'https://publisher.example/a.pdf',title:'Guide'})).error,/Unknown capture action/);
+const popup='extension://popup.html';
+assert.equal((await send({action:'intake-list'},popup)).files.length,1);
+assert.equal((await send({action:'intake',download_id:8,url:'https://publisher.example/a.pdf',title:'Guide'},popup)).ok,true);
+assert.match((await send({action:'intake',download_id:'8'},popup)).error,/completed PDF/);
+assert.match((await send({action:'intake-list'},'https://evil.example/popup.html')).error,/capture page/);

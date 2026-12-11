@@ -103,3 +103,16 @@ Organization-enforced Group Policy can still prevent execution; ask that compute
 Some references are preserved as attributed HTML snapshots rather than PDFs. They appear alongside installed PDFs on the capture page, with links to the saved copy and current publisher page. These entries do not offer PDF download or import buttons.
 
 Compare both versions before choosing **Confirm compared — no changes**. The caretaker password is required. Confirmation records a visual comparison against the saved file’s current SHA-256 and advances its configured review date; it does not download, replace or certify the publisher’s content. If the publisher text changed, cancel and arrange a newly reviewed snapshot. A changed or missing local file cannot be acknowledged against an old hash. The tenth-edition Massachusetts building-code introduction uses a 90-day review interval.
+
+
+## Add a newly found reference
+
+Download the publisher's PDF in Chrome. Open the **Data Ark Download Capture** extension and choose the completed download under **Add to Data Ark**. Review its title and public HTTPS source address, then choose **Capture for review**. Only that chosen file is transferred to the paired Ark; this does not publish it or collect unrelated downloads. No additional browsing permissions are required. The suggested title comes from the download filename and can be edited.
+
+Open **Manage Library → Add to Data Ark**, unlock, and refresh intake. Read the captured PDF, edit its title and choose an existing collection. **Review publication** shows its source, SHA-256 and destination. Explicit confirmation followed by **Publish reference** queues the normal library configuration publication. It enables the chosen collection and records a local PDF asset. An already registered identical file is retained rather than overwritten.
+
+Published references include the source URL and retrieval time, work offline, and participate in the existing content profile, backup and restoration mechanisms. The captured copy is pinned: no automatic replacement or arbitrary new updater adapter is inferred from a source URL. Recovery records mark it local-only; preserve the file in a content backup. A source link alone cannot reconstruct a blocked browser download.
+
+This intake supports PDF files up to 30 MiB. It checks PDF structure and checksum; the caretaker checks identity and suitability by reading it. HTML pages, videos, arbitrary installers and whole websites are not silently converted into PDFs or mirrored. Missing helper/pairing errors appear in the extension. Install/reload extension version 1.4 or newer, with the paired native helper, to use intake.
+
+Unpublished files are staging, not installed library content or permanent backups. Staging is bounded to 20 PDFs and 256 MiB, with a 256 MiB free-space reserve. Files expire after seven days; cleanup runs on intake activity. Discard removes only an unpublished staged copy, not the original browser download or installed content. Interrupted file writes are accounted for in the quota and expired orphan files are removed on later activity. Constants `TTL`, `MAX_FILES` and `MAX_BYTES` are documented in `app/services/browser_intake.py`; they do not change edition-retention policy.

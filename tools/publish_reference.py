@@ -38,6 +38,14 @@ def finish(token,success):
     with private_account():private.finish_public_preview(token,success)
 
 
+def finish_intake(plan):
+    if plan.get('intake'):
+        from app.services import browser_intake
+        try:
+            with private_account():browser_intake.discard(plan['intake'])
+        except OSError:pass  # Queued publication remains successful; staging expires.
+
+
 def _publish(payload):
     if not isinstance(payload,dict) or set(payload)!={'action','token','confirm_public'} or payload['action']!='publish_reference' or payload['confirm_public'] is not True:raise ValueError('Explicitly confirm a reviewed public reference')
     token=payload['token'];claimed=False;created=False;target=None;asset=None
@@ -45,11 +53,14 @@ def _publish(payload):
         with private_account():
             plan,source=private.claim_public_preview(token);content=source.read_bytes()
         claimed=True;asset=plan['asset']
+        private.identity(asset['id'])
+        if asset['relative_path']!='reference-manuals/'+asset['id']+'.pdf' or asset['service_endpoint']!='/library-files/'+asset['relative_path']:raise ValueError('Unsafe reviewed reference destination')
         raw,live=config.current()
         existing=next((a for a in live['assets'] if not a.get('removed') and (a['id']==asset['id'] or (asset.get('download_url') and a.get('download_url')==asset['download_url'])) and a.get('category')=='pdf_reference'),None)
         if existing:
-            finish(token,True);claimed=False
+            finish(token,True);claimed=False;finish_intake(plan)
             return {'message':'This publisher document is already registered in the reference library. Its current edition was retained.','asset_id':existing['id'],'url':existing.get('service_endpoint','/library-files/'+existing['relative_path'])}
+        if plan.get('intake') and not any(r['id']==asset['repository_id'] and r.get('category')=='content_sources' and not r.get('removed') for r in live['repositories']):raise ValueError('Destination collection changed; preview again')
         mount=Path(live['system']['base_mount'])
         if mount==Path('/') or mount.is_symlink() or not mount.is_mount():raise ValueError('The configured content drive must be mounted before publishing a reference')
         with private_account():
@@ -63,20 +74,24 @@ def _publish(payload):
             if target.exists():
                 if hashlib.sha256(target.read_bytes()).hexdigest()!=asset['expected_hash']:raise ValueError('A different public edition already occupies this reference path')
             else:
+                if __import__('shutil').disk_usage(mount).free<len(content)+256*1024**2:raise ValueError('Content storage needs more free space before publication')
                 with tempfile.NamedTemporaryFile(dir=folder,prefix='.reference-',delete=False) as file:
                     temporary=Path(file.name);file.write(content);file.flush();os.fsync(file.fileno())
                 try:temporary.chmod(0o644);os.replace(temporary,target);created=True
                 finally:temporary.unlink(missing_ok=True)
         data=copy.deepcopy(config.public(live))
         repository=next((r for r in data['repositories'] if r['id']=='repairs'),None)
-        if repository is None:
+        if repository is None and not plan.get('intake'):
             data['repositories'].append({'id':'repairs','category':'content_sources','title':'Repairs & Maintenance','description':'Manufacturer reference manuals and practical repair information.','artwork':{'path':'app/static/assets/icons/Repair.png','alt':'Repairs and maintenance'},'links':[],'update_policy':'manual','refresh_interval':'never'})
-        else:repository['enabled']=True
+        elif repository is not None and not plan.get('intake'):repository['enabled']=True
+        if plan.get('intake'):
+            next(r for r in data['repositories'] if r['id']==asset['repository_id'])['enabled']=True
         if any(a['id']==asset['id'] for a in data['assets']):raise ValueError('Reference identity conflicts with an existing asset; review it in Manage Library')
         data['assets'].append(asset)
         job=config.queue(config.dump(data),config.revision(raw))
         subprocess.run(['/usr/bin/systemctl','start','--no-block','dataark-configuration-publish.service'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
         finish(token,True);claimed=False
+        finish_intake(plan)
         private.notify('public_reference_queued')
         return {'message':'Reference queued for library publication.','state':'queued','id':job['id'],'asset_id':asset['id'],'url':asset['service_endpoint']}
     except BaseException:
