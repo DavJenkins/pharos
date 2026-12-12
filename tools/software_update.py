@@ -56,6 +56,7 @@ HELPERS = frozenset({
  'dataark-remote-access','dataark-service-logs',
 })
 UNITS = frozenset({
+ 'dataark-reporting-watch.service','dataark-reporting-watch.timer',
  'dataark-software-update.service','dataark-software-recover.service',
  'dataark-software-boot-recover.service','dataark-software-verify-recovery.service',
  'dataark-os-update-monitor.service','dataark-os-update-monitor.timer','dataark-wifi-roles.service',

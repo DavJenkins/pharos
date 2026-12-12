@@ -16,6 +16,7 @@ const DataArkStatus = {
     //------------------------------------------------------------------
 
     observedAt: null,
+    reportingFailed: false,
     restore() {
         try {
             const saved = JSON.parse(sessionStorage.getItem('dataark.status.v1'));
@@ -29,7 +30,8 @@ const DataArkStatus = {
     },
     async refresh() {
 
-        this.data = await DataArkAPI.getStatus();
+        try {this.data = await DataArkAPI.getStatus();this.reportingFailed=false;}
+        catch(error){this.reportingFailed=true;throw error;}
         this.observedAt = Date.now();
         try { sessionStorage.setItem('dataark.status.v1', JSON.stringify({at:this.observedAt,data:this.data})); } catch (_) {}
         this.renderLinks();

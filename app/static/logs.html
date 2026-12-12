@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="/assets/css/ark-pages.css?v=0d1bad11b6560326"><link rel="stylesheet" href="/assets/css/page-close.css?v=371cdf1a141503fb"><link rel="stylesheet" href="/assets/css/ark-brand.css?v=3"></head>
 <body><main class="ark-page"><header class="ark-app-masthead"><div class="ark-page-brand ark-shared-brand"><a class="ark-maker" href="https://www.dejsoftware.com/" title="DEJ Software website (internet required)"><img src="/assets/dej-software-footer.webp" alt="DEJ Software™" width="1024" height="192"></a><a class="ark-home" href="/"><span class="ark-product-wordmark" role="img" aria-label="Pharos Data Ark"><span class="ark-pharos-part"><img src="/assets/pharos-data-ark-clean.png" alt=""></span><span class="ark-data-part"><img src="/assets/pharos-data-ark-clean.png" alt=""></span></span></a></div></header>
   <a href="/">Back to dashboard</a>
-  <h1>Recent Events</h1>
+  <h1>Events and diagnostics</h1>
+  <section id="reporting"><h2>Reporting incidents</h2><p>Failures and confirmed recoveries are kept in the bounded local event history. Repeated checks do not create repeated incidents.</p><p><a href="/docs/20-Administration/Support.html#status-reporting-failures">Troubleshooting and repair instructions</a></p><p id="reporting-status" role="status"></p><div id="reporting-incidents"></div><details><summary>Recent reporting history</summary><ul id="reporting-history"></ul></details></section><h2>Application events</h2>
   <p>Shows up to the latest 1,000 events, newest first.</p>
   <label>Filter events <input id="search" type="search"></label>
   <button id="refresh" type="button">Refresh</button>
@@ -29,6 +30,15 @@
       const status = document.getElementById("status");
       button.disabled = true;
       status.textContent = "Loading events…";
+      try {
+        const response=await fetch('/api/events/reporting',{cache:'no-store'});
+        if(!response.ok)throw Error('Incident history unavailable. Use Service logs → Ark application, or the offline troubleshooting commands.');
+        const incidents=await response.json(),box=document.getElementById('reporting-incidents');box.replaceChildren();
+        document.getElementById('reporting-status').textContent=incidents.active.length?incidents.active.length+' active reporting incident(s).':'No active reporting incidents.';
+        for(const item of incidents.active){const p=document.createElement('p'),a=document.createElement('a');a.textContent=item.title;a.href=incidents.help_url;p.append(a);box.append(p);}
+        const history=document.getElementById('reporting-history');history.replaceChildren();
+        for(const item of incidents.history.slice().reverse()){const row=document.createElement('li');row.textContent=new Date(item.timestamp).toLocaleString()+' — '+item.title;history.append(row);}
+      }catch(error){document.getElementById('reporting-status').textContent=error.message;}
       try {
         events = (await DataArkAPI.getEvents(1000)).reverse();
         render();

@@ -6,7 +6,7 @@ import subprocess
 import sys
 import threading
 
-SERVICES={'application':'dataark.service','publisher-checks':'dataark-reference-checks.service',
+SERVICES={'reporting-check':'dataark-reporting-watch.service','application':'dataark.service','publisher-checks':'dataark-reference-checks.service',
           'publisher-updates':'dataark-publisher-auto.service','archive-updates':'dataark-update.service',
           'web-server':'apache2.service','software-updates':'dataark-software-update.service'}
 WINDOWS={'15m':'15 minutes ago','1h':'1 hour ago','today':'today','24h':'24 hours ago'}

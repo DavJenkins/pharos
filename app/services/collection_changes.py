@@ -17,7 +17,7 @@ KEEP = 1000
 KINDS = {'suggested', 'approved', 'queued', 'request_started', 'downloading',
          'verifying', 'activating', 'publishing', 'installed', 'removed',
          'rejected', 'cancelled', 'failed', 'configuration_queued',
-         'configuration_published', 'configuration_failed'}
+         'configuration_published', 'configuration_failed', 'incident_opened', 'incident_resolved'}
 
 
 @contextmanager
@@ -81,6 +81,8 @@ def record(kind, *, collection_id='', title='', operation_id='', action='', erro
             payload['event_id'] = journal + ':' + uuid.uuid4().hex
             db.execute('INSERT INTO changes(payload) VALUES (?)', (json.dumps(payload),))
             db.execute('DELETE FROM changes WHERE sequence <= (SELECT coalesce(max(sequence),0)-? FROM changes)', (KEEP,))
+
+    return should_emit
 
 
 def safe_record(kind, **fields):

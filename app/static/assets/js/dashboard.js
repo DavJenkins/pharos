@@ -195,7 +195,8 @@ const Dashboard = {
         catch (err) {
 
             console.error(err);
-            DataArkStatus.data = null;
+            // Retain the last known data, explicitly marked as reporting failure.
+            window.dispatchEvent(new Event("dataark:dashboard-error"));
             this.byId("debug-button").removeAttribute("data-enabled");
             this.byId("sync-status").textContent = "Unavailable";
             this.byId("sync-status").title = "Status unavailable; the last worker state could not be refreshed.";

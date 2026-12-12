@@ -1,5 +1,6 @@
 "use strict";
 function arkAttentionHref(id) {
+ if(id.startsWith('reporting.')||['content.check_telemetry','content.browser_review_telemetry'].includes(id))return '/logs.html#reporting';
  if(id.startsWith('content.dependencies.'))return '/library.html#library-installed';
  if(id.startsWith('security.'))return '/config/setup-security.html';
  if(id==='content.publisher_review')return '/library.html?review=failures#library-source-changes';
@@ -8,7 +9,8 @@ function arkAttentionHref(id) {
  if(id==='content.browser_reviews')return '/capture.html';
  return id.startsWith('content.')?'/library.html':id.startsWith('https.')?'/config/https.html':id.startsWith('software.')?'/config/updates.html':'/';
 }
-function arkCompactHealth(data, fresh, refreshing) {
+function arkCompactHealth(data, fresh, refreshing, reportingFailed=false) {
+ if(refreshing&&reportingFailed)return {tone:'red',count:1,problems:[{id:'reporting.status',severity:'error',message:'Status reporting failed. Browsing may still work. Open diagnostics and repair instructions.'}]};
  const status=data?.status, health=status?.health;
  const problems=health?.problems?.length?health.problems:(status?.issues||[]).map(message=>({id:'system',message}));
  if(!fresh||!refreshing||!health||!['ok','warning','error'].includes(health.state))return {tone:'gray',count:0,problems:[]};
@@ -34,7 +36,7 @@ function arkStatusWorking(data) {
  const publisherNotice=document.createElement('p');publisherNotice.setAttribute('role','status');publisherNotice.hidden=true;panel.append(publisherNotice);
  function update(){
   const now=Date.now(),fresh=lastRefresh!==null&&now-lastRefresh<=(Dashboard.refreshIntervalSeconds+10)*1000;
-  const data=DataArkStatus.data,health=arkCompactHealth(data,fresh,Dashboard.refreshEnabled);
+  const data=DataArkStatus.data,health=arkCompactHealth(data,fresh,Dashboard.refreshEnabled,DataArkStatus.reportingFailed);
   const notice=fresh&&Dashboard.refreshEnabled?data?.status?.health?.source_checks?.connection_notice:null;
   if(publisherNotice.textContent!==(notice||''))publisherNotice.textContent=notice||'';
   publisherNotice.hidden=!notice;
@@ -66,7 +68,7 @@ function arkStatusWorking(data) {
   const idle=!settings.open&&!arkStatusWorking(data);
   if(!idle)idleSince=null;else if(idleSince===null)idleSince=now;
   try {sessionStorage.setItem('dataark.compact.v1',JSON.stringify({at:now,idleSince,attentionUntil,lastKey}));}catch(_){}
-  const compact=!notice&&idle&&now-idleSince>=30000&&now>=attentionUntil;
+  const compact=!DataArkStatus.reportingFailed&&!notice&&idle&&now-idleSince>=30000&&now>=attentionUntil;
   panel.classList.toggle('status-condensed',compact);gear.dataset.health=health.tone;
   badge.hidden=!health.count;badge.textContent=health.count>99?'99+':String(health.count);
   const label=health.tone==='green'?'Healthy':health.tone==='gray'?(!Dashboard.refreshEnabled?'Status updates paused':lastRefresh===null?'Connecting to the Ark':'Status updates delayed'):(health.tone==='red'?'Failure':'Warning')+' - '+health.count+' '+(health.count===1?'item needs':'items need')+' attention';
@@ -74,6 +76,7 @@ function arkStatusWorking(data) {
   attention.hidden=compact||health.tone==='green'||(health.tone==='gray'&&(now-startedAt<15000||!Dashboard.refreshEnabled)&&!settings.open);
  }
  window.addEventListener('dataark:dashboard-restored',()=>{lastRefresh=DataArkStatus.observedAt;update();});
+ window.addEventListener('dataark:dashboard-error',update);
  window.addEventListener('dataark:dashboard-refreshed',()=>{lastRefresh=Date.now();update();});
  window.addEventListener('dataark:connectivity-refreshed',update);
  settings.addEventListener('toggle',()=>{idleSince=null;update();});

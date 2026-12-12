@@ -49,6 +49,10 @@ These guides show commands to choose from; they do not run them for you.
 'status':'''\
 Check how the Ark is doing — these commands inspect rather than change it.
 
+Offline repair guide: http://dataark/docs/20-Administration/Support.html#status-reporting-failures
+Reporting history: http://dataark/logs.html#reporting
+Look for REPORTING_FAILED / REPORTING_RECOVERED in the Ark application journal.
+
   systemctl --no-pager status dataark apache2
       Application API and web server. Press q if a pager opens.
   systemctl --failed --no-pager

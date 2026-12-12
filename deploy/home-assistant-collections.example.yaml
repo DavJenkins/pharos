@@ -95,7 +95,7 @@ automation:
                 message: "{{ repeat.item.kind | replace('_', ' ') }}{% if repeat.item.title %}: {{ repeat.item.title }}{% endif %}{% if repeat.item.get('error_type') %} ({{ repeat.item.error_type }}){% endif %}"
             - if:
                 - condition: template
-                  value_template: "{{ repeat.item.kind in ['suggested', 'installed', 'removed', 'rejected', 'cancelled', 'failed', 'configuration_published', 'configuration_failed'] }}"
+                  value_template: "{{ repeat.item.kind in ['suggested', 'installed', 'removed', 'rejected', 'cancelled', 'failed', 'configuration_published', 'configuration_failed', 'incident_opened', 'incident_resolved'] }}"
               then:
                 - action: persistent_notification.create
                   data:

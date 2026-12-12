@@ -227,7 +227,7 @@ function arkDefaultSystemTab(problems){
                 systemStatus.className='system-status-section';statusHeading.id='system-status-heading';statusHeading.textContent='Status';
                 systemStatus.setAttribute('aria-labelledby',statusHeading.id);systemStatus.append(statusHeading,list);systemPanel.append(systemStatus);
                 const panels=[systemPanel,libraryPanel,devicesPanel],keys=["system","library","usage"],labels=["System","Library","Usage"],buttons=[];
-                const dependencies=(libraryInfo?.installed||[]).filter(i=>i.dependency_warnings?.length).map(i=>({id:'content.dependencies.'+i.id,severity:'warning',message:i.title+': '+i.dependency_warnings.join(' ')}));const problems=[...(DataArkStatus.data?.status?.health?.problems||[]),...dependencies],tabIssues=arkSystemTabIssues(problems);
+                const dependencies=(libraryInfo?.installed||[]).filter(i=>i.dependency_warnings?.length).map(i=>({id:'content.dependencies.'+i.id,severity:'warning',message:i.title+': '+i.dependency_warnings.join(' ')}));const problems=[...(DataArkStatus.reportingFailed?[{id:'reporting.status',severity:'error',message:'Status reporting failed. Open Events and troubleshooting.'}]:DataArkStatus.data?.status?.health?.problems||[]),...dependencies],tabIssues=arkSystemTabIssues(problems);
                 if(!systemTabChosen)systemTab=arkDefaultSystemTab(problems);
                 function selectTab(index,focus=false,chosen=false){
                     systemTab=keys[index];

@@ -39,9 +39,14 @@ def snapshot():
     browser_review_error=None
     try:
         scheduled={r['source_url']:r for r in browser_reviews.cached_snapshot()['reviews'] if not r.get('review_due',True)}
-    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+    except (OSError,ValueError,KeyError,TypeError,AttributeError) as error:
+        from app.services.reporting import transition
+        transition('browser_review_policy',error)
         scheduled={}
         browser_review_error='Browser-review schedule unavailable; check policy configuration and permissions.'
+    if browser_review_error is None:
+        from app.services.reporting import transition
+        transition('browser_review_policy')
     informational=[]
     for url,item in source_state.items():
         if item.get('status')!='error' or checks.source_policy(checks.settings(),url)!='active' or checks.warning_snoozed(checks.settings(),url):continue

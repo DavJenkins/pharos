@@ -86,3 +86,6 @@ app.include_router(service_logs_router)
 
 from app.routers.personal_reference import router as personal_reference_router
 app.include_router(personal_reference_router)
+
+from app.services.reporting import monitor_request
+app.middleware("http")(monitor_request)

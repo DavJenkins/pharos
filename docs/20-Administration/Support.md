@@ -44,3 +44,62 @@ Some email apps open it as a saved message rather than a new draft, so opening o
 importing it is a secondary route. Nothing is sent automatically. Without internet,
 save the draft/report and send later. If the API is unreachable, a clearly marked
 partial report preserves browser/build context for the failure.
+
+
+## Status reporting failures
+
+If the dashboard says **Status reporting failed**, its status request failed. That does **not** prove the library, storage, Wi-Fi or the whole Data Ark has stopped. Browsing can still work. Last known data is retained but must not be treated as current.
+
+1. Follow the warning to **Events and diagnostics → Reporting incidents** (`/logs.html#reporting`). It lists active failures and confirmed recoveries. A reload or reboot does not erase an unresolved incident.
+2. Open **Settings → System → Logs…**. Choose **Ark application** for the original failure, or **Reporting health check** for the periodic probe, and select **Today** or **Last 24 hours**. Search for `REPORTING_FAILED` and the displayed diagnostic code. Source stack locations are logged; incident summaries never contain request bodies, credentials or arbitrary exception values.
+3. Follow the matching procedure below. After repair, refresh the page and check that the incident is resolved. If it remains active, read the new log entry instead of repeatedly rebooting.
+
+An independent local check requests status once every five minutes (first check about three minutes after boot). It requires no Home Assistant, Internet or open browser. Planned software/recovery operations defer the probe. Failure and recovery transitions enter the existing local lifecycle journal; identical repeated checks do not create repeated incidents. That journal retains the latest 1,000 lifecycle events in total, with up to 100 reporting events shown on the page. Active reporting states are separate from that scrolling history. Detailed system journals use the existing 64 MiB / seven-day limits. Optional Home Assistant consumers receive the same lifecycle events when connected; newer notification templates also recognize `incident_opened` and `incident_resolved`.
+
+The command-line paths below work if the web interface is unavailable. Sign in as Linux `admin` using its Linux admin password, then use `sudo` for the specified inspection or repair. These are ordinary Linux tools; no AI service is needed.
+
+```sh
+systemctl status dataark apache2 dataark-reporting-watch.timer --no-pager
+sudo journalctl -u dataark.service --since today --no-pager
+sudo journalctl -u dataark-reporting-watch.service --since today --no-pager
+curl --fail http://127.0.0.1/api/status
+curl --fail http://127.0.0.1/api/health
+```
+
+### Browser-review policy: permission denied
+
+Diagnostic code: `browser_review_policy`, cause `permission_denied`.
+
+Impact: the schedule of manually verified browser references cannot be read. Installed documents remain in place. The dashboard reports this as a warning; a reporting error must not certify that a source is current. Source retries continue under their existing policies.
+
+If the log names `/opt/dataark/deploy/reference/browser-capture-policy.json`, inspect that exact file:
+
+```sh
+namei -l /opt/dataark/deploy/reference/browser-capture-policy.json
+stat -c '%U:%G %a %n' /opt/dataark/deploy/reference/browser-capture-policy.json
+sudo -u admin test -r /opt/dataark/deploy/reference/browser-capture-policy.json
+```
+
+No output and exit status zero from `test` means `admin` can read the file. If it is a root-owned `600` file left by deployment, restore its caretaker ownership without changing its contents or making it public:
+
+```sh
+sudo chown admin:admin /opt/dataark/deploy/reference/browser-capture-policy.json
+sudo -u admin python3 -m json.tool /opt/dataark/deploy/reference/browser-capture-policy.json >/dev/null
+curl --fail http://127.0.0.1/api/status
+```
+
+A successful read and valid JSON should clear this incident on the next status check; no restart is normally needed. Do not recursively change permissions across the source, configuration or content drive. Other files may contain credentials and require different protection.
+
+### Browser-review policy: invalid data
+
+Diagnostic code: `browser_review_policy`, cause `invalid_data`.
+
+Use `python3 -m json.tool` above to locate malformed JSON. Preserve a copy of the faulty policy before editing. Restore the last known good policy from the deployment rollback directory named in the maintenance record, preserving its owner and mode, then reapply any intentional caretaker schedule changes. Do not replace a personal policy with factory defaults merely to remove a warning.
+
+### Status, health or maintenance endpoint failed
+
+Diagnostic codes: `status_api`, `health_api`, `maintenance_api`.
+
+Read the **Ark application** log for the stack location and check `systemctl status dataark apache2`. If the API service is stopped unexpectedly, inspect its journal before starting it with `sudo systemctl start dataark`. If it is running, restarting it alone is not evidence of repair: verify the failing endpoint with `curl --fail` and confirm recovery in Events. Check the last deployment's recorded backup and ownership metadata before restoring a changed file. During an intentional software update, wait for the update's health/rollback outcome rather than starting competing repairs.
+
+If incident storage itself is unavailable, the page directs you to service logs. Inspect `df -h / /mnt/storage` and `sudo journalctl -u dataark.service --since today`; the logger reports journal-storage failures without stopping library operations. If both API and web service are down, use the SSH/desktop command path above. Reporting cannot guarantee delivery during total power loss; the persistent local journals and subsequent status check provide the recovery trail.

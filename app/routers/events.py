@@ -33,3 +33,12 @@ def events(
             # A writer may not have finished the last record yet.
             continue
     return records
+
+
+@router.get('/reporting')
+def reporting_incidents():
+    from app.services.reporting import snapshot
+    from fastapi.responses import JSONResponse
+    try:return JSONResponse(snapshot(),headers={'Cache-Control':'no-store'})
+    except (OSError,__import__('sqlite3').Error,ValueError):
+        return JSONResponse({'detail':'Incident history unavailable. Read Ark application service logs.','help_url':'/docs/20-Administration/Support.html#status-reporting-failures'},status_code=503,headers={'Cache-Control':'no-store'})
