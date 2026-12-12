@@ -34,6 +34,17 @@ class PortableContentTests(unittest.TestCase):
             self.assertIn('kiwix-viewer/kiwix-desktop.exe', browse)
             self.assertNotIn('private.pdf', browse)
 
+    def test_direct_script_context_publishes_offerings_without_pythonpath(self):
+        import subprocess,sys
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);(root/'communication').mkdir()
+            (root/'communication/sources.json').write_text(json.dumps({'schema':2,'offerings':[],'files':[],'content_directory':'communication'}))
+            code="import runpy,sys; from pathlib import Path; script=runpy.run_path(sys.argv[1],run_name='cli_acceptance'); script['publish'](Path(sys.argv[2]))"
+            result=subprocess.run([sys.executable,'-I','-c',code,str(Path(publish_content.__file__).resolve()),directory],cwd=directory,capture_output=True,text=True,timeout=30)
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertTrue((root/'communication/index.html').is_file())
+            self.assertTrue((root/'DATA-ARK-CATALOG.json').is_file())
+
     def test_empty_library_and_html_escaping(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

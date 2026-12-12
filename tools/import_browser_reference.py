@@ -178,10 +178,31 @@ def install(payload):
   if row:
    report['unavailable_entries'].remove(row);row.update(resolution='Imported from explicitly selected browser download; PDF identity/year validated.',local_url='/library-files/'+collection+'/'+record['filename'],sha256=record['sha256'],pages=pages)
    report.setdefault('resolved_entries',[]).append(row);report['updated_at']=record['checked_at'];module.atomic(gap,(json.dumps(report,ensure_ascii=False,indent=2)+'\n').encode())
-  save_status(identifier,{'state':'current','installed_sha256':record['sha256'],'candidate_sha256':record['sha256'],'checked_at':now(),'message':'Browser file verified; installed copy is current as of this check.'})
-  for command in [['/usr/bin/python3','tools/build_content_gap_report.py'],[str(ROOT/'venv/bin/python'),'tools/content_profile.py','export'],[str(ROOT/'venv/bin/python'),'tools/publish_content.py'],['bash','deploy/deploy-web.sh']]:
-   subprocess.run(command,cwd=ROOT,check=True,stdout=sys.stderr,stderr=sys.stderr,timeout=120)
+  finish_publication(identifier,record['sha256'])
  return {'ok':True,'message':record['title']+(' updated' if replacing else ' verified and installed')+' on the Ark ('+str(pages)+' pages).','url':'/library-files/'+collection+'/'+record['filename']}
+
+def finish_publication(identifier,sha256):
+ """Retryable publication after verification, with one bounded private failure log."""
+ from tools.install_family_resources import atomic
+ from tools.service_logs_helper import redact
+ from app.services.collection_changes import safe_record
+ commands=[['/usr/bin/python3','tools/build_content_gap_report.py'],[str(ROOT/'venv/bin/python'),'tools/content_profile.py','export'],[str(ROOT/'venv/bin/python'),'tools/publish_content.py'],['bash','deploy/deploy-web.sh']]
+ with tempfile.TemporaryFile(mode='w+b') as diagnostic:
+  try:
+   for command in commands:
+    subprocess.run(command,cwd=ROOT,check=True,stdout=diagnostic,stderr=subprocess.STDOUT,timeout=120)
+  except (subprocess.CalledProcessError,subprocess.TimeoutExpired,OSError) as error:
+   diagnostic.flush();diagnostic.seek(0,2);size=diagnostic.tell();diagnostic.seek(max(0,size-60000))
+   text=redact(diagnostic.read().decode('utf-8',errors='replace'))[-60000:]
+   STATE.mkdir(parents=True,exist_ok=True);STATE.chmod(0o700)
+   log=STATE/'publication.log';atomic(log,('Browser capture publication failed: '+identifier+'\n'+text).encode()[:64000]);log.chmod(0o600)
+   message='PDF verified and saved, but publishing did not finish. Choose Retry captured files above; no new download is needed. Diagnostic: /var/lib/dataark/browser-capture/publication.log'
+   save_status(identifier,{'state':'publication_failed','installed_sha256':sha256,'candidate_sha256':sha256,'checked_at':now(),'message':message})
+   safe_record('failed',collection_id='browser-capture',operation_id=identifier,action='publication',error_type=type(error).__name__,title='Browser capture verified; publication failed. Retry captured files; see publication.log.',activity_key='browser-capture:'+identifier)
+   raise RuntimeError(message) from None
+ save_status(identifier,{'state':'current','installed_sha256':sha256,'candidate_sha256':sha256,'checked_at':now(),'message':'Browser file verified; installed copy is current as of this check.'})
+ safe_record('installed',collection_id='browser-capture',operation_id=identifier,action='publication',title='Browser capture verified and published.',activity_key='browser-capture:'+identifier)
+
 
 def main():
  try:

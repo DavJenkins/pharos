@@ -150,3 +150,17 @@ Published references include the source URL and retrieval time, work offline, an
 This intake supports PDF files up to 30 MiB. It checks PDF structure and checksum; the caretaker checks identity and suitability by reading it. HTML pages, videos, arbitrary installers and whole websites are not silently converted into PDFs or mirrored. Missing helper/pairing errors appear in the extension. Install/reload extension version 1.4 or newer, with the paired native helper, to use intake.
 
 Unpublished files are staging, not installed library content or permanent backups. Staging is bounded to 20 PDFs and 256 MiB, with a 256 MiB free-space reserve. Files expire after seven days; cleanup runs on intake activity. Discard removes only an unpublished staged copy, not the original browser download or installed content. Interrupted file writes are accounted for in the quota and expired orphan files are removed on later activity. Constants `TTL`, `MAX_FILES` and `MAX_BYTES` are documented in `app/services/browser_intake.py`; they do not change edition-retention policy.
+
+## Verified PDF but publication failed
+
+A verified download and completed library publication are different outcomes. **PDF verified and saved, but publishing did not finish** means the document passed structural/identity/hash checks, but a generated index, configuration export or web publication step failed. The installed file is retained. The capture status is `publication_failed`, not `current`, until all publication commands finish successfully. This remains visible after refresh; an ordinary recent browser-review schedule does not hide it.
+
+Use **Retry captured files** on the capture page. The extension retains the selected completed download after failure, so no new download is needed. A retry checks the installed baseline again and does not rewrite an identical PDF. Do not delete content or clear the extension's saved state merely to dismiss this error.
+
+The existing bounded lifecycle feed records publication failure and success, including for optional Home Assistant consumers. One redacted diagnostic file is retained privately, replacing the previous failure log and limited to approximately 60 KiB:
+
+```sh
+sudo tail -n 80 /var/lib/dataark/browser-capture/publication.log
+```
+
+The log identifies the failed command. For `ModuleNotFoundError: No module named 'tools'` in the portable publisher, install the corrected software containing its direct-script import-path fix, then retry. A successful byte comparison alone does not prove the publication step succeeded. If the original browser save came from Adobe's PDF viewer, it may use a temporary blob URL and not match automatic capture; **Compare browser copy** uses Chrome's direct download of the approved publisher URL.

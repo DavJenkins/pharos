@@ -46,7 +46,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
       const downloads=(await chrome.storage.local.get('downloads')).downloads||{};downloads[file.id]={...target,expected_sha256:message.expected_sha256};await chrome.storage.local.set({downloads});await inspect(file.id);return {ok:true};
     }
     if (message.action === 'check_updates') {
-      await setStatus('__updates__','checking','Checking installed captures against their pinned publisher URLsâ€¦');
+      await setStatus('__updates__','checking','Checking installed captures against their pinned publisher URLs…');
       let result;
       try{result=await nativeRequest({operation:'check_updates'});}
       catch(e){await setStatus('__updates__','failed',e.message);throw e;}
@@ -79,7 +79,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     const downloadId = await chrome.downloads.download({url:item.url, filename:'DataArk/'+item.id+'.pdf', saveAs:false, conflictAction:'uniquify'});
     const downloads = (await chrome.storage.local.get('downloads')).downloads || {};
     downloads[downloadId] = {...item,expected_sha256:message.expected_sha256}; await chrome.storage.local.set({downloads});
-    await setStatus(item.id, 'downloading', 'Downloading in Chromeâ€¦');
+    await setStatus(item.id, 'downloading', 'Downloading in Chrome…');
     await inspect(downloadId); return {ok:true};
   })().then(reply).catch(e => reply({error:e.message})); return true;
 });
@@ -93,7 +93,7 @@ async function inspect(downloadId) {
   }
   if (item.state !== 'complete') return;
   jobs.set(downloadId,true);
-  await setStatus(target.id,'importing','Downloaded; validating and importing into the Arkâ€¦');
+  await setStatus(target.id,'importing','Downloaded; validating and importing into the Ark…');
   const port = chrome.runtime.connectNative(HOST); activePorts.add(port);
   let answered = false;
   port.onMessage.addListener(async result => {

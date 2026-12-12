@@ -30,7 +30,7 @@ function captureConnectionState(extension,helper,message=''){
    const p=document.createElement('p');p.textContent='This page is using '+location.hostname+'. The helper must use an approved reachable address for this same Ark. Check the setup guide’s Pairing and prerequisites section; it includes the read-only SSH test and where to find config.json.';steps.append(p);
   }
   document.getElementById('capture-connection-detail').textContent=(data.arkCaptureHelperMessage||'No helper error has been reported.')+' Current address: '+location.origin+'.';
-  const next=document.getElementById('capture-continue');next.hidden=model.state!=='connected';next.href=document.getElementById('selected-capture-reference')?'#selected-capture-reference':'#items';
+  const next=document.getElementById('capture-continue');next.hidden=model.state!=='connected';next.href=document.getElementById('selected-capture-reference')?'#selected-capture-reference':'#items';next.onclick=event=>{event.preventDefault();const target=document.getElementById('selected-capture-reference')||document.getElementById('items');target?.scrollIntoView({block:'start'});target?.focus({preventScroll:true});};
   for(const button of document.querySelectorAll('[data-capture-id],[data-existing-id],#retry-capture,#check-updates')){
    if(!connected()){if(!button.dataset.connectionDisabled){button.dataset.connectionWasDisabled=String(button.disabled);button.dataset.connectionDisabled='true';}button.disabled=true;button.title='Connect browser capture above first.';}
    else if(button.dataset.connectionDisabled){button.disabled=button.dataset.connectionWasDisabled==='true';delete button.dataset.connectionDisabled;delete button.dataset.connectionWasDisabled;button.removeAttribute('title');}

@@ -14,4 +14,5 @@ assert.equal(classify({},installed,{installed_sha256:'old',state:'changed'}),'In
 assert.equal(classify({},installed,{installed_sha256:'abc',state:'blocked',review_due:true}),'Browser review due');
 assert.equal(classify({source:{disposition:'optional',failure_kind:'access_blocked'}},null,null),'Optional references');
 assert.equal(classify({source:{disposition:'optional'}},installed,{installed_sha256:'abc',state:'blocked',review_due:true}),'Browser review due');
-console.log('9 capture classification checks passed');
+assert.equal(classify({},installed,{installed_sha256:'abc',state:'publication_failed'}),'Publication needs retry');
+console.log('10 capture classification checks passed');

@@ -9,6 +9,24 @@ server=load('capture_server',ROOT/'tools/import_browser_reference.py')
 host=load('capture_host',ROOT/'tools/browser-capture/native_host.py')
 
 class CaptureTests(unittest.TestCase):
+ def test_publication_failure_is_actionable_logged_and_not_marked_current(self):
+  with tempfile.TemporaryDirectory() as directory:
+   root=Path(directory)
+   def fail(command,**kwargs):
+    kwargs['stdout'].write(('é'*40000+'\nModuleNotFoundError: tools; password=private-value\n').encode());kwargs['stdout'].flush()
+    raise subprocess.CalledProcessError(1,command)
+   with patch.object(server,'STATE',root),patch.object(server,'save_status') as status,patch.object(server.subprocess,'run',side_effect=fail),patch('app.services.collection_changes.safe_record') as event:
+    with self.assertRaisesRegex(RuntimeError,'Retry captured files'):server.finish_publication('recovery-workers','a'*64)
+   self.assertEqual(status.call_args.args[1]['state'],'publication_failed')
+   self.assertNotIn('private-value',(root/'publication.log').read_text())
+   self.assertLess((root/'publication.log').stat().st_size,65536)
+   self.assertEqual(event.call_args.args[0],'failed')
+ def test_successful_publication_marks_current_only_after_all_commands(self):
+  order=[]
+  with patch.object(server.subprocess,'run',side_effect=lambda *a,**k:order.append('command')),patch.object(server,'save_status',side_effect=lambda *a:order.append(a[1]['state'])),patch('app.services.collection_changes.safe_record') as event:
+   server.finish_publication('recovery-workers','a'*64)
+  self.assertEqual(order,['command']*4+['current'])
+  self.assertEqual(event.call_args.args[0],'installed')
  def test_general_intake_helper_accepts_only_selected_download_folder(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp);downloads=root/'Downloads';downloads.mkdir();file=downloads/'selected.pdf';file.write_bytes(b'%PDF-selected')

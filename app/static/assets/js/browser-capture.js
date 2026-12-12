@@ -1,6 +1,7 @@
 function captureCategory(item,record,check) {
  const present=record?.status==='installed';
  const current=present && check?.installed_sha256===record.sha256;
+ if(present && check?.state==='publication_failed')return 'Publication needs retry';
  if(present && !(current && (check.state==='changed'||(['blocked','unknown'].includes(check.state)&&check.review_due))))return 'Installed — no action needed';
  if(!present && item.source?.disposition==='optional')return 'Optional references';
  if(item.source?.failure_kind==='broken_link')return 'Broken links — repair needed';
@@ -25,9 +26,9 @@ async function loadCapture() {
   for (const item of targets) {
    const record=inventories[item.collection].find(x=>x.id===item.id);
    const present=record?.status==='installed';let check=checks[item.id];const review=reviews[item.id];
-   if(review){check={...check,...review,installed_sha256:record.sha256,state:review.changed?'changed':'blocked',message:review.changed?'Publisher PDF changed; review a browser copy before replacing the saved edition.':review.review_due?'Browser review is due. The verified offline copy remains available.':'Verified offline copy retained; next browser review is scheduled below.'};}
+   if(review && check?.state!=='publication_failed'){check={...check,...review,installed_sha256:record.sha256,state:review.changed?'changed':'blocked',message:review.changed?'Publisher PDF changed; review a browser copy before replacing the saved edition.':review.review_due?'Browser review is due. The verified offline copy remains available.':'Verified offline copy retained; next browser review is scheduled below.'};}
    const selected=selectedAsset&&(selectedAsset===item.asset_id||selectedAsset===item.id);
-   const category=selected?'Selected reference':captureCategory(item,record,check);const isOptional=category==='Optional references';const actionNeeded=category!=='Installed — no action needed' && !isOptional;const broken=item.source?.failure_kind==='broken_link';
+   const actualCategory=captureCategory(item,record,check);const category=selected?'Selected reference':actualCategory;const isOptional=actualCategory==='Optional references';const actionNeeded=actualCategory!=='Installed — no action needed' && !isOptional;const broken=item.source?.failure_kind==='broken_link';
    const section=document.createElement('section');const h=document.createElement('h2');h.textContent=item.title;section.append(h);
    if(selected){selectedSection=section;section.tabIndex=-1;section.id='selected-capture-reference';}
    const explanation=document.createElement('p');
@@ -44,10 +45,10 @@ async function loadCapture() {
    if(item.source?.candidate){const p=document.createElement('p');p.textContent=item.source.candidate.title+'. '+item.source.candidate.note;section.append(p);}
    if(present){const local=document.createElement('a');local.href='/library-files/'+item.collection+'/'+record.filename;local.textContent=' · Read installed copy';section.append(local);}
    if(broken){const history=document.createElement('details');const label=document.createElement('summary');label.textContent='Broken URL (for reference)';const link=document.createElement('a');link.href=item.url;link.textContent=item.url;link.target='_blank';link.rel='noopener';history.append(label,link);section.append(history);}else{const status=document.createElement('p');status.setAttribute('role','status');section.append(status);}
-   if(isOptional){optional.append(section);optionalCount++;}else if(actionNeeded){if(!groups.has(category)){const group=document.createElement('div'),title=document.createElement('h2');title.textContent=category;group.append(title);groups.set(category,group);pending.append(group);}groups.get(category).append(section);pendingCount++;}else installed.append(section);
-   if(!actionNeeded && !isOptional)installedCount++;
+   if(isOptional&&!selected){optional.append(section);optionalCount++;}else if(actionNeeded||selected){if(!groups.has(category)){const group=document.createElement('div'),title=document.createElement('h2');title.textContent=category;group.append(title);groups.set(category,group);pending.append(group);}groups.get(category).append(section);if(actionNeeded)pendingCount++;}else installed.append(section);
+   if(!selected && !actionNeeded && !isOptional)installedCount++;
   }
-  summary.textContent='Installed sources ('+installedCount+') — optional browser comparisons';
+  summary.textContent=(selectedAsset?'Other installed sources (':'Installed sources (')+installedCount+') — optional browser comparisons';
   const heading=document.createElement('h2');heading.textContent='Needs capture or review ('+pendingCount+')';root.append(heading);
   if(!pendingCount){const p=document.createElement('p');p.textContent='No capture or update review is pending.';pending.append(p);}
   optionalSummary.textContent='Optional references ('+optionalCount+') — not required';
@@ -63,8 +64,10 @@ loadCapture();
 // messages too, so error presentation does not require reinstalling the extension.
 function styleCaptureErrors(){
  for(const output of document.querySelectorAll('#items section > [role="status"],#update-status,#error')){
-  const text=output.textContent.trim();
-  const failed=!!text && (output.id==='error'||/not accepted|not supported|failed|\berror\b|unavailable|interrupted|could not|refused|did not match|not enough|no file was installed|use the ark capture page/i.test(text));
+  let text=output.textContent.trim();
+  const repaired=text.replaceAll("\u00e2\u20ac\u00a6",'…');
+  if(repaired!==text && !output.childElementCount){output.textContent=repaired;text=repaired;}
+  const failed=!!text && (output.id==='error'||/not accepted|not supported|failed|\berror\b|unavailable|interrupted|could not|refused|did not match|not enough|no file was installed|use the ark capture page|returned non-zero exit status|publishing did not finish/i.test(text));
   output.classList.toggle('capture-error',failed);
   output.classList.toggle('capture-progress',!failed && /^(Downloaded;|Downloading|Checking installed|Retrying \d)|validating and importing/i.test(text));
   const live=failed?'assertive':'polite';
