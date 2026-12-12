@@ -57,3 +57,12 @@ A further eligibility defect excluded verified new dated editions whenever their
 Final publisher-warning acceptance: all eight pending documents installed (two SS-4 resources and six 2026 tax-year additions); older tax-year entries retained. `/api/health` reports an empty problems list and zero pending publisher changes. Seven blocked automatic sources remain informational under their original current browser-review schedules, with no due reviews and no fabricated successful fetches. An obsolete job for a no-longer-registered resource is preserved as historical, while unresolved recovery journals remain actionable.
 
 The owner approved the existing large-ZIM policy: retire the predecessor only after verified activation and reader confirmation; insufficient staging space defers the update. `archive_previous_editions: 0` documents this supported policy explicitly. It does not authorize removing installed content to make space or discarding separately registered historical documents.
+
+
+## December 12, 2026 — Dashboard policy ownership regression
+
+A scoped root deployment replaced `deploy/reference/browser-capture-policy.json` with a root-owned file while preserving its `0600` mode. The `admin` API service could no longer read it. Browser-review collection then escaped the maintenance projection and caused HTTP 500 responses from status/health endpoints. The web page and installed content remained available.
+
+Restored only that file's ownership to `admin:admin`, preserving its mode and SHA-256. Verified `/api/status`, `/api/library`, `/api/library/maintenance` and the rendered dashboard. Repair metadata: `/home/admin/browser-policy-ownership-repair.json`. Browser-review telemetry now degrades to one explicit warning instead of aborting maintenance/health responses; it does not treat missing verification as a successful review.
+
+Scoped deployment writes must preserve existing UID/GID as well as mode **before** atomic replacement. Creating a root-owned temporary file and preserving mode alone is insufficient. Run functional health checks as the service identity, including `/api/status`, `/api/health` and `/api/library/maintenance`; `/api/` alone confirms only that the process is running. The signed updater already preserves recorded UID/GID; this defect was in the ad hoc scoped copier.

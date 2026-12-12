@@ -84,3 +84,19 @@ class IntegrationHealthTests(unittest.TestCase):
         config['source_policies']['u']['snoozed_until']=0
         with patch.object(health,'public_status',return_value={}),patch.object(health,'failed_units',return_value=[]),patch.object(health,'REFERENCE',path),patch('app.services.reference_checks.settings',return_value=config),patch.object(health.browser_reviews,'snapshot',return_value={'reviews':[],'overdue':0}):
             self.assertEqual(health.collect(base())['problem_count'],1)
+
+    def test_unreadable_browser_policy_does_not_break_status_health(self):
+        from app.services import browser_reviews, maintenance
+        for error in [PermissionError('unreadable policy'),ValueError('malformed JSON')]:
+            with self.subTest(error=type(error).__name__),patch.object(health,'public_status',return_value={}),patch.object(health,'failed_units',return_value=[]),patch.object(health,'REFERENCE',self.root/'missing'),patch.object(browser_reviews,'cached_snapshot',side_effect=error),patch.object(maintenance,'STATE',self.root):
+                value=health.collect(base())
+            self.assertEqual(value['state'],'warning')
+            self.assertIn('permissions',value['maintenance']['browser_review_error'])
+            self.assertEqual([p['id'] for p in value['problems']],['content.browser_review_telemetry'])
+    def test_browser_policy_failure_is_one_health_incident(self):
+        from app.services import browser_reviews,maintenance
+        reference=self.root/'reference.json';reference.write_text('{"sources":{}}')
+        with patch.object(health,'public_status',return_value={}),patch.object(health,'failed_units',return_value=[]),patch.object(health,'REFERENCE',reference),patch.object(browser_reviews,'snapshot',side_effect=PermissionError()),patch.object(browser_reviews,'cached_snapshot',side_effect=PermissionError()),patch.object(maintenance,'STATE',self.root):
+            value=health.collect(base())
+        self.assertEqual(value['state'],'warning')
+        self.assertEqual([p['id'] for p in value['problems']],['content.check_telemetry'])

@@ -36,7 +36,12 @@ def snapshot():
     from app.services import reference_checks as checks
     source_state=checks.read(checks.STATE,{}).get('sources',{})
     from app.services import browser_reviews
-    scheduled={r['source_url']:r for r in browser_reviews.cached_snapshot()['reviews'] if not r.get('review_due',True)}
+    browser_review_error=None
+    try:
+        scheduled={r['source_url']:r for r in browser_reviews.cached_snapshot()['reviews'] if not r.get('review_due',True)}
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        scheduled={}
+        browser_review_error='Browser-review schedule unavailable; check policy configuration and permissions.'
     informational=[]
     for url,item in source_state.items():
         if item.get('status')!='error' or checks.source_policy(checks.settings(),url)!='active' or checks.warning_snoozed(checks.settings(),url):continue
@@ -64,5 +69,5 @@ def snapshot():
         incident['resources']=sorted(set(incident['resources']))
         incident['cause']=', '.join(sorted(set(incident['causes'])))
     return {'archive_cycle':read(Path('/var/lib/dataark/updates/cycle.json'),{}),'archive_updates':read(Path('/var/lib/dataark/updates/status.json'),{}),'active':active,'cycle':cycle,'informational':informational,'incidents':list(incidents.values()),
-            'temporary_storage':temporary,'storage':read(STATE/'storage.json',{}),'retention':limits,'policy_error':policy_error,
+            'temporary_storage':temporary,'storage':read(STATE/'storage.json',{}),'retention':limits,'policy_error':policy_error,'browser_review_error':browser_review_error,
             'reboot_policy':{'unattended':'disabled','reason':'No approved unattended OS/reboot policy; explicit caretaker restart remains available.'}}

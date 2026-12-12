@@ -90,11 +90,14 @@ def collect(status=None):
     except (OSError,ValueError,RuntimeError,sqlite3.Error):
         add('security.telemetry','warning','Setup-security reporting needs attention')
     if review_problem: problems.append(review_problem)
+    maintenance=maintenance_snapshot()
+    if maintenance.get('browser_review_error') and not any(p['id']=='content.check_telemetry' for p in problems):
+        add('content.browser_review_telemetry','warning',maintenance['browser_review_error'])
     problems.sort(key=lambda value:value['id'])
     fingerprint = hashlib.sha256(json.dumps({'problems':problems,'source_checks':reference,'software':{key:software.get(key) for key in ('state','revision','sequence','operation_id')}}, sort_keys=True).encode()).hexdigest()[:24]
     return {'schema_version':1, 'state':'error' if any(p['severity']=='error' for p in problems) else 'warning' if problems else 'ok',
             'problem_count':len(problems), 'fingerprint':fingerprint, 'problems':problems,
             'certificate':certificate, 'source_checks':reference,
-            'maintenance':maintenance_snapshot(),
+            'maintenance':maintenance,
             'services':status['services'], 'update':update, 'software_update':software,
             'observed_at':datetime.now(timezone.utc).isoformat(timespec='seconds')}
