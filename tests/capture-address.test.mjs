@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const ctx=vm.createContext({URL,URLSearchParams});vm.runInContext(fs.readFileSync(new URL('../app/static/assets/js/capture-address.js',import.meta.url),'utf8').split('window.ArkCaptureAddress=')[0],ctx);
+assert.equal(ctx.captureNormalizedAddress('http://192.168.40.70/capture.html?asset=recovery-workers#capture-setup'),'http://192.168.40.70/capture.html#asset=recovery-workers&setup=1');
+assert.equal(ctx.captureSelectedAsset('http://dataark/capture.html#asset=jurisdiction-colorado&setup=1'),'jurisdiction-colorado');
+assert.equal(ctx.captureNormalizedAddress('http://dataark/capture.html#asset=jurisdiction-colorado&setup=1'),null);
+assert.equal(ctx.captureNormalizedAddress('http://dataark/library.html?review=failed'),null);
+assert.equal(ctx.captureNormalizedAddress('http://dataark/capture.html?asset=https%3A%2F%2Fevil.example%2F'),'http://dataark/capture.html#asset=https%3A%2F%2Fevil.example%2F');
+const manifest=JSON.parse(fs.readFileSync(new URL('../tools/browser-capture/manifest.json',import.meta.url),'utf8'));
+const patterns=manifest.content_scripts.flatMap(x=>x.matches),matches=url=>{const u=new URL(url);return patterns.some(p=>new RegExp('^'+p.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replaceAll('*','.*')+'$').test(u.origin+u.pathname+u.search));};
+for(const host of ['dataark','dataark.local','192.168.40.70'])for(const scheme of ['http','https'])for(const path of ['/capture.html','/capture.html?asset=recovery-workers#capture-setup','/library.html?review=failures'])assert.equal(matches(scheme+'://'+host+path),true);
+for(const path of ['http://evil.example/capture.html?asset=a','http://dataark/other.html?asset=a','http://dataark/capture.html-extra?asset=a'])assert.equal(matches(path),false);
+console.log('Plain, selected-reference and filtered-library URLs connect; unrelated hosts/paths remain excluded; canonicalization retains selection without loops or external redirects.');

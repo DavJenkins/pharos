@@ -9,7 +9,7 @@
   output.replaceChildren();
   if(extension&&helper==='ready'){output.textContent='Publisher downloads will be captured and verified automatically.';return;}
   output.append(extension&&helper==='missing'?'The capture extension is present, but its desktop helper is unavailable. ':'Automatic browser capture is not connected on this Ark address. ');
-  const setup=document.createElement('a');setup.href='/capture.html?asset='+encodeURIComponent(link.dataset.captureAsset)+'#capture-setup';setup.textContent='Connect browser capture';output.append(setup,'. The publisher link still opens normally; its download stays on this computer until capture is connected.');
+  const setup=document.createElement('a');setup.href='/capture.html#asset='+encodeURIComponent(link.dataset.captureAsset)+'&setup=1';setup.textContent='Connect browser capture';output.append(setup,'. The publisher link still opens normally; its download stays on this computer until capture is connected.');
  }
  async function decorate(link,item){
   link.dataset.captureAsset=item.id;

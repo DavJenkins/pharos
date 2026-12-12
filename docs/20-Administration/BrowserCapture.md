@@ -6,6 +6,8 @@
 
 From an affected reference in Manage Library, choose **Connect browser capture**. The page keeps the selected reference and distinguishes an absent extension, helper verification in progress, unavailable helper, failed Ark pairing, and confirmed connection. Capture/import controls stay disabled until the extension and helper report a successful Ark probe. **Check connection** reloads the same page and checks again; it never downloads or imports a document. After connection, **Continue with the selected document** returns to its capture controls.
 
+Selected references now use `/capture.html#asset=…&setup=1`. Older `?asset=…` links redirect once to that same-origin fragment form, preserving the selected document. This also connects already-installed extension 1.4.0: its exact URL patterns missed query strings, so the popup could work while the page falsely reported that no extension was installed. Extension 1.4.1 additionally matches query strings on the same approved capture/library pages, without adding hosts or unrelated paths. Refresh an existing capture tab after this page update. A new extension installation is not required solely for that detection fix.
+
 Use the same Chrome browser and profile in which the extension is installed. An embedded browser, another Chrome profile, a phone, or another computer does not inherit that installation. A warning on an embedded browser does not prove Chrome's installation is broken. The extension currently accepts only the documented Ark addresses; an unlisted Tailscale address requires using an approved reachable address, not granting arbitrary sites access.
 
 ### Windows installation without manual extraction

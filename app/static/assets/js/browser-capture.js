@@ -18,7 +18,7 @@ async function loadCapture() {
   let checks={};try{const response=await fetch('/library-files/browser-capture-status.json',{cache:'no-store'});if(response.ok)checks=await response.json();}catch(_){}
   let reviews={};try{const response=await fetch('/api/health',{cache:'no-store'});if(!response.ok)throw new Error('Health unavailable');{const health=await response.json();if(!health.source_checks?.available)throw new Error('Schedules unavailable');reviews=Object.fromEntries((health.source_checks?.browser_review?.reviews||[]).map(r=>[r.id,r]));}}catch(_){throw new Error('Browser review schedules unavailable; try again shortly.');}
   const root=document.querySelector('#items');root.replaceChildren();
-  const selectedAsset=new URLSearchParams(window.location.search).get('asset');let selectedSection;
+  const selectedAsset=window.ArkCaptureAddress?.selected(window.location.href)||new URLSearchParams(window.location.search).get('asset');let selectedSection;
   const pending=document.createElement('div'),installed=document.createElement('details'),optional=document.createElement('details'),groups=new Map();
   const optionalSummary=document.createElement('summary');optional.append(optionalSummary);let optionalCount=0;
   const summary=document.createElement('summary');installed.append(summary);let installedCount=0,pendingCount=0;
