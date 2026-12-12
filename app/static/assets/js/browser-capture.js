@@ -29,7 +29,7 @@ async function loadCapture() {
    const selected=selectedAsset&&(selectedAsset===item.asset_id||selectedAsset===item.id);
    const category=selected?'Selected reference':captureCategory(item,record,check);const isOptional=category==='Optional references';const actionNeeded=category!=='Installed — no action needed' && !isOptional;const broken=item.source?.failure_kind==='broken_link';
    const section=document.createElement('section');const h=document.createElement('h2');h.textContent=item.title;section.append(h);
-   if(selected){selectedSection=section;section.tabIndex=-1;}
+   if(selected){selectedSection=section;section.tabIndex=-1;section.id='selected-capture-reference';}
    const explanation=document.createElement('p');
    explanation.textContent=present?(check?.installed_sha256===record.sha256?check.message||'Verified offline copy retained.':'Installed; no current publisher comparison recorded.'):'Not installed.';
    if(check?.checked_at && present)explanation.textContent+=' Last checked '+new Date(check.checked_at).toLocaleString()+'.';section.append(explanation);
@@ -52,36 +52,13 @@ async function loadCapture() {
   if(!pendingCount){const p=document.createElement('p');p.textContent='No capture or update review is pending.';pending.append(p);}
   optionalSummary.textContent='Optional references ('+optionalCount+') — not required';
   root.append(pending,installed);if(optionalCount)root.append(optional);
-  if(selectedSection){selectedSection.scrollIntoView({block:'start'});selectedSection.focus({preventScroll:true});}
+  window.ArkCaptureSetup?.update();
+  if(selectedSection && window.ArkCaptureSetup?.connected()){selectedSection.scrollIntoView({block:'start'});selectedSection.focus({preventScroll:true});}
  } catch(e){document.querySelector('#error').textContent='Could not read the current Ark inventory: '+e.message;}
  finally{refreshing=false;if(refreshAgain){refreshAgain=false;loadCapture();}}
 }
 document.addEventListener('ark-capture-refresh',loadCapture);
 loadCapture();
-function updateCaptureConnection(){
- const box=document.querySelector('#connection');
- const extension=document.documentElement.dataset.arkCapture==='ready';
- const helper=document.documentElement.dataset.arkCaptureHelper;
- const connected=extension&&helper==='ready';
- box.dataset.state=connected?'connected':'disconnected';
- const heading=document.createElement('strong');
- heading.textContent=connected?'✓ Capture extension and helper connected':extension?'⚠ Capture helper not connected':'⚠ Extension not connected';
- box.replaceChildren(heading);
- if(!connected){
-  const explanation=document.createElement('p');
-  explanation.textContent=extension?'The extension is present, but its desktop helper is missing or needs updating. Run the capture package installer, reload the extension in chrome://extensions, and refresh this page.':'The installer registers the helper; it does not load the Chrome extension. In Chrome, open chrome://extensions, turn on Developer mode, choose Load unpacked, and select the extracted capture folder. If already loaded, enable or reload the extension, then reload this page in that same browser. On an unsupported Ark address, use its paired dataark hostname or LAN address.';
-  const link=document.createElement('a');link.href='/docs/20-Administration/BrowserCapture.html';link.textContent='Set up the capture extension →';
-  box.append(explanation,link);
- }
- const setup=document.querySelector('#setup');
- if(setup && setup.dataset.connected!==String(connected)){
-  setup.open=!connected;setup.dataset.connected=String(connected);
- }
-}
-setTimeout(updateCaptureConnection,1000);
-new MutationObserver(updateCaptureConnection).observe(document.documentElement,{attributes:true,attributeFilter:['data-ark-capture','data-ark-capture-helper']});
-
-
 // Older installed extensions supply plain status text; recognize their failure
 // messages too, so error presentation does not require reinstalling the extension.
 function styleCaptureErrors(){

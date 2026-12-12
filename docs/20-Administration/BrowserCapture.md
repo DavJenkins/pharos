@@ -2,6 +2,38 @@
 
 [Open capture page](/capture.html). This provides the missing last mile when a public reference downloads in a normal browser but automated retrieval fails. It is limited to explicitly selected public PDFs and verified replacements; it does not collect unrelated downloads or completed personal forms.
 
+## Guided connection setup
+
+From an affected reference in Manage Library, choose **Connect browser capture**. The page keeps the selected reference and distinguishes an absent extension, helper verification in progress, unavailable helper, failed Ark pairing, and confirmed connection. Capture/import controls stay disabled until the extension and helper report a successful Ark probe. **Check connection** reloads the same page and checks again; it never downloads or imports a document. After connection, **Continue with the selected document** returns to its capture controls.
+
+Use the same Chrome browser and profile in which the extension is installed. An embedded browser, another Chrome profile, a phone, or another computer does not inherit that installation. A warning on an embedded browser does not prove Chrome's installation is broken. The extension currently accepts only the documented Ark addresses; an unlisted Tailscale address requires using an approved reachable address, not granting arbitrary sites access.
+
+### Windows installation without manual extraction
+
+Choose **Install capture tools for Windows** on the connection page, then run `dataark-capture-setup.cmd`. This single file contains the extension and helper payload: it does not fetch more code. It verifies the bundled ZIP's checksum, checks Python 3.9+ and OpenSSH availability, expands the fixed file list into `%LOCALAPPDATA%\DEJSoftware\DataArkCapture`, and registers the native helper for the current Windows account. It requests no UAC elevation, changes no machine-wide execution policy or Chrome policy, and grants no new SSH authorization. The checksum detects corruption, not publisher authenticity; this is an unsigned local setup download.
+
+Existing pairing is preserved, including a pairing found through the previous current-user native-host registration. Existing package files are backed up under a dated `previous-*` subfolder. If a file copy fails, replaced files are restored from that backup. The original Downloads folder is untouched. The ZIP download remains available for manual or source inspection.
+
+Then open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the installed folder. If the same extension is loaded from an older folder, remove that browser extension first and load the new folder; its fixed extension ID is unchanged. For an installation already loaded from this folder, reload it. Return to the same capture page in that Chrome profile and choose **Check connection**. No imported content or caretaker account is removed by replacing the browser extension.
+
+Chrome does not allow this website/installer to silently load an unpacked extension. Ordinary consumer distribution should eventually use the Chrome Web Store plus the separate native helper; that publication is not implemented or implied by this installer. See [Chrome distribution requirements](https://developer.chrome.com/docs/extensions/how-to/distribute).
+
+### Pairing and prerequisites
+
+The Windows transport uses an already-authorized SSH identity, not the web caretaker password. A fresh computer without that authorization will not become paired merely by installing these files. Do not grant root SSH access or disable host-key verification to clear this warning. Secure self-service pairing for a fresh computer remains outstanding; use the configured Ark's own Chromium capture as the local alternative.
+
+The setup console asks for the Ark address only for a new pairing; the connection page shows the current address. Existing pairings are kept. Supported helper destinations are `dataark`, `192.168.40.123`, `192.168.40.70`, `192.168.8.112`, and `192.168.4.1`. `dataark.lan`/`dataark.local` are accepted page origins, but select one of those helper destinations for transport. Do not assume a numeric Tailscale address is approved.
+
+If Python or OpenSSH is missing, setup stops before registration. Use [Python's Windows downloads](https://www.python.org/downloads/windows/) for Python, and Windows **Optional features → OpenSSH Client** for SSH. Setup does not install either prerequisite or restart Windows. A computer managed by an organization may prohibit scripts or developer extensions; its administrator must resolve that policy.
+
+For an existing pairing, inspect `config.json` in the installed folder. It contains the Ark address, existing key filename, trusted host alias (if used), and approved Downloads folders. It must never contain a private key or password. If the browser reports a connection failure, use the helper's configured address, alias and key with this read-only probe in PowerShell (substitute the configured values):
+
+```powershell
+'{"operation":"ping"}' | ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8 -i "$env:USERPROFILE\.ssh\id_rsa" root@dataark '/usr/bin/python3 /opt/dataark/tools/import_browser_reference.py'
+```
+
+A paired host alias must be supplied as `-o HostKeyAlias=...` when configured. An `ok: true` JSON response verifies access without importing anything. If it fails, correct the existing address/key selection or restore the established authorization through the appliance administrator; reinstalling the extension does not repair SSH. Error details on the connection page are plain text and do not execute commands.
+
 ## Following a blocked Publisher link
 
 With capture extension **1.3.0** and its paired desktop helper connected, the ordinary **Publisher** link in Manage Library arms capture for that selected registered reference. Downloading the publisher's PDF within ten minutes hands it to the existing validation/import workflow. If the same publisher file was already downloaded in the last ten minutes, the extension can adopt that completed download after the explicit Publisher click. It does not search arbitrary folders or collect unrelated downloads. Browser history matching is exact to the registered original URL; a different URL or a blob download is not silently accepted.

@@ -11,3 +11,6 @@ deploy/vnc/launch_vnc.py text eol=lf
 
 # Python entry points are executed directly by Linux helpers.
 *.py text eol=lf
+
+# Generated self-contained Windows download; generator source remains reviewable.
+app/static/assets/downloads/dataark-capture-setup.cmd binary

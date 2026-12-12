@@ -1,5 +1,7 @@
 # Data Ark browser capture
 
+For guided setup, open the Ark’s `/capture.html` page. Windows users can choose **Install capture tools for Windows**: the single setup download expands the bundled files and preserves existing pairing. Chrome’s Load unpacked/reload confirmation remains necessary. See the local BrowserCapture guide for prerequisites and pairing limitations.
+
 This folder is a Chrome extension and its Windows native-messaging helper. It only captures explicitly selected, known public references. It does not collect unrelated browser downloads. The extension receives no SSH private key or caretaker password.
 
 1. Keep this extracted folder in a permanent location.

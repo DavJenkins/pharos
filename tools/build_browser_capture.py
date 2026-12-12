@@ -24,5 +24,7 @@ def main():
  with zipfile.ZipFile(output/'dataark-browser-capture.zip','w',compression=zipfile.ZIP_DEFLATED) as archive:
   for name in names:
    entry=zipfile.ZipInfo(name,(2026,10,24,0,0,0));entry.compress_type=zipfile.ZIP_DEFLATED;entry.external_attr=0o644<<16;archive.writestr(entry,(source/name).read_bytes())
+ from tools.capture_windows_setup import build
+ (output/'dataark-capture-setup.cmd').write_bytes(build((output/'dataark-browser-capture.zip').read_bytes()))
  print('Built capture package for',len(targets),'approved capture/review sources, including installed copies')
 if __name__=='__main__':main()

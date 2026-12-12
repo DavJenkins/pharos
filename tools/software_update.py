@@ -83,6 +83,12 @@ def allowed(name):
     if parts[:3]==('source','config','schemas') and len(parts)==4:return parts[3] in {'community.schema.json','platform.schema.json','reference-checks.schema.json'}
     if parts[:3]==('source','deploy','platforms') and len(parts)==4:return parts[3] in {'raspberry-pi-debian13-arm64.json','debian13-arm64-lan.json','debian13-amd64-lan.json','README.md'}
     if parts in {('source','config','README.md'),('source','deploy','reference','README.md')}:return True
+    # Fixed public capture distribution files only; local pairing/keys are never update inputs.
+    capture_files={'popup.html','popup.js','README.md','background.js','content.js','install.ps1','install.cmd','manifest.json','native_host.py','targets.json','setup-bootstrap.ps1'}
+    if parts[:3]==('source','tools','browser-capture') and len(parts)==4:return parts[3] in capture_files
+    capture_downloads={'dataark-browser-capture.zip','dataark-capture-setup.cmd','capture-targets.json'}
+    if parts[:3]==('web','assets','downloads') and len(parts)==4:return parts[3] in capture_downloads
+    if parts[:5]==('source','app','static','assets','downloads') and len(parts)==6:return parts[5] in capture_downloads
     if parts[0]=='source':
         return ((parts[1]=='app' and (p.suffix=='.py' or parts[2]=='templates' and p.suffix=='.html'
                   or len(parts)>4 and parts[2:4]==('static','config') and p.suffix=='.html'

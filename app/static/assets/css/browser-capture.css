@@ -5,3 +5,5 @@
 .capture-progress{padding:1rem 1.15rem;border:2px solid #28678e;border-left-width:7px;border-radius:9px;background:#e9f4ff;color:#163e5b;font-weight:600;overflow-wrap:anywhere}.capture-progress::before{content:"↻ In progress";display:block;font-size:1.05rem;font-weight:800;margin-bottom:.35rem}
 
 .capture-broken-source{padding:1rem;border:2px solid #866000;border-radius:9px;background:#fff1c4;color:#493300}.capture-broken-source::before{content:"⚠ Broken download link";display:block;font-weight:800;margin-bottom:.35rem}
+
+#capture-setup .capture-install{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;max-width:100%;padding:.6rem 1rem;border:1px solid #36556a;border-radius:6px;background:#23465e;color:#fffdf7;text-decoration:none;font-weight:600}#setup-steps li{margin:.6rem 0}#capture-continue:not([hidden]){display:inline-block;margin:.8rem}#setup-steps button{margin:.3rem 0}
