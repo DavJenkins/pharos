@@ -1,6 +1,30 @@
 # Personal Reference Library
 
-Open **Manage Library → Personal References**. Appliance records, manuals and label photographs are readable without a password. Unlock with the caretaker password to add equipment, upload documents, change sources or restore a reference backup.
+Open **Manage Library → Personal References**. Appliance and vehicle records, manuals and label photographs are readable without a password. Unlock with the caretaker password to add equipment, upload documents, change sources or restore a reference backup.
+
+## Add a vehicle and find its owner's manual
+
+Unlock, then choose **Vehicle** under **Add equipment → Equipment type**. Use any of these paths:
+
+- Choose a clear JPEG or PNG of the VIN plate or door tag and press **Read VIN photo**. Select a recognized VIN and check every character against the displayed photo. Ambiguous letters are not silently changed into digits. The reader does not decode barcodes.
+- Type the complete 17-character VIN yourself. Optional model year can help identification.
+- Enter a name, year, manufacturer and model manually. A VIN and Internet connection are not required to save equipment or use saved manuals. Older vehicles without a 17-character VIN use this path.
+
+**Identify vehicle with NHTSA** explicitly sends the entered VIN and optional year to the [NHTSA vPIC decoder](https://vpic.nhtsa.dot.gov/api/). The image stays on the Ark. Review the returned year, make and model before **Save equipment**; incomplete decoding is identified as incomplete. vPIC primarily covers US-market vehicles and cannot establish that a manual covers a particular trim, market or powertrain. An unavailable decoder never prevents manual entry.
+
+**Find official owner's manuals** selects an official manufacturer finder using the entered manufacturer; it does not transmit the VIN. Initial finders cover Honda, Toyota, Ford and Nissan. The link is a manufacturer selection page, **not a verified exact PDF match**. Other makes can use a manufacturer page or a downloaded PDF through **Add manual**. Interactive manufacturer sites may not expose PDF links to the Ark; open their finder in the browser, download the correct document, then upload it.
+
+**Save equipment** saves the reviewed identification and, if selected, the label photo using the existing versioned PDF store. Photo analysis alone saves no equipment or photo. Saved VINs and photos are publicly readable references and are included in **Download reference backup**, with document versions. If equipment saves but its photo fails, the message says so; retrying saves the photo against the same equipment ID. Existing vehicle references can be edited without losing linked manuals or parent relationships.
+
+Choose **Add manual** on the saved vehicle card. Its finder page and year/model check are prefilled. Upload the manufacturer's PDF, or supply a direct publisher PDF and use the existing applicability inspection and confirmation. Documents can reference more than one equipment ID in advanced configuration, avoiding repeated copies for vehicles sharing a manual. Public **Vehicle Manuals** remains the catalogue of configured vehicle references; personal vehicles are not inserted into distribution defaults.
+
+### Vehicle configuration and operation
+
+The optional product `type` is `equipment` or `vehicle`; categories remain your own labels. Optional `vin` is a confirmed uppercase 17-character VIN without I, O or Q. `year`, `manufacturer` and `model` hold reviewed details. No NHTSA response history or photo-upload session state is retained separately. Reference backups preserve these product fields and saved label PDFs through the existing backup/restore mechanism.
+
+`deploy/reference/vehicle-manual-finders.json` is the central source configuration, shipped through the software updater. `schema` is `1`; `description` explains its scope. Each `makers` entry has a unique `make`, optional alternate names in `aliases`, an official HTTPS `url` without embedded credentials, and human-readable `instructions`. Validate a manufacturer's official page before adding it. URLs are fixed selection pages: no VIN substitutions, executable templates or guessed PDF addresses. Malformed registry entries fail validation. The registry contains no household vehicles or credentials.
+
+Local photo reading uses Tesseract (English alphanumeric label recognition) and Pillow; without OCR the UI explains manual entry. Photos are limited to JPEG/PNG, 12 MiB and 20 megapixels. OCR runs with one worker thread and a 25-second limit. Analysis is transient; saved label PDFs strip embedded image metadata. NHTSA identification has a fixed HTTPS destination, no redirects, a 15-second network timeout and a 128 KiB response limit. Neither reading nor saving a photo initiates an online VIN lookup.
 
 ## Public content; encrypt confidential material
 

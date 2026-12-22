@@ -23,7 +23,7 @@
   async function readJSON(response){const value=await response.json();if(responseEpoch.get(response)!==accessEpoch)throw new Error('Caretaker access was locked. Unlock to continue.');return value;}
   const json=(path,data) => request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(readJSON);
   function clear() {
-    accessEpoch++;locked=true;snapshot=null;token=null;viewAuthorization=null;rendered='';clearTimeout(timer);$('private').hidden=false;$('editing').hidden=true;$('job').hidden=true;
+    window.ArkVehicleReferences?.clear();accessEpoch++;locked=true;snapshot=null;token=null;viewAuthorization=null;rendered='';clearTimeout(timer);$('private').hidden=false;$('editing').hidden=true;$('job').hidden=true;
     $('manual-excerpt').textContent='';$('manual-candidates').replaceChildren();for(const id of ['label-equipment','label-message','manual-equipment','manual-message','manual-match-result','manual-discovery-message'])$(id).textContent='';
     if($('public').open)$('public').close();$('public-message').textContent='';
     $('products').replaceChildren();$('config').value='';$('config-file').value='';$('restore-file').value='';$('restore-confirm').checked=false;
@@ -43,7 +43,7 @@
     for(const product of data.products) {
       const card=node('article');card.append(node('h3',product.title),node('p',[product.category,product.manufacturer,product.model].filter(Boolean).join(' · ')));
       const actions=node('div');actions.className='reference-card-actions';actions.append(action('Edit equipment',async()=>editEquipment(product)),action('Add manual',async()=>openManual(product)),action('Label photo',async()=>openLabel(product)));if(!locked)card.append(actions);
-      if(product.model){const search=node('a','Find manufacturer manuals ↗');search.href='https://www.google.com/search?q='+encodeURIComponent([product.manufacturer,product.model,'manufacturer manual PDF'].filter(Boolean).join(' '));search.target='_blank';search.rel='noopener noreferrer';card.append(search);}
+      if(!window.ArkVehicleReferences?.card(product,card) && product.model){const search=node('a','Find manufacturer manuals ↗');search.href='https://www.google.com/search?q='+encodeURIComponent([product.manufacturer,product.model,'manufacturer manual PDF'].filter(Boolean).join(' '));search.target='_blank';search.rel='noopener noreferrer';card.append(search);}
       if(product.identification)card.append(node('p',product.identification));
       const docs=data.documents.filter(d=>d.products.includes(product.id));
       if(!docs.length)card.append(node('p','Documentation pending identification or acquisition.'));
@@ -107,7 +107,7 @@
   function editEquipment(product) {
     editingProduct=product;
     for(const [field,key] of [['title','title'],['category','category'],['maker','manufacturer'],['model','model'],['notes','identification']])$('equipment-'+field).value=product[key]||'';
-    $('equipment-title').focus();$('equipment-form').scrollIntoView({block:'center',behavior:'smooth'});
+    window.ArkVehicleReferences?.edit(product);$('equipment-title').focus();$('equipment-form').scrollIntoView({block:'center',behavior:'smooth'});
   }
   const newId=prefix=>prefix+'-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
   async function saveRecords(products,documents) {
@@ -119,13 +119,15 @@
   $('equipment-form').onsubmit=async event=>{event.preventDefault();const button=event.submitter;button.disabled=true;try{
     const product={...(editingProduct||{}),id:editingProduct?.id||newId('equipment')};
     for(const [field,key] of [['title','title'],['category','category'],['maker','manufacturer'],['model','model'],['notes','identification']]){const value=$('equipment-'+field).value.trim();if(value)product[key]=value;else delete product[key];}
-    await saveRecords([product],[]);editingProduct=null;$('equipment-form').reset();say('Equipment saved. Choose Add manual on its card.');await refresh();
+    window.ArkVehicleReferences?.contribute(product);await saveRecords([product],[]);editingProduct=product;
+    try{await window.ArkVehicleReferences?.savePhoto(product);}catch(e){say('Equipment saved, but its photo was not saved. Retry Save equipment to save the photo. '+e.message);await refresh();return;}
+    editingProduct=null;$('equipment-form').reset();window.ArkVehicleReferences?.clear();say('Equipment saved. Choose Add manual on its card.');await refresh();
   }catch(e){say(e.message);}finally{button.disabled=false;}};
   function manualMode(){const managed=$('manual-mode').value==='managed';$('manual-source').hidden=!managed;$('manual-upload').hidden=managed;for(const id of ['url','match','evidence','confirm'])$('manual-'+id).required=managed;$('manual-file').required=!managed;}
   function openManual(product,document=null){
     selectedProduct=product;selectedDocument=document;$('manual-form').reset();$('manual-heading').textContent=document?'Update manual':'Add manual';$('manual-equipment').textContent=product.title+' — '+[product.manufacturer,product.model].filter(Boolean).join(' ');
     $('manual-title').value=document?.title||'Owner manual';$('manual-mode').value=document?.mode||'manual';$('manual-mode').disabled=!!document;
-    $('manual-url').value=document?.url||'';$('manual-match').value=document?.validation_text?.[0]||product.model||'';$('manual-evidence').value=document?.applicability||'';$('manual-page').value=document?.source_page||'';$('manual-candidates').replaceChildren();$('manual-discovery-message').textContent='';$('manual-message').textContent='';$('manual-inspection').hidden=true;manualMode();$('manual').showModal();
+    $('manual-url').value=document?.url||'';$('manual-match').value=document?.validation_text?.[0]||product.model||'';$('manual-evidence').value=document?.applicability||'';$('manual-page').value=document?.source_page||'';$('manual-candidates').replaceChildren();$('manual-discovery-message').textContent='';$('manual-message').textContent='';$('manual-inspection').hidden=true;if(!document)window.ArkVehicleReferences?.manual(product);manualMode();$('manual').showModal();
   }
   function openLabel(product){labelProduct=product;$('label-form').reset();$('label-equipment').textContent=product.title;$('label-message').textContent='';$('label-result').hidden=true;$('label-model').value=product.model||'';$('label').showModal();}
   $('label-cancel').onclick=()=>$('label').close();
@@ -174,4 +176,5 @@
   $('backup').onclick=async()=>{try{const response=await request('/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const url=URL.createObjectURL(await response.blob());const a=node('a');a.href=url;a.download='dataark-personal-references.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){say(e.message);}};
   $('restore').onclick=async()=>{try{const file=$('restore-file').files[0];if(!file || !$('restore-confirm').checked)throw new Error('Choose and confirm the reference backup first.');const response=await request('/restore',{method:'POST',headers:{'Content-Type':'application/zip','X-DataArk-Confirm':'RESTORE'},body:file});say((await readJSON(response)).message);$('restore-file').value='';$('restore-confirm').checked=false;await refresh();}catch(e){say(e.message);}};
   clear();
+  window.ArkVehicleReferences?.init({request,readJSON,json,rerender:()=>{rendered='';if(snapshot)render(snapshot);}});
 })();

@@ -4,6 +4,7 @@ These are reviewed source inputs and observed service examples, not a directory 
 
 | Files | Purpose and owning contract |
 | --- | --- |
+| `vehicle-manual-finders.json` | Official manufacturer selection pages for Personal References. Fixed HTTPS URLs, unique make/aliases and instructions; no VIN or household defaults. [Vehicle identification and configuration](../../docs/20-Administration/PersonalReferences.md#vehicle-configuration-and-operation). |
 | `communication.json` | DEJ offerings, pinned complete application/package inventories and local distribution. [Communication tools](../../docs/20-Administration/CommunicationTools.md). |
 | `software-utilities.json` | Versioned complete software bundles, platform requirements, verification, notices and installation instructions. [Software & Utilities](../../docs/20-Administration/SoftwareUtilities.md). |
 | `development-tools.json` | Selected development tooling and platform limitations. [Software & Utilities](../../docs/20-Administration/SoftwareUtilities.md). |

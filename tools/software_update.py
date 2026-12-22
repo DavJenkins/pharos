@@ -77,7 +77,7 @@ def allowed(name):
     if vendor_parts and vendor_parts[0]=='vendor' and len(vendor_parts)>2:
         return (p.suffix.lower() in ('.svg','.json','.txt','.md') or re.fullmatch(r'(?:LICENSE|NOTICE|COPYING)(?:[.][A-Za-z0-9_-]+)?',p.name) is not None
                 or vendor_parts==('vendor','python','index.html'))
-    if parts in {('source','deploy','reference','communication.json'),('source','deploy','reference','software-utilities.json')}:return True
+    if parts in {('source','deploy','reference','vehicle-manual-finders.json'),('source','deploy','reference','communication.json'),('source','deploy','reference','software-utilities.json')}:return True
     if parts in {('source','config','content-types.yaml'),('source','config','clone-policy.json'),('source','config','stock-pi.json'),('source','deploy','container','Dockerfile')}:return True
     if parts in {('source','app','static','assets','schemas','personal-reference.schema.json'),('web','assets','schemas','personal-reference.schema.json')}:return True
     if parts[:3]==('source','config','schemas') and len(parts)==4:return parts[3] in {'community.schema.json','platform.schema.json','reference-checks.schema.json'}

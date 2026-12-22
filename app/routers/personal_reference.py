@@ -112,7 +112,7 @@ async def label_photo(product:str,request:Request):
     content_type=request.headers.get('content-type','').split(';')[0].strip().lower()
     if content_type not in ('image/jpeg','image/png'):raise HTTPException(415,'Choose a JPEG or PNG photo')
     data=await body(request,12*1024**2,content_type)
-    return JSONResponse(await call(library.label_photo,product,data),headers={'Cache-Control':'no-store'})
+    return JSONResponse(await call(library.label_photo,product,data,request.headers.get('x-dataark-label-read')!='skip'),headers={'Cache-Control':'no-store'})
 
 
 @router.post('/manual-candidates')
@@ -221,3 +221,31 @@ async def intake_discard(token:str,request:Request):
     if await body(request,32,'application/json')!=b'{}':raise HTTPException(400,'Unexpected discard options')
     from app.services import browser_intake
     return await call(browser_intake.discard,token)
+
+
+@router.get('/vehicle-finders')
+async def vehicle_finders():
+    from app.services import vehicle_reference as vehicles
+    return JSONResponse(await call(vehicles.finders),headers={'Cache-Control':'no-store'})
+
+
+@router.post('/vehicle-photo')
+async def vehicle_photo(request:Request):
+    await caretaker(request)
+    from app.services import vehicle_reference as vehicles
+    mime=request.headers.get('content-type','').split(';')[0].strip().lower()
+    if mime not in ('image/jpeg','image/png'):raise HTTPException(415,'Choose a JPEG or PNG photo')
+    data=await body(request,12*1024**2,mime)
+    return JSONResponse(await call(vehicles.photo,data),headers={'Cache-Control':'no-store'})
+
+
+@router.post('/vehicle-lookup')
+async def vehicle_lookup(request:Request):
+    await caretaker(request)
+    from app.services import vehicle_reference as vehicles
+    raw=await body(request,1024,'application/json')
+    try:
+        value=json.loads(raw)
+        if not isinstance(value,dict) or 'vin' not in value or set(value)-{'vin','year'}:raise ValueError()
+    except (ValueError,TypeError):raise HTTPException(400,'Enter a confirmed VIN and optional model year') from None
+    return JSONResponse(await call(vehicles.decode,value['vin'],value.get('year','')),headers={'Cache-Control':'no-store'})

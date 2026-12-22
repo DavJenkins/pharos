@@ -90,11 +90,15 @@ def validate(config):
         raise ValueError('Reference configuration exceeds its item limits')
     products={};documents={}
     for p in config['products']:
-        if not isinstance(p,dict) or not {'id','title','category'}<=set(p) or set(p)-{'id','title','category','manufacturer','model','year','parent_id','identification'}:
+        if not isinstance(p,dict) or not {'id','title','category'}<=set(p) or set(p)-{'id','title','category','manufacturer','model','year','parent_id','identification','vin','type'}:
             raise ValueError('Unsupported product fields')
         key=identity(p['id'])
         if key in products: raise ValueError('Duplicate product ID')
         value={k:text(str(v) if k=='year' and type(v) is int else v,1000 if k=='identification' else 300) for k,v in p.items()}
+        if 'type' in value and value['type'] not in ('equipment','vehicle'):raise ValueError('Equipment type must be equipment or vehicle')
+        if 'vin' in value:
+            from app.services.vehicle_reference import normalize_vin
+            value['vin']=normalize_vin(value['vin'])
         products[key]=value
     for p in products.values():
         if p.get('parent_id') and (p['parent_id'] not in products or p['parent_id']==p['id']):raise ValueError('Unknown parent product')
@@ -291,7 +295,7 @@ def finish_public_preview(token, success):
         else:db.execute('UPDATE public_previews SET claimed=0 WHERE token=?',(token,))
 
 
-def label_photo(product, data):
+def label_photo(product, data, read_ocr=True):
     """Normalize a private label photo into the existing versioned PDF backup store."""
     import io
     from PIL import Image, ImageOps, UnidentifiedImageError
@@ -320,7 +324,7 @@ def label_photo(product, data):
         db.execute("UPDATE documents SET hash=?,status='installed',detail='Label photo saved as PDF; earlier photos retained' WHERE id=?",(digest,document))
         db.execute("UPDATE settings SET value=CAST(value AS INTEGER)+1 WHERE key='revision'")
     result={'message':'Label photo saved. Confirm its model before choosing a manual.','document':document,'ocr_available':bool(shutil.which('tesseract')),'text':'','suggested_model':''}
-    if result['ocr_available']:
+    if read_ocr and result['ocr_available']:
         with tempfile.TemporaryDirectory(dir=STORE,prefix='.label-') as folder:
             path=Path(folder)/'label.png';clean.save(path)
             try:

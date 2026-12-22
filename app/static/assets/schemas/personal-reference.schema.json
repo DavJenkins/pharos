@@ -87,6 +87,18 @@
             "minLength": 1,
             "maxLength": 1000,
             "description": "What is confirmed or still pending; do not include serial numbers or secrets in a configuration you intend to share."
+          },
+          "vin": {
+            "type": "string",
+            "pattern": "^[A-HJ-NPR-Z0-9]{17}$",
+            "description": "Confirmed 17-character vehicle identification number. Publicly readable with this equipment record; included in reference backups."
+          },
+          "type": {
+            "enum": [
+              "equipment",
+              "vehicle"
+            ],
+            "description": "Optional equipment type. Vehicle enables VIN and official manual-finder controls independently of the category label."
           }
         }
       },

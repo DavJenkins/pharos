@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "description": "Official US owner-manual finders. These are manufacturer selection pages, not verified vehicle-specific PDF matches. Add a make and aliases only after checking its official HTTPS page. No VIN is included in these links.",
+  "makers": [
+    {
+      "make": "Honda",
+      "aliases": [],
+      "url": "https://mygarage.honda.com/s/manuals-search?brand=honda",
+      "instructions": "Select the confirmed model year and model, or enter the VIN on the manufacturer site. Check market, trim and equipment before saving a manual."
+    },
+    {
+      "make": "Toyota",
+      "aliases": [],
+      "url": "https://www.toyota.com/owners/warranty-owners-manuals",
+      "instructions": "Select the confirmed model year and model, or enter the VIN on the manufacturer site. Check market, trim and equipment before saving a manual."
+    },
+    {
+      "make": "Ford",
+      "aliases": [],
+      "url": "https://www.ford.com/support/owner-manuals/",
+      "instructions": "Select the confirmed model year and model, or enter the VIN on the manufacturer site. Check market, trim and equipment before saving a manual."
+    },
+    {
+      "make": "Nissan",
+      "aliases": [],
+      "url": "https://www.nissanusa.com/owners/manuals-guides.html",
+      "instructions": "Select the confirmed model year and model, or enter the VIN on the manufacturer site. Check market, trim and equipment before saving a manual."
+    }
+  ]
+}
