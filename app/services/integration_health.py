@@ -24,12 +24,18 @@ def collect(status=None):
     problems = []
     def add(code, severity, message):
         problems.append({'id':code, 'severity':severity, 'message':message})
+    from tools.cache_recovery import snapshot as cache_recovery_snapshot
+    cache=cache_recovery_snapshot()
+    if cache['state'] in ('blocked','repairing'):
+        add('software.cache_recovery','error',cache['message']+' See '+cache['help_url'])
+    cache_blocked=cache['state'] in ('blocked','repairing')
     for issue in status['status']['issues']:
+        if cache_blocked and issue.startswith('Update failed'):continue
         add('system.' + hashlib.sha256(issue.encode()).hexdigest()[:12],
             'error' if status['status']['state'] == 'error' else 'warning', issue)
     update = status['status'].get('update') or {}
     review_problem = None
-    if update.get('state') == 'error':
+    if update.get('state') == 'error' and not cache_blocked:
         if update.get('review_failure'):
             review_problem={'id':'content.publisher_review','severity':'error','message':update.get('label','Publisher review needs attention')}
         else:
@@ -47,6 +53,7 @@ def collect(status=None):
         add('https.setup_failed', 'warning', 'Optional HTTPS setup needs attention')
     try:
         for unit in failed_units():
+            if cache_blocked and unit=='dataark-update.service':continue
             kind='login session' if unit.startswith('session-') and unit.endswith('.scope') else 'user manager' if unit.startswith('user@') else 'service'
             add('service.' + unit, 'error', 'Failed '+kind+': ' + unit)
     except (OSError, subprocess.TimeoutExpired):

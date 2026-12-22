@@ -296,3 +296,10 @@ The artwork validator distinguishes a damaged Python decoder cache (`bad marshal
 
 
 Archive activation accepts exactly the original `['*.zim']` Kiwix command or the Ark catalogue configuration `['--customIndex=/data/.dataark-reader/catalogue-index.html', '*.zim']`. For the latter, the catalogue file and its parent must not be symlinks and the file must exist. Existing reviewed entrypoint and SSD mount checks remain mandatory. Arbitrary extra arguments, other custom-index paths, changed entrypoints and incorrect mounts are still rejected. This reconciles the updater with the already installed custom catalogue instead of changing container configuration to satisfy an obsolete check.
+
+
+## Bounded Pillow cache recovery
+
+`tools/cache_recovery.py` runs in the privileged library-maintenance worker, not in public HTTP handlers. Its fresh-process PNG/WebP probe adds no periodic daemon or content scan. Only an observed bad-marshal failure activates a bounded package-cache inventory (at most 500 modules, 8 MiB per file and 64 MiB total). Candidate paths come from installed Pillow metadata, not traceback text or requests. The verified source bytes themselves are compiled, avoiding a second source read between digest verification and compilation; CPython checked-hash bytecode is validated by a fresh functional decoder probe. Ownership/mode are retained and the repair latch is fsynced before bytecode replacement. Any interrupted attempt spends the budget and requires investigation.
+
+The root-owned latch is independent of the bounded lifecycle feed; pruning event history cannot authorize another repair. Recurrence stays blocked even if a subsequent import appears healthy. Explicit root acknowledgement requires a healthy probe and preserves bounded prior evidence. `software.cache_recovery` is a root-cause health issue for System/HA, suppressing related generic update/service duplicates. The existing lifecycle feed carries opened/resolved events and survives HA downtime. Journal delivery failures do not prevent a verified repair; unreadable repair state fails closed. No HA configuration or credentials are changed.

@@ -1,5 +1,6 @@
 "use strict";
 function arkAttentionHref(id) {
+ if(id==='software.cache_recovery')return '/docs/20-Administration/Support.html#automatic-decoder-cache-recovery';
  if(id.startsWith('reporting.')||['content.check_telemetry','content.browser_review_telemetry'].includes(id))return '/logs.html#reporting';
  if(id.startsWith('content.dependencies.'))return '/library.html#library-installed';
  if(id.startsWith('security.'))return '/config/setup-security.html';

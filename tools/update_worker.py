@@ -141,7 +141,7 @@ def release_info(asset):
     return {'id':asset['id'], 'filename':filename, 'url':url, 'bytes':size, 'sha256':sha}
 
 
-def child(command, state, title):
+def child(command, state, title, cache_retry=True):
     with subprocess.Popen(command, cwd=ROOT) as process:
         try:
             while process.poll() is None:
@@ -152,6 +152,10 @@ def child(command, state, title):
             process.wait(timeout=30)
             raise
         if process.returncode:
+            from tools.cache_recovery import ensure
+            repaired=ensure()
+            if cache_retry and repaired:
+                return child(command,state,title,cache_retry=False)
             raise RuntimeError('Update subprocess failed; see journalctl -u dataark-update.service')
 
 
@@ -260,6 +264,8 @@ def run():
                 emit('archive_activated',asset_id=asset['id'],title=asset['title'])
                 manifest_snapshot[0] = (ROOT / 'dataark.yaml').read_text(encoding='utf-8')
         except Exception as error:
+            from tools.cache_recovery import RecoveryError
+            if isinstance(error,RecoveryError):raise
             # An activation journal is a library-wide recovery boundary.
             if journal.exists():raise
             from tools.maintenance_policy import retry_outcome
@@ -304,6 +310,8 @@ def main():
         except BlockingIOError:
             return 0
         try:
+            from tools.cache_recovery import ensure
+            ensure()
             manifest_snapshot[0] = (ROOT / 'dataark.yaml').read_text(encoding='utf-8')
             run()
         except BlockingIOError:

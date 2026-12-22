@@ -119,3 +119,27 @@ Publication is now a durable pending operation. A failed/interrupted publication
 
 
 If activation reports changed Kiwix arguments, inspect the existing configuration before retrying. Both the original wildcard archive configuration and the Ark's fixed custom catalogue-page option are supported. Other options, entrypoints or storage mounts still require review. Do not remove the guard or recreate a working container merely to clear the warning. A valid staged archive is retained after a rejected activation, allowing a verified retry without another download.
+
+
+## Automatic decoder cache recovery
+
+Library maintenance checks Pillow's decoder in a fresh isolated interpreter before content work. The check initializes plugins and encodes/decodes tiny in-memory PNG and WebP samples; it does not scan content, contact the Internet or require Home Assistant. A failed maintenance child also triggers this check, so corruption appearing during a cycle can be handled. Only a confirmed `bad marshal data` failure is eligible for repair.
+
+Automatic repair is limited to **one attempt until caretaker investigation explicitly resets it**, across service restarts and reboots. The helper independently identifies one damaged, current-interpreter Pillow cache through the installed package inventory. The corresponding Python source must match the installed package's SHA-256 record and compile successfully. Missing records, altered source, multiple damaged caches, symlinks, an invalid/unwritable recovery state or an unrecognized decoder failure prevent automatic repair. No packages are downloaded, no source is changed, and caches are not broadly deleted.
+
+Before replacing bytecode, the root maintenance worker durably consumes the repair budget and retains the exact damaged bytes. It compiles the captured verified source bytes into a hash-checked cache, preserves owner/mode, then validates PNG/WebP in another fresh process. A successful repair permits one retry of the failed maintenance command. Another command failure is not retried indefinitely. Corruption detected on that retry, recurrence on a later run, a failed validation or an interrupted repair latches a caretaker incident and stops maintenance before further content work. The installed content remains available.
+
+**Settings → System** shows a persistent cache-recovery issue with a link to this guide. Repeated downstream update/service errors are grouped under that root cause. **Events** and the existing HA collection-change feed record deduplicated `incident_opened` and `incident_resolved` transitions (`action: cache_recovery`). Existing HA collection notifications already handle these event kinds; no new credentials or automation permissions are needed. HA outages do not affect repair or erase the local latch. Delivery follows the existing bounded 1,000-event history and HA cursor behavior, not an unlimited queue or guaranteed delivery beyond that retention.
+
+The internal state is `/var/lib/dataark/cache-recovery/state.json` (root-owned, publicly readable technical status). It records state, the spent-attempt flag, fixed reason code and verified module/package metadata; it contains no credentials. `damaged-cache.pyc` retains the current evidence. After explicit caretaker reset it moves to `previous-cache.pyc`, so at most two cache-evidence files of up to 8 MiB each are retained. A corrupt latch fails closed. Do not delete this directory merely to silence the warning.
+
+After investigating storage/power/filesystem problems, confirming package-source integrity and restoring decoder health, a Linux caretaker can explicitly authorize another single attempt:
+
+```bash
+sudo /opt/dataark/venv/bin/python /opt/dataark/tools/cache_recovery.py --acknowledge-investigation
+sudo systemctl start dataark-update.service
+```
+
+The reset refuses an unhealthy decoder. It does not repair source code or media, and is never performed automatically. An interrupted repair may leave `.dataark-verified-cache.pyc` in Pillow's cache directory; inspect it with the retained evidence before removing that one temporary file. An unexpected staging file prevents another automatic replacement.
+
+This prototype's previously completed manual Pillow cache repair is recorded as an already-used attempt. Another corruption here therefore requires caretaker investigation instead of a silent second repair. A fresh installation with no repair history receives one automatic attempt.
