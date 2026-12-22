@@ -27,8 +27,14 @@ def docker(*args):
 
 def check_container(root):
     container = json.loads(docker('inspect', 'kiwix-serve'))[0]
-    if container['Config'].get('Cmd') != ['*.zim']:
-        raise RuntimeError('Kiwix arguments changed; this updater requires the reviewed *.zim configuration.')
+    command=container['Config'].get('Cmd')
+    custom=['--customIndex=/data/.dataark-reader/catalogue-index.html','*.zim']
+    if command not in (['*.zim'],custom):
+        raise RuntimeError('Kiwix arguments changed; expected *.zim with only the optional Ark catalogue page.')
+    if command==custom:
+        page=root/'.dataark-reader/catalogue-index.html'
+        if page.parent.is_symlink() or page.is_symlink() or not page.is_file():
+            raise RuntimeError('Ark catalogue page is missing or a symlink; review before changing content.')
     if container['Config'].get('Entrypoint') != ['/usr/bin/dumb-init', '--', '/usr/local/bin/start.sh']:
         raise RuntimeError('Unexpected Kiwix entrypoint; review before changing content.')
     if not any(m.get('Destination') == '/data' and Path(m.get('Source', '')).resolve() == root for m in container['Mounts']):

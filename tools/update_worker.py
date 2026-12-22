@@ -218,7 +218,8 @@ def run():
     history = read_json(STATE / 'checked.json', {})
     failures=read_json(STATE/'source-failures.json',{})
     previous_cycle=read_json(STATE/'cycle.json',{})
-    cycle={'state':'running','started_at':time.time(),'attempted':0,'succeeded':0,'last_success_at':previous_cycle.get('last_success_at')}
+    cycle={'state':'running','started_at':time.time(),'attempted':0,'succeeded':0,'last_success_at':previous_cycle.get('last_success_at'),
+           'publication_pending':previous_cycle.get('publication_pending',previous_cycle.get('state')=='running')}
     atomic_write(STATE/'cycle.json',json.dumps(cycle).encode())
     journal = staging / 'activation.json'
     if journal.exists():
@@ -274,13 +275,22 @@ def run():
         cycle['succeeded']+=1
         history[asset['id']] = time.time()
         atomic_write(STATE / 'checked.json', json.dumps(history).encode())
-    if checked_any:
-        child([sys.executable, str(ROOT / 'tools/check_upstream.py')], 'checking', 'Online source status')
-        child(['bash', str(ROOT / 'deploy/deploy-web.sh')], 'publishing', 'Dashboard')
+    publish_dashboard(cycle,checked_any)
     cycle.update(state='partial' if failures else 'successful',completed_at=time.time(),outstanding=len(failures))
     if not failures:cycle['last_success_at']=cycle['completed_at']
     atomic_write(STATE/'cycle.json',json.dumps(cycle).encode())
     report('waiting' if failures else 'idle',detail=f'{len(failures)} archive source updates deferred; installed copies retained.' if failures else None)
+
+
+def publish_dashboard(cycle, checked_any):
+    """Retry interrupted publication even when archive checks are no longer due."""
+    if not checked_any and not cycle.get('publication_pending'):return
+    cycle['publication_pending']=True
+    atomic_write(STATE/'cycle.json',json.dumps(cycle).encode())
+    child([sys.executable,str(ROOT/'tools/check_upstream.py')],'checking','Online source status')
+    child(['bash',str(ROOT/'deploy/deploy-web.sh')],'publishing','Dashboard')
+    cycle['publication_pending']=False
+    atomic_write(STATE/'cycle.json',json.dumps(cycle).encode())
 
 
 manifest_snapshot = [None]

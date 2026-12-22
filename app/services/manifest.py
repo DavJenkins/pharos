@@ -380,7 +380,9 @@ def image_format(blob):
             return result
     except ManifestError:
         raise
-    except Exception:
+    except Exception as error:
+        if isinstance(error, ValueError) and 'bad marshal data' in str(error):
+            raise ManifestError('Artwork decoder cache is damaged (Pillow/PIL), not necessarily the image. See Support: damaged Python cache.') from None
         raise ManifestError('Artwork is not a valid supported image.') from None
 
 def download_artwork(address):

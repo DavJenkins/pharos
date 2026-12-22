@@ -18,3 +18,12 @@ class ImmutableArtwork(unittest.TestCase):
    target=root/'out/assets/manifest'/(hashlib.sha256(blob).hexdigest()+'.png');target.parent.mkdir(parents=True);target.write_bytes(b'wrong bytes')
    with patch('app.services.manifest.atomic_write',side_effect=PermissionError('read-only')):
     with self.assertRaises(PermissionError):prepare_artwork({'path':'source.png'},root,root/'out',root/'cache')
+
+ def test_damaged_decoder_cache_is_not_reported_as_invalid_artwork(self):
+  from app.services.manifest import image_format,ManifestError
+  with patch('app.services.manifest.Image.open',side_effect=ValueError('bad marshal data (invalid reference)')):
+   with self.assertRaisesRegex(ManifestError,'decoder cache is damaged'):image_format(b'not-empty')
+
+ def test_truly_invalid_artwork_remains_rejected(self):
+  from app.services.manifest import image_format,ManifestError
+  with self.assertRaisesRegex(ManifestError,'not a valid supported image'):image_format(b'<html>not an image</html>')

@@ -115,3 +115,43 @@ class WorkerStartupRegression(unittest.TestCase):
                 self.assertEqual(worker.main(),0)
                 run.assert_called_once()
                 report.assert_not_called()
+
+
+class PublicationRecoveryTests(unittest.TestCase):
+    def test_failed_publication_retries_after_archive_checks_are_current(self):
+        from tools import update_worker as worker
+        with tempfile.TemporaryDirectory() as folder,patch.object(worker,'STATE',Path(folder)):
+            cycle={'state':'running','last_success_at':123}
+            def fail(command,*args):
+                if args[0]=='publishing':raise RuntimeError('Renderer failed')
+            with patch.object(worker,'child',side_effect=fail):
+                with self.assertRaisesRegex(RuntimeError,'Renderer failed'):worker.publish_dashboard(cycle,True)
+            persisted=json.loads((Path(folder)/'cycle.json').read_text());self.assertTrue(persisted['publication_pending']);self.assertEqual(persisted['last_success_at'],123)
+            with patch.object(worker,'child') as child:
+                worker.publish_dashboard(persisted,False)
+                self.assertEqual(child.call_count,2)
+            self.assertFalse(json.loads((Path(folder)/'cycle.json').read_text())['publication_pending'])
+            with patch.object(worker,'child') as child:
+                worker.publish_dashboard(persisted,False);child.assert_not_called()
+
+
+class KiwixActivationGuardTests(unittest.TestCase):
+    def test_exact_reviewed_catalogue_option_is_supported_without_relaxing_guards(self):
+        from tools import activate_content_updates as activation
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);page=root/'.dataark-reader/catalogue-index.html';page.parent.mkdir();page.write_text('catalogue')
+            container={'Config':{'Cmd':['*.zim'],'Entrypoint':['/usr/bin/dumb-init','--','/usr/local/bin/start.sh']},'Mounts':[{'Destination':'/data','Source':str(root)}],'State':{'Running':True}}
+            with patch.object(activation,'docker',side_effect=lambda *a:json.dumps([container])):
+                self.assertTrue(activation.check_container(root))
+                container['Config']['Cmd']=['--customIndex=/data/.dataark-reader/catalogue-index.html','*.zim']
+                self.assertTrue(activation.check_container(root))
+                page.unlink()
+                with self.assertRaisesRegex(RuntimeError,'missing or a symlink'):activation.check_container(root)
+                page.write_text('catalogue')
+                for bad in [['--customIndex=/other/page.html','*.zim'],['--port=9999','*.zim'],['specific.zim']]:
+                    container['Config']['Cmd']=bad
+                    with self.assertRaisesRegex(RuntimeError,'arguments changed'):activation.check_container(root)
+                container['Config']['Cmd']=['*.zim'];container['Config']['Entrypoint']=['unexpected']
+                with self.assertRaisesRegex(RuntimeError,'entrypoint'):activation.check_container(root)
+                container['Config']['Entrypoint']=['/usr/bin/dumb-init','--','/usr/local/bin/start.sh'];container['Mounts']=[]
+                with self.assertRaisesRegex(RuntimeError,'mount this SSD'):activation.check_container(root)
