@@ -25,8 +25,19 @@ class ServiceLogs(unittest.TestCase):
         with patch.object(helper.subprocess,'Popen',return_value=process) as popen:
             data=helper.read_logs({'service':'publisher-checks','window':'today'})
         command=popen.call_args.args[0]
-        self.assertIn('--unit=dataark-reference-checks.service',command);self.assertIn('--lines=200',command)
+        self.assertIn('--unit=dataark-reference-checks.service',command);self.assertIn('--lines=5000',command)
         self.assertNotIn('shell',popen.call_args.kwargs);self.assertEqual(len(data['text']),helper.LIMIT);self.assertTrue(data['truncated'])
+
+    def test_full_window_of_journal_entries(self):
+        process=Mock()
+        process.stdout=io.BytesIO(b'update complete\n'*5000)
+        process.returncode=0
+        with patch.object(helper.subprocess,'Popen',return_value=process):
+            data=helper.read_logs({'service':'publisher-updates','window':'24h'})
+        self.assertEqual(data['max_lines'],5000)
+        self.assertEqual(data['max_bytes'],2*1024*1024)
+        self.assertEqual(len(data['text'].splitlines()),5000)
+        self.assertFalse(data['truncated'])
 
     def test_caretaker_required_before_log_read(self):
         request=SimpleNamespace(headers={})

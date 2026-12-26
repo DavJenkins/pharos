@@ -13,7 +13,7 @@
    const response=await fetch('/api/system/logs?'+query,{cache:'no-store',headers:{Authorization:authorization},signal:AbortSignal.timeout(15000)});CaretakerAuth.rejected(response);
    const data=await response.json();if(!response.ok)throw Error(data.detail||'Logs unavailable');
    if(!dialog.open||!authorization||epoch!==generation)return;
-   rawText=data.text||'No entries in this time range.';output.replaceChildren();for(const line of rawText.split('\n')){const row=document.createElement('span');row.style.cssText='display:block;min-height:1em;padding-left:2ch;text-indent:-2ch';row.textContent=line;output.append(row);}message.textContent='Latest '+data.max_lines+' entries at most.'+(data.truncated?' Output truncated.':'')+(data.redacted?' Sensitive values redacted.':'');
+   rawText=data.text||'No entries in this time range.';output.replaceChildren();for(const line of rawText.split('\n')){const row=document.createElement('span');row.style.cssText='display:block;min-height:1em;padding-left:2ch;text-indent:-2ch';row.textContent=line;output.append(row);}message.textContent=(Number.isSafeInteger(data.max_lines)&&data.max_lines>0?'Up to '+data.max_lines.toLocaleString()+' recent journal entries in this time range.':'Recent journal entries in this time range.')+(Number.isSafeInteger(data.max_bytes)&&data.max_bytes>0?' '+(data.max_bytes/(1024*1024)).toLocaleString(undefined,{maximumFractionDigits:2})+' MiB output limit.':'')+(data.truncated?' Output truncated.':'')+(data.redacted?' Sensitive values redacted.':'');
   }catch(error){if(dialog.open&&epoch===generation)message.textContent=error.name==='AbortError'?'Log read timed out. Try a shorter range.':error.message;}
   finally{if(epoch===generation){busy=false;button.disabled=false;}}
  }

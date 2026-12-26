@@ -193,6 +193,6 @@ See [Library management and distribution](Library.md) for authentication, remova
 
 ## Read service logs in the browser
 
-Open **System > System > Logs…** and authorize with the caretaker password. Choose the application, publisher checks, automatic publisher updates, archive updates, web server or software-update service, then a recent time range. The viewer reads at most 200 journal entries and 64 KiB, reports truncation, and offers Copy and Download. It cannot execute commands or change services. Common credential patterns and enrollment links are redacted; review device and network details before sharing a log. Closing or locking the viewer clears its displayed text.
+Open **System > System > Logs…** and authorize with the caretaker password. Choose the application, publisher checks, automatic publisher updates, archive updates, web server or software-update service, then a recent time range. The viewer reads at most 5,000 journal entries and 2 MiB, reports truncation, and offers Copy and Download. It cannot execute commands or change services. Common credential patterns and enrollment links are redacted; review device and network details before sharing a log. Closing or locking the viewer clears its displayed text.
 
 The same guidance is available from `ark-help status` in the shell. The bounded collection lifecycle journal and the detailed systemd service journals serve different purposes; Home Assistant consumes lifecycle events and current activity rather than every diagnostic line.

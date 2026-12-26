@@ -10,7 +10,8 @@ SERVICES={'reporting-check':'dataark-reporting-watch.service','application':'dat
           'publisher-updates':'dataark-publisher-auto.service','archive-updates':'dataark-update.service',
           'web-server':'apache2.service','software-updates':'dataark-software-update.service'}
 WINDOWS={'15m':'15 minutes ago','1h':'1 hour ago','today':'today','24h':'24 hours ago'}
-LIMIT=65536
+MAX_LINES=5000
+LIMIT=2*1024*1024
 
 
 def redact(text):
@@ -25,7 +26,7 @@ def read_logs(payload):
     if not isinstance(payload,dict) or set(payload)!={'service','window'} or payload['service'] not in SERVICES or payload['window'] not in WINDOWS:
         raise ValueError('Choose a listed service and time range')
     command=['/usr/bin/journalctl','--unit='+SERVICES[payload['service']],'--since='+WINDOWS[payload['window']],
-             '--lines=200','--no-pager','--no-full','--output=short-iso']
+             f'--lines={MAX_LINES}','--no-pager','--no-full','--output=short-iso']
     process=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,env={'PATH':'/usr/bin:/bin','LC_ALL':'C.UTF-8','COLUMNS':'160'})
     expired=threading.Event()
     def stop():expired.set();process.kill()
@@ -41,7 +42,7 @@ def read_logs(payload):
     if process.returncode and len(raw)<=LIMIT:raise ValueError('Unable to read the selected service journal')
     original=raw[:LIMIT].decode('utf-8',errors='replace');text=redact(original)
     return {'service':payload['service'],'unit':SERVICES[payload['service']],'window':payload['window'],
-            'text':text,'truncated':len(raw)>LIMIT,'redacted':text!=original,'max_lines':200}
+            'text':text,'truncated':len(raw)>LIMIT,'redacted':text!=original,'max_lines':MAX_LINES,'max_bytes':LIMIT}
 
 
 if __name__=='__main__':
