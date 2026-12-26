@@ -6,9 +6,22 @@
     const errors=[];
     window.addEventListener('error',event=>{errors.push(String(event.message||'Browser error').slice(0,500));if(errors.length>20)errors.shift();});
     window.addEventListener('unhandledrejection',event=>{errors.push(String(event.reason?.message||event.reason||'Unhandled browser error').slice(0,500));if(errors.length>20)errors.shift();});
-    const ready=fetch('/assets/build-info.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(value=>{build=value;window.dispatchEvent(new Event('ark-build-ready'));return value;}).catch(()=>null);
-    function summary(){return build?[(build.revision||'Uncommitted').slice(0,12),build.branch||'', 'source '+build.source_fingerprint.slice(0,12)].filter(Boolean).join(' · '):'—';}
-    function published(){return build?.published_at?new Date(build.published_at).toLocaleString():'—';}
+    let loadingBuild=null;
+    function refresh(){
+        if(loadingBuild)return loadingBuild;
+        loadingBuild=fetch('/assets/build-info.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(value=>{if(value){build=value;window.dispatchEvent(new Event('ark-build-ready'));}return build;}).catch(()=>build).finally(()=>{loadingBuild=null;});
+        return loadingBuild;
+    }
+    const ready=refresh();
+    function summary(){return build?[(build.deployment_kind==='prototype_checkpoint'?'prototype checkpoint ':'')+(build.revision||'Unknown').slice(0,12),build.branch||'',build.source_fingerprint?'source '+build.source_fingerprint.slice(0,12):build.software_package_manifest_sha256?'package '+build.software_package_manifest_sha256.slice(0,12):''].filter(Boolean).join(' ' + '\u00b7' + ' '):'\u2014';}
+    function age(value){
+        const timestamp=new Date(value).getTime();if(!Number.isFinite(timestamp))return '';
+        const seconds=(Date.now()-timestamp)/1000;
+        if(Math.abs(seconds)<60)return 'just now';
+        const [unit,size]=Math.abs(seconds)<3600?['minute',60]:Math.abs(seconds)<86400?['hour',3600]:Math.abs(seconds)<2592000?['day',86400]:Math.abs(seconds)<31536000?['month',2592000]:['year',31536000];
+        return new Intl.RelativeTimeFormat(undefined,{numeric:'always'}).format(-Math.trunc(seconds/size),unit);
+    }
+    function published(){const value=build?.deployed_at||build?.published_at;return value&&Number.isFinite(new Date(value).getTime())?new Date(value).toLocaleString()+' ('+age(value)+')':'\u2014';}
     function create(){
         if(popup)return popup;
         popup=document.createElement('dialog');popup.id='support-email-dialog';popup.setAttribute('aria-labelledby','support-email-heading');
@@ -70,7 +83,7 @@
         finally{busy=false;button.disabled=false;for(const id of ['#support-download-report','#support-download-email'])popup.querySelector(id).disabled=!report;popup.querySelector('#support-mailto').setAttribute('aria-disabled','false');}
     }
     async function open(){
-        create();await ready;
+        create();await refresh();
         if(!report){
             report={collected_at:new Date().toISOString(),partial:true,collection_error:'Full server diagnostics have not been collected.',build,client:clientContext()};
             popup.querySelector('#support-report').textContent=JSON.stringify(report,null,2);
@@ -79,5 +92,5 @@
         }
         popup.querySelector('#support-build').textContent='Build: '+summary()+' · Published: '+published();updateMailto();popup.showModal();popup.querySelector('#support-description').focus();
     }
-    window.ArkSupportEmail=Object.freeze({open,summary,published,ready});
+    window.ArkSupportEmail=Object.freeze({open,summary,published,ready,refresh});
 })();

@@ -411,6 +411,7 @@ class Updater:
                 build={'schema':1,'revision':m['source_revision'],'branch':'release: '+m['release'],
                     'source_date':None,'source_fingerprint':None,'published_at':datetime.now(timezone.utc).isoformat(timespec='seconds'),
                     'software_package_manifest_sha256':digest(folder/'manifest.json')}
+                build.update(deployment_kind='signed_release',deployed_at=build['published_at'])
                 for index,target in enumerate(self.build_files()):
                     save(target,build);target.chmod(0o644)
                     old=build_files[index]

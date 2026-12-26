@@ -21,3 +21,14 @@ test('support email file contains build, publication date and complete diagnosti
  assert.equal(attachment.portal_debug,'diagnostic log content');assert.equal(attachment.build.published_at,build.published_at);assert.equal(attachment.client.browser,'Test browser');
  assert.ok(requests.every(r=>r.url.startsWith('/')));
 });
+
+test('deployed age, signed metadata and explicit refresh do not depend on page-load time',async()=>{
+ let data={revision:'a'.repeat(40),branch:'prototype',source_fingerprint:null,software_package_manifest_sha256:'b'.repeat(64),deployed_at:'2026-12-22T12:00:00Z',published_at:'2026-12-22T14:59:00Z'},calls=0;
+ class Clock extends Date{static now(){return new Date('2026-12-22T15:00:00Z').getTime();}}
+ const window={addEventListener(){},dispatchEvent(){}};
+ const ctx=vm.createContext({window,Date:Clock,Intl,fetch:async()=>{calls++;return {ok:true,json:async()=>data};},Event:class{}});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../app/static/assets/js/support-email.js'),'utf8'),ctx);
+ await window.ArkSupportEmail.ready;assert.match(window.ArkSupportEmail.summary(),/package bbbbbbbbbbbb/);assert.match(window.ArkSupportEmail.published(),/3 hours ago/);
+ data={...data,revision:'c'.repeat(40),deployed_at:'2026-12-22T14:55:00Z'};await window.ArkSupportEmail.refresh();assert.equal(calls,2);assert.match(window.ArkSupportEmail.summary(),/^cccccccccccc/);assert.match(window.ArkSupportEmail.published(),/5 minutes ago/);
+ data={...data,deployed_at:'2026-12-22T15:05:00Z'};await window.ArkSupportEmail.refresh();assert.match(window.ArkSupportEmail.published(),/in 5 minutes/);
+});

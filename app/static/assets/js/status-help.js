@@ -375,7 +375,7 @@ function arkDefaultSystemTab(problems){
                 render();
                 if (["ap-button","wifi-button","eth-button"].includes(id)) refreshAccess();
                 if (!dialog.open) dialog.showModal();
-                if(id==="system-button")refreshLibrary();
+                if(id==="system-button"){refreshLibrary();window.ArkSupportEmail?.refresh();}
                 close.focus();
             }, true);
             new MutationObserver(render).observe(original, {attributes:true, attributeFilter:["title","class","data-action-disabled","aria-busy"], childList:true,subtree:true,characterData:true});
