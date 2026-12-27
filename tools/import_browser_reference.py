@@ -3,7 +3,6 @@
 import base64, contextlib, fcntl, hashlib, io, json, re, subprocess, sys, tempfile, urllib.request, urllib.error, shutil, concurrent.futures
 from datetime import datetime,timezone
 from pathlib import Path
-from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 MAX=30*1024*1024
@@ -128,14 +127,26 @@ def preserve_previous(old,collection,payload,data):
  atomic(folder/(old['sha256']+'.json'),(json.dumps(old,ensure_ascii=False,indent=2)+'\n').encode())
  return str(backup)
 
+@contextlib.contextmanager
+def browser_download(address,data):
+ """Supply only the selected bytes to the CLI installer, with no test framework."""
+ original=urllib.request.urlopen
+ def selected(request,*args,**kwargs):
+  requested=request.full_url if isinstance(request,urllib.request.Request) else str(request)
+  if requested!=address:raise ValueError('Installer requested a different publisher than the selected browser download.')
+  response=io.BytesIO(data);response.url=address
+  return response
+ urllib.request.urlopen=selected
+ try:yield
+ finally:urllib.request.urlopen=original
+
+
 def install(payload):
  identifier=payload.get('id');catalogue,collection,item,records_path,records=target(identifier)
  if payload.get('source_url')!=item['url']:raise ValueError('Publisher URL does not match the current recipe. Refresh the extension target list.')
  data=base64.b64decode(payload['data'],validate=True);pages=validate_pdf(data,identifier)
  from tools import install_family_resources as family,install_forms as forms,install_resilience as resilience,install_jurisdictions as jurisdictions
  module={'family':family,'forms':forms,'resilience':resilience,'jurisdictions':jurisdictions}[catalogue]
- class Response(io.BytesIO):
-  url=item['url']
  old=next(x for x in records if x.get('id')==identifier)
  replacing=old['status']=='installed' and old['sha256']!=hashlib.sha256(data).hexdigest()
  backup=preserve_previous(old,collection,payload,data) if old['status']=='installed' else None
@@ -147,7 +158,7 @@ def install(payload):
   family.atomic(destination,data)
   record=dict(old,status='installed',bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),pages=pages,checked_at=now())
  else:
-  with contextlib.redirect_stdout(sys.stderr),patch('urllib.request.urlopen',return_value=Response(data)):
+  with contextlib.redirect_stdout(sys.stderr),browser_download(item['url'],data):
    record=module.download(item)
  if record['status']!='installed' or record['sha256']!=hashlib.sha256(data).hexdigest():raise ValueError('Installer validation failed.')
  if catalogue=='jurisdictions':

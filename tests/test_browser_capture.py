@@ -142,3 +142,21 @@ class CaptureTests(unittest.TestCase):
     with self.assertRaises(ValueError):host.import_file(message,config)
 
 if __name__=='__main__':unittest.main()
+
+
+class CaptureRuntimeDependencyTests(unittest.TestCase):
+ def test_selected_browser_response_is_scoped_and_restored_even_on_error(self):
+  import urllib.request
+  original=urllib.request.urlopen
+  with self.assertRaisesRegex(RuntimeError,'test failure'):
+   with server.browser_download('https://publisher.example/selected.pdf',b'%PDF-selected'):
+    with urllib.request.urlopen('https://publisher.example/selected.pdf') as response:self.assertEqual(response.read(),b'%PDF-selected')
+    with self.assertRaisesRegex(ValueError,'different publisher'):urllib.request.urlopen('https://other.example/other.pdf')
+    raise RuntimeError('test failure')
+  self.assertIs(urllib.request.urlopen,original)
+
+ def test_ping_does_not_import_unittest(self):
+  import sys
+  script="import sys,runpy;sys.path.insert(0,"+repr(str(ROOT))+");"+"\nclass RefuseTests:\n def find_spec(self,fullname,*args):\n  if fullname=='unittest' or fullname.startswith('unittest.'):raise ImportError('Production must not depend on unittest')\nsys.meta_path.insert(0,RefuseTests())\nrunpy.run_path("+repr(str(ROOT/'tools/import_browser_reference.py'))+",run_name='__main__')"
+  result=subprocess.run([sys.executable,'-I','-c',script],input=json.dumps({'operation':'ping'}),text=True,capture_output=True,timeout=10)
+  self.assertEqual(result.returncode,0,result.stderr);self.assertTrue(json.loads(result.stdout)['ok'])

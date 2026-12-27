@@ -162,3 +162,10 @@ For a reviewed prototype deployment, after applying and checking its scoped file
 Replace the three placeholders with the actual checkpoint values. This stamps source and served metadata together, computes the actual source fingerprint, preserves file ownership and avoids altering personal configuration or the signed updater's base-revision chain. Run it as the deployment account with permission to publish the metadata. Do not assign a revision to unreviewed files or reset the software updater's transaction receipt just to change a displayed identifier.
 
 Subsequent normal dashboard publications preserve that deployment identity/date. The signed software updater records its own authenticated revision and deployment timestamp; a later dashboard publication cannot replace it with an old Git HEAD. Metadata itself is excluded from the fingerprint, so writing it does not recursively change its own hash.
+
+
+### Corruption outside the Pillow repair scope
+
+A confirmed bad cache in another package must not be silently rebuilt by the Pillow recovery mechanism. The known `unittest.case` incident is reported under the persistent System cache-recovery issue and in the HA lifecycle feed. The damaged standard-library cache remains untouched, with evidence retained for caretaker inspection. The cache latch must not be reset merely because an affected application no longer imports that module.
+
+Removing a needless production dependency can restore the application while leaving the underlying problem visible. Browser capture now avoids `unittest.mock`; its read-only connection ping can therefore succeed without repairing `unittest.case`. This does not certify the SD filesystem or package database. The corresponding source matched the Debian package record, but package inspection also found missing dpkg file-list records. Neither finding alone proves a physical SD failure or when corruption happened. Back up the media and arrange a controlled offline filesystem check before broader repair. Do not run a repairing filesystem check on the mounted root filesystem.

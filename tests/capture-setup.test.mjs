@@ -8,3 +8,5 @@ for(const error of ['Cannot reach the paired Ark','Permission denied (publickey)
 assert.match(state(true,'missing','Cannot reach the paired Ark').message,/Reinstalling.*will not grant access/);
 const page=fs.readFileSync(new URL('../app/static/capture.html',import.meta.url),'utf8');assert.match(page,/id="check-capture-connection"/);assert.match(page,/id="capture-continue" hidden/);assert.match(source,/dataark-capture-setup.cmd/);assert.match(source,/stopImmediatePropagation/);assert.match(source,/location.reload\(\)/);
 console.log('Setup distinguishes extension, helper, pairing and readiness; capture is gated and selection retained.');
+
+assert.equal(state(true,'failed','dataark: ValueError: bad marshal data (unknown type code)').state,'ark-error');

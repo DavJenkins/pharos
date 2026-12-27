@@ -164,3 +164,10 @@ sudo tail -n 80 /var/lib/dataark/browser-capture/publication.log
 ```
 
 The log identifies the failed command. For `ModuleNotFoundError: No module named 'tools'` in the portable publisher, install the corrected software containing its direct-script import-path fix, then retry. A successful byte comparison alone does not prove the publication step succeeded. If the original browser save came from Adobe's PDF viewer, it may use a temporary blob URL and not match automatic capture; **Compare browser copy** uses Chrome's direct download of the approved publisher URL.
+
+
+### Extension found, but capture reports Python cache corruption
+
+An answering desktop helper can receive an Ark-side Python exception. This is a capture-service error, not proof that the Windows helper is absent. `bad marshal data` is now classified separately and directs the caretaker to System and the cache repair guide rather than extension reinstallation.
+
+The capture CLI no longer imports `unittest.mock` in production. It supplies the already-selected PDF bytes through a scoped response adapter restricted to that publisher URL, restores the ordinary opener on exit, and retains the existing PDF identity/hash/replacement checks. Removing this unnecessary dependency can restore capture even when that unrelated standard-library cache is damaged; it does **not** repair or dismiss the corruption. An out-of-scope cache incident stays latched in System and the HA feed until caretaker investigation. See [automatic cache recovery limits](Support.md#automatic-decoder-cache-recovery).

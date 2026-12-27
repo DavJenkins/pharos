@@ -30,7 +30,7 @@ MESSAGES={
  'recovered':'Pillow cache repaired and validated; maintenance can retry.',
  'repeated':'Pillow cache corruption recurred. Automatic repair is locked; inspect storage and the retained cache evidence.',
  'verification_failed':'Pillow source verification failed. No automatic cache repair was made.',
- 'unidentified':'Decoder corruption could not be isolated to one supported Pillow cache. Caretaker inspection is required.',
+ 'unidentified':'Python cache corruption is outside the supported single-Pillow-cache repair. Caretaker inspection is required.',
  'validation_failed':'Pillow cache repair did not pass fresh-process validation. Automatic repair is locked.',
  'decoder_unavailable':'Pillow decoder validation failed for a reason other than a supported damaged cache. No repair was attempted.',
  'state_unavailable':'Cache recovery state is unavailable or invalid. Automatic repair is disabled.',

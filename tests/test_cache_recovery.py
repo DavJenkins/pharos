@@ -71,7 +71,7 @@ class CacheRecoveryTests(unittest.TestCase):
         self.assertFalse((recovery.STATE/'damaged-cache.pyc').exists())
         shutil.rmtree(recovery.STATE);self.module('another')
         with patch.object(recovery,'probe',return_value='bad_cache'):
-            with self.assertRaisesRegex(recovery.RecoveryError,'isolated'):recovery.ensure()
+            with self.assertRaisesRegex(recovery.RecoveryError,'outside the supported'):recovery.ensure()
         self.assertFalse(recovery.load()['attempted'])
         shutil.rmtree(recovery.STATE);self.entries.pop();cache.unlink();cache.symlink_to(src)
         with patch.object(recovery,'probe',return_value='bad_cache'):
